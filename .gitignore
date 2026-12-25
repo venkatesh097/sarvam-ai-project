@@ -1,10 +1,12 @@
 .env
-.env.example
+ai-service/.env
+!.env.example
+!ai-service/.env.example
 .svenv/
 .venv/
-target/
-*.wav
-ai-service/.env
 ai-service/.venv/
+target/
 core-backend/target/
 __pycache__/
+*.pyc
+*.wav
