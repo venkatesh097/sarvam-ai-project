@@ -5,14 +5,11 @@ import com.sarvamenforcer.exception.AiServiceException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -47,19 +44,16 @@ public class AiClientService {
             }
         };
 
-        HttpHeaders fileHeaders = new HttpHeaders();
-        fileHeaders.setContentType(resolveMediaType(contentType));
-
-        // Use LinkedMultiValueMap + HttpEntity instead of MultipartBodyBuilder (avoids reactive-streams dependency).
-        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("file", new HttpEntity<>(fileResource, fileHeaders));
-        body.add("language", safeLanguage);
+        MultipartBodyBuilder bodyBuilder = new MultipartBodyBuilder();
+        bodyBuilder.part("file", fileResource)
+                .contentType(resolveMediaType(contentType));
+        bodyBuilder.part("language", safeLanguage);
 
         try {
             ParseReceiptResponse response = aiRestClient.post()
                     .uri("/ai/parse-receipt")
                     .contentType(MediaType.MULTIPART_FORM_DATA)
-                    .body(body)
+                    .body(bodyBuilder.build())
                     .retrieve()
                     .body(ParseReceiptResponse.class);
 
