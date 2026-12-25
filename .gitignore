@@ -1,0 +1,5 @@
+.env
+.svenv/
+.venv/
+target/
+*.wav

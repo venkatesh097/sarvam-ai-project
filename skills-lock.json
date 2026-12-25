@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "chat": {
+      "commit": "bb6d01a079192b619e598414b716d62cc1dd7f14",
+      "computedHash": "2846d5beaa59e0cad351d9c998f7aa9c82ef925aec02dc30df9ff96721af2f5a",
+      "skillPath": "chat/SKILL.md",
+      "source": "sarvamai/skills",
+      "sourceType": "github"
+    },
+    "doc-ai": {
+      "commit": "bb6d01a079192b619e598414b716d62cc1dd7f14",
+      "computedHash": "a4d0abb7b408cf98ca8e037354347dc00d33995327a8928e7d24e1abcf48faa4",
+      "skillPath": "doc-ai/SKILL.md",
+      "source": "sarvamai/skills",
+      "sourceType": "github"
+    },
+    "prism": {
+      "commit": "bb6d01a079192b619e598414b716d62cc1dd7f14",
+      "computedHash": "400ee84d27507470f38affd5921c04e1cf78f9e17f15631c2cc9c38775a94aa0",
+      "skillPath": "prism/SKILL.md",
+      "source": "sarvamai/skills",
+      "sourceType": "github"
+    },
+    "text-to-speech": {
+      "commit": "bb6d01a079192b619e598414b716d62cc1dd7f14",
+      "computedHash": "4c101915b9e04104dcb605317c4312632c89074e6d36da25fbf06dfe94e4220e",
+      "skillPath": "text-to-speech/SKILL.md",
+      "source": "sarvamai/skills",
+      "sourceType": "github"
+    },
+    "vibe-coding": {
+      "commit": "bb6d01a079192b619e598414b716d62cc1dd7f14",
+      "computedHash": "3d4e6e45f3d25ed1ae20d0076638cbec22f745069ac28f1f4894fac16751d17a",
+      "skillPath": "vibe-coding/SKILL.md",
+      "source": "sarvamai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
