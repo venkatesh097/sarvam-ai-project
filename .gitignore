@@ -1,5 +1,10 @@
 .env
+.env.example
 .svenv/
 .venv/
 target/
 *.wav
+ai-service/.env
+ai-service/.venv/
+core-backend/target/
+__pycache__/
