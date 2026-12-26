@@ -1,7 +1,7 @@
 import json
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 REQUIRED_RECEIPT_FIELDS = ("merchant", "amount_inr", "date", "payment_mode")
 CRITICAL_RECEIPT_FIELDS = ("merchant", "amount_inr")
@@ -53,3 +53,47 @@ class ParseReceiptResponse(BaseModel):
     min_confidence: float = 0.0
     needs_review: bool = True
     latency_ms: int
+
+
+class LanguageInfo(BaseModel):
+    code: str
+    display_name: str
+    native_script: str
+    speaker: str
+
+
+class LanguagesResponse(BaseModel):
+    default: str
+    languages: list[LanguageInfo]
+
+
+class ParseVoiceResponse(BaseModel):
+    transcript: str
+    merchant: str | None = None
+    amount_inr: float | None = None
+    needs_review: bool
+    latency_ms: int
+
+
+class EvaluateAndRoastRequest(BaseModel):
+    merchant: str = Field(..., min_length=1)
+    amount_inr: float = Field(..., gt=0)
+    daily_budget_inr: float = Field(..., ge=0)
+    spent_today_inr: float = Field(..., ge=0)
+    language_code: str = "hi-IN"
+
+
+class RoastLatencyMs(BaseModel):
+    prism_ms: int
+    chat_ms: int
+    tts_ms: int
+    total_ms: int
+
+
+class EvaluateAndRoastResponse(BaseModel):
+    category: Literal["essential", "impulse", "recurring"]
+    prism_confidence: float
+    regret_score: float
+    roast_text: str
+    audio_base64: str
+    latency_ms: RoastLatencyMs
