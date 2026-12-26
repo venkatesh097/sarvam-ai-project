@@ -3,12 +3,19 @@ package com.sarvamenforcer.service;
 import com.sarvamenforcer.config.BudgetSeeder;
 import com.sarvamenforcer.dto.AiExtractionSummary;
 import com.sarvamenforcer.dto.BudgetSummaryResponse;
+import com.sarvamenforcer.dto.EnforcementSummary;
+import com.sarvamenforcer.dto.EvaluateRoastRequest;
+import com.sarvamenforcer.dto.EvaluateRoastResponse;
 import com.sarvamenforcer.dto.ExpenseListResponse;
 import com.sarvamenforcer.dto.ExpenseResponse;
 import com.sarvamenforcer.dto.ParseReceiptResponse;
+import com.sarvamenforcer.dto.ParseVoiceResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
+import com.sarvamenforcer.dto.VoiceExtractionSummary;
+import com.sarvamenforcer.dto.VoiceUploadResponse;
 import com.sarvamenforcer.entity.Budget;
 import com.sarvamenforcer.entity.Expense;
+import com.sarvamenforcer.entity.ExpenseSourceType;
 import com.sarvamenforcer.entity.ExpenseStatus;
 import com.sarvamenforcer.exception.DuplicateReceiptException;
 import com.sarvamenforcer.repository.BudgetRepository;
@@ -24,28 +31,59 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ExpenseService {
 
+    public static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
+    public static final String DEFAULT_ROAST_LANGUAGE = "hi-IN";
+    public static final String DEFAULT_OCR_LANGUAGE = "en-IN";
+
     private static final HexFormat HEX_FORMAT = HexFormat.of();
+    private static final String UNKNOWN_MERCHANT = "Unknown Merchant";
+    private static final Pattern USER_ID_PATTERN = Pattern.compile("^[a-zA-Z0-9_-]{1,64}$");
+    private static final Map<String, String> SUPPORTED_LANGUAGES = Map.ofEntries(
+            Map.entry("hi-in", "hi-IN"),
+            Map.entry("ta-in", "ta-IN"),
+            Map.entry("te-in", "te-IN"),
+            Map.entry("kn-in", "kn-IN"),
+            Map.entry("ml-in", "ml-IN"),
+            Map.entry("mr-in", "mr-IN"),
+            Map.entry("bn-in", "bn-IN"),
+            Map.entry("gu-in", "gu-IN"),
+            Map.entry("pa-in", "pa-IN"),
+            Map.entry("od-in", "od-IN"),
+            Map.entry("en-in", "en-IN")
+    );
 
     private final BudgetRepository budgetRepository;
     private final ExpenseRepository expenseRepository;
     private final AiClientService aiClientService;
 
-    public ReceiptUploadResponse ingestReceipt(MultipartFile file, String userId, String language) {
+    public ReceiptUploadResponse ingestReceipt(
+            MultipartFile file,
+            String userId,
+            String ocrLanguage,
+            String languageCode
+    ) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded receipt file must not be empty.");
         }
 
         String normalizedUserId = normalizeUserId(userId);
+        String normalizedOcrLanguage = normalizeLanguageCode(ocrLanguage, DEFAULT_OCR_LANGUAGE, "language");
+        String normalizedLanguageCode = normalizeLanguageCode(languageCode, DEFAULT_ROAST_LANGUAGE, "languageCode");
         byte[] fileBytes = readBytes(file);
         String imageSha256 = sha256Hex(fileBytes);
 
@@ -59,16 +97,18 @@ public class ExpenseService {
                 fileBytes,
                 file.getOriginalFilename(),
                 file.getContentType(),
-                language
+                normalizedOcrLanguage
         );
 
         Expense expense = Expense.builder()
                 .userId(normalizedUserId)
+                .sourceType(ExpenseSourceType.RECEIPT)
                 .merchant(blankToNull(parsed.merchant()))
                 .amountInr(scaleAmount(parsed.amountInr()))
                 .expenseDate(parseDateOrNull(parsed.date()))
                 .paymentMode(defaultPaymentMode(parsed.paymentMode()))
                 .imageSha256(imageSha256)
+                .languageCode(normalizedLanguageCode)
                 .status(parsed.needsReview() ? ExpenseStatus.PENDING_CONFIRMATION : ExpenseStatus.CONFIRMED)
                 .build();
 
@@ -84,12 +124,60 @@ public class ExpenseService {
         }
 
         BudgetSummaryResponse budgetSummary = buildBudgetSummary(normalizedUserId);
+        EnforcementOutcome outcome = applyEnforcement(saved, budgetSummary, normalizedLanguageCode);
         AiExtractionSummary aiSummary = new AiExtractionSummary(
                 parsed.minConfidence(),
                 parsed.needsReview(),
                 parsed.latencyMs()
         );
-        return new ReceiptUploadResponse(ExpenseResponse.from(saved), budgetSummary, aiSummary);
+        return new ReceiptUploadResponse(
+                ExpenseResponse.from(outcome.expense()),
+                budgetSummary,
+                aiSummary,
+                outcome.enforcement(),
+                outcome.warning()
+        );
+    }
+
+    public VoiceUploadResponse ingestVoice(MultipartFile file, String userId, String languageCode) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Uploaded voice file must not be empty.");
+        }
+
+        String normalizedUserId = normalizeUserId(userId);
+        String normalizedLanguageCode = normalizeLanguageCode(languageCode, DEFAULT_ROAST_LANGUAGE, "languageCode");
+
+        // Voice expenses skip SHA-256 image deduplication and store imageSha256 = null.
+        ParseVoiceResponse parsed = aiClientService.parseVoice(file);
+
+        Expense expense = Expense.builder()
+                .userId(normalizedUserId)
+                .sourceType(ExpenseSourceType.VOICE)
+                .transcript(blankToNull(parsed.transcript()))
+                .merchant(blankToNull(parsed.merchant()))
+                .amountInr(scaleAmount(parsed.amountInr()))
+                .expenseDate(LocalDate.now(IST_ZONE))
+                .paymentMode("unknown")
+                .imageSha256(null)
+                .languageCode(normalizedLanguageCode)
+                .status(parsed.needsReview() ? ExpenseStatus.PENDING_CONFIRMATION : ExpenseStatus.CONFIRMED)
+                .build();
+
+        Expense saved = expenseRepository.save(expense);
+        BudgetSummaryResponse budgetSummary = buildBudgetSummary(normalizedUserId);
+        EnforcementOutcome outcome = applyEnforcement(saved, budgetSummary, normalizedLanguageCode);
+        VoiceExtractionSummary aiSummary = new VoiceExtractionSummary(
+                parsed.transcript(),
+                parsed.needsReview(),
+                parsed.latencyMs()
+        );
+        return new VoiceUploadResponse(
+                ExpenseResponse.from(outcome.expense()),
+                budgetSummary,
+                aiSummary,
+                outcome.enforcement(),
+                outcome.warning()
+        );
     }
 
     public ExpenseListResponse listExpenses(String userId) {
@@ -102,24 +190,114 @@ public class ExpenseService {
         return new ExpenseListResponse(expenses, buildBudgetSummary(normalizedUserId));
     }
 
+    public BudgetSummaryResponse updateBudget(String userId, BigDecimal dailyLimitInr) {
+        if (dailyLimitInr == null || dailyLimitInr.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("dailyLimitInr must be non-negative.");
+        }
+
+        String normalizedUserId = normalizeUserId(userId);
+        BigDecimal scaledLimit = dailyLimitInr.setScale(2, RoundingMode.HALF_UP);
+
+        Budget budget = budgetRepository.findByUserId(normalizedUserId)
+                .map(existing -> {
+                    existing.setDailyLimitInr(scaledLimit);
+                    return existing;
+                })
+                .orElseGet(() -> new Budget(normalizedUserId, scaledLimit));
+        budgetRepository.save(budget);
+
+        return buildBudgetSummary(normalizedUserId);
+    }
+
+    private EnforcementOutcome applyEnforcement(
+            Expense saved,
+            BudgetSummaryResponse budgetSummary,
+            String languageCode
+    ) {
+        BigDecimal amount = saved.getAmountInr();
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return new EnforcementOutcome(
+                    saved,
+                    null,
+                    "Skipped enforcement: expense amount is missing or non-positive."
+            );
+        }
+
+        String merchantForRoast = saved.getMerchant() != null ? saved.getMerchant() : UNKNOWN_MERCHANT;
+        EvaluateRoastRequest request = new EvaluateRoastRequest(
+                merchantForRoast,
+                amount,
+                budgetSummary.dailyLimitInr(),
+                budgetSummary.spentTodayInr(),
+                languageCode
+        );
+
+        try {
+            EvaluateRoastResponse response = aiClientService.evaluateAndRoast(request);
+            saved.setCategory(blankToNull(response.category()));
+            saved.setPrismConfidence(response.prismConfidence());
+            saved.setRegretScore(response.regretScore());
+            saved.setRoastText(blankToNull(response.roastText()));
+            saved.setLanguageCode(languageCode);
+            Expense updated = expenseRepository.save(saved);
+            return new EnforcementOutcome(updated, EnforcementSummary.from(response), null);
+        } catch (RuntimeException ex) {
+            // Keep the saved expense intact even if enforcement/TTS fails or times out.
+            log.warn("Enforcement failed for expenseId={}: {}", saved.getId(), ex.getMessage());
+            return new EnforcementOutcome(
+                    saved,
+                    null,
+                    "Expense saved, but AI enforcement is temporarily unavailable."
+            );
+        }
+    }
+
     private BudgetSummaryResponse buildBudgetSummary(String userId) {
-        LocalDate today = LocalDate.now();
+        LocalDate todayIst = LocalDate.now(IST_ZONE);
+        Instant startOfDay = todayIst.atStartOfDay(IST_ZONE).toInstant();
+        Instant endOfDay = todayIst.plusDays(1).atStartOfDay(IST_ZONE).toInstant();
+
         BigDecimal dailyLimit = budgetRepository.findByUserId(userId)
                 .map(Budget::getDailyLimitInr)
                 .orElse(BudgetSeeder.DEFAULT_DAILY_LIMIT_INR)
                 .setScale(2, RoundingMode.HALF_UP);
 
-        // Sums all saved expenses (including pending review) whose receipt date is today.
-        BigDecimal rawSpent = expenseRepository.sumAmountByUserIdAndExpenseDate(userId, today);
+        // Sums all expenses logged today in IST (regardless of printed historical receipt date).
+        BigDecimal rawSpent = expenseRepository.sumAmountByUserIdAndCreatedAtBetween(
+                userId, startOfDay, endOfDay
+        );
         BigDecimal spentToday = (rawSpent != null ? rawSpent : BigDecimal.ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
         BigDecimal remaining = dailyLimit.subtract(spentToday).setScale(2, RoundingMode.HALF_UP);
 
-        return new BudgetSummaryResponse(userId, dailyLimit, spentToday, remaining, today);
+        return new BudgetSummaryResponse(userId, dailyLimit, spentToday, remaining, todayIst);
     }
 
     private String normalizeUserId(String userId) {
-        return (userId == null || userId.isBlank()) ? BudgetSeeder.DEMO_USER_ID : userId.trim();
+        if (userId == null || userId.isBlank()) {
+            return BudgetSeeder.DEMO_USER_ID;
+        }
+        String trimmed = userId.trim();
+        if (!USER_ID_PATTERN.matcher(trimmed).matches()) {
+            throw new IllegalArgumentException(
+                    "Invalid userId. Allowed: 1-64 alphanumeric, underscore, or hyphen characters."
+            );
+        }
+        return trimmed;
+    }
+
+    private String normalizeLanguageCode(String languageCode, String defaultCode, String paramName) {
+        if (languageCode == null || languageCode.isBlank()) {
+            return defaultCode;
+        }
+        String key = languageCode.trim().replace('_', '-').toLowerCase(Locale.ROOT);
+        String canonical = SUPPORTED_LANGUAGES.get(key);
+        if (canonical == null) {
+            throw new IllegalArgumentException(
+                    "Unsupported " + paramName + ". Use one of: hi-IN, ta-IN, te-IN, kn-IN, ml-IN, mr-IN, bn-IN, gu-IN, pa-IN, od-IN, en-IN."
+            );
+        }
+        return canonical;
     }
 
     private byte[] readBytes(MultipartFile file) {
@@ -164,5 +342,12 @@ public class ExpenseService {
 
     private String defaultPaymentMode(String paymentMode) {
         return (paymentMode == null || paymentMode.isBlank()) ? "unknown" : paymentMode.trim().toLowerCase();
+    }
+
+    private record EnforcementOutcome(
+            Expense expense,
+            EnforcementSummary enforcement,
+            String warning
+    ) {
     }
 }

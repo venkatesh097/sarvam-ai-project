@@ -1,6 +1,9 @@
 package com.sarvamenforcer.service;
 
+import com.sarvamenforcer.dto.EvaluateRoastRequest;
+import com.sarvamenforcer.dto.EvaluateRoastResponse;
 import com.sarvamenforcer.dto.ParseReceiptResponse;
+import com.sarvamenforcer.dto.ParseVoiceResponse;
 import com.sarvamenforcer.exception.AiServiceException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +19,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 @Slf4j
 @Service
@@ -23,7 +29,8 @@ import org.springframework.web.client.RestClientResponseException;
 public class AiClientService {
 
     private static final String DEFAULT_LANGUAGE = "en-IN";
-    private static final String DEFAULT_FILENAME = "receipt.jpg";
+    private static final String DEFAULT_RECEIPT_FILENAME = "receipt.jpg";
+    private static final String DEFAULT_VOICE_FILENAME = "voice.wav";
 
     private final RestClient aiRestClient;
 
@@ -33,12 +40,72 @@ public class AiClientService {
             String contentType,
             String language
     ) {
-        String safeFilename = (originalFilename != null && !originalFilename.isBlank())
-                ? originalFilename
-                : DEFAULT_FILENAME;
         String safeLanguage = (language != null && !language.isBlank())
                 ? language.trim()
                 : DEFAULT_LANGUAGE;
+
+        MultiValueMap<String, Object> body = buildMultipartFileBody(
+                fileBytes, originalFilename, DEFAULT_RECEIPT_FILENAME, contentType
+        );
+        body.add("language", safeLanguage);
+
+        return postMultipart("/ai/parse-receipt", body, ParseReceiptResponse.class);
+    }
+
+    public ParseVoiceResponse parseVoice(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Uploaded voice file must not be empty.");
+        }
+        byte[] fileBytes;
+        try {
+            fileBytes = file.getBytes();
+        } catch (IOException ex) {
+            throw new IllegalArgumentException("Failed to read uploaded voice file.", ex);
+        }
+
+        MultiValueMap<String, Object> body = buildMultipartFileBody(
+                fileBytes, file.getOriginalFilename(), DEFAULT_VOICE_FILENAME, file.getContentType()
+        );
+        return postMultipart("/ai/parse-voice", body, ParseVoiceResponse.class);
+    }
+
+    public EvaluateRoastResponse evaluateAndRoast(EvaluateRoastRequest request) {
+        try {
+            EvaluateRoastResponse response = aiRestClient.post()
+                    .uri("/ai/evaluate-and-roast")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .body(EvaluateRoastResponse.class);
+
+            if (response == null) {
+                throw new AiServiceException(
+                        HttpStatus.BAD_GATEWAY,
+                        "AI service returned an empty response."
+                );
+            }
+            return response;
+        } catch (RestClientResponseException ex) {
+            throw translateUpstreamError("/ai/evaluate-and-roast", ex);
+        } catch (ResourceAccessException ex) {
+            log.warn("Failed to reach AI service for /ai/evaluate-and-roast: {}", ex.getMessage());
+            throw new AiServiceException(
+                    HttpStatus.GATEWAY_TIMEOUT,
+                    "AI service timed out or is unreachable.",
+                    ex
+            );
+        }
+    }
+
+    private MultiValueMap<String, Object> buildMultipartFileBody(
+            byte[] fileBytes,
+            String originalFilename,
+            String fallbackFilename,
+            String contentType
+    ) {
+        String safeFilename = (originalFilename != null && !originalFilename.isBlank())
+                ? originalFilename
+                : fallbackFilename;
 
         ByteArrayResource fileResource = new ByteArrayResource(fileBytes) {
             @Override
@@ -53,15 +120,17 @@ public class AiClientService {
         // Use LinkedMultiValueMap + HttpEntity instead of MultipartBodyBuilder (avoids reactive-streams dependency).
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("file", new HttpEntity<>(fileResource, fileHeaders));
-        body.add("language", safeLanguage);
+        return body;
+    }
 
+    private <T> T postMultipart(String uri, MultiValueMap<String, Object> body, Class<T> responseType) {
         try {
-            ParseReceiptResponse response = aiRestClient.post()
-                    .uri("/ai/parse-receipt")
+            T response = aiRestClient.post()
+                    .uri(uri)
                     .contentType(MediaType.MULTIPART_FORM_DATA)
                     .body(body)
                     .retrieve()
-                    .body(ParseReceiptResponse.class);
+                    .body(responseType);
 
             if (response == null) {
                 throw new AiServiceException(
@@ -71,21 +140,39 @@ public class AiClientService {
             }
             return response;
         } catch (RestClientResponseException ex) {
-            log.warn("AI service returned status {} for /ai/parse-receipt: {}",
-                    ex.getStatusCode(), ex.getResponseBodyAsString());
-            throw new AiServiceException(
-                    HttpStatus.BAD_GATEWAY,
-                    "AI service error (HTTP " + ex.getStatusCode().value() + "): " + ex.getResponseBodyAsString(),
-                    ex
-            );
+            throw translateUpstreamError(uri, ex);
         } catch (ResourceAccessException ex) {
-            log.warn("Failed to reach AI service for /ai/parse-receipt: {}", ex.getMessage());
+            log.warn("Failed to reach AI service for {}: {}", uri, ex.getMessage());
             throw new AiServiceException(
                     HttpStatus.GATEWAY_TIMEOUT,
-                    "AI service timed out or is unreachable: " + ex.getMessage(),
+                    "AI service timed out or is unreachable.",
                     ex
             );
         }
+    }
+
+    private AiServiceException translateUpstreamError(String uri, RestClientResponseException ex) {
+        int code = ex.getStatusCode().value();
+        log.warn("AI service returned status {} for {}: {}", code, uri, ex.getResponseBodyAsString());
+        if (code == HttpStatus.BAD_REQUEST.value()) {
+            return new AiServiceException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid file or request parameters.",
+                    ex
+            );
+        }
+        if (code == HttpStatus.CONTENT_TOO_LARGE.value()) {
+            return new AiServiceException(
+                    HttpStatus.CONTENT_TOO_LARGE,
+                    "Uploaded file exceeds the AI service size limit.",
+                    ex
+            );
+        }
+        return new AiServiceException(
+                HttpStatus.BAD_GATEWAY,
+                "AI service request failed (HTTP " + code + ").",
+                ex
+        );
     }
 
     private MediaType resolveMediaType(String contentType) {

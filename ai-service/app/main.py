@@ -1,10 +1,10 @@
 import json
 import logging
-import mimetypes
 import time
-from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sarvamai.core.api_error import ApiError
 
 from app.config import Settings, get_settings
@@ -19,61 +19,38 @@ from app.schemas import (
     ParseReceiptResponse,
     ParseVoiceResponse,
 )
-from app.voice_service import (
-    parse_voice_expense,
-    resolve_audio_content_type,
-    validate_audio_payload,
+from app.security import (
+    MAX_RECEIPT_BYTES,
+    MAX_VOICE_BYTES,
+    PayloadTooLargeError,
+    detect_receipt_mime_type,
+    require_internal_api_key,
 )
+from app.voice_service import parse_voice_expense, validate_audio_payload
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_CONTENT_TYPES = {
-    "image/jpeg",
-    "image/png",
-    "image/tiff",
-    "application/pdf",
-}
-EXTENSION_MIME_FALLBACK = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".tif": "image/tiff",
-    ".tiff": "image/tiff",
-    ".pdf": "application/pdf",
-}
-
 app = FastAPI(title="Sarvam AI Service", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().parsed_allowed_origins(),
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Internal-API-Key"],
+)
 
 
-def _resolve_content_type(upload: UploadFile) -> str:
-    content_type = (upload.content_type or "").split(";")[0].strip().lower()
-    if content_type in ALLOWED_CONTENT_TYPES:
-        return content_type
-
-    suffix = Path(upload.filename or "").suffix.lower()
-    if suffix in EXTENSION_MIME_FALLBACK:
-        return EXTENSION_MIME_FALLBACK[suffix]
-
-    guessed, _ = mimetypes.guess_type(upload.filename or "")
-    if guessed and guessed.lower() in ALLOWED_CONTENT_TYPES:
-        return guessed.lower()
-
-    raise HTTPException(
-        status_code=400,
-        detail=(
-            f"Unsupported file type '{content_type or suffix or 'unknown'}'. "
-            "Supported formats: JPEG, PNG, TIFF, PDF."
-        ),
-    )
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
 
 def _require_api_key() -> Settings:
     settings = get_settings()
     if not settings.sarvam_api_key.strip():
-        raise HTTPException(
-            status_code=500,
-            detail="SARVAM_API_KEY is not configured. Set it in ai-service/.env.",
-        )
+        logger.error("SARVAM_API_KEY is not configured in environment.")
+        raise HTTPException(status_code=500, detail="Service configuration error.")
     return settings
 
 
@@ -82,12 +59,20 @@ async def health() -> HealthResponse:
     return HealthResponse(status="ok", service="ai-service")
 
 
-@app.get("/ai/languages", response_model=LanguagesResponse)
+@app.get(
+    "/ai/languages",
+    response_model=LanguagesResponse,
+    dependencies=[Depends(require_internal_api_key)],
+)
 async def get_languages() -> LanguagesResponse:
     return LanguagesResponse(default=DEFAULT_LANGUAGE_CODE, languages=list_languages())
 
 
-@app.post("/ai/parse-receipt", response_model=ParseReceiptResponse)
+@app.post(
+    "/ai/parse-receipt",
+    response_model=ParseReceiptResponse,
+    dependencies=[Depends(require_internal_api_key)],
+)
 async def parse_receipt(
     response: Response,
     file: UploadFile = File(...),
@@ -96,11 +81,15 @@ async def parse_receipt(
     started_at = time.perf_counter()
     settings = _require_api_key()
 
-    content_type = _resolve_content_type(file)
     filename = file.filename or "receipt"
-    file_bytes = await file.read()
-    if not file_bytes:
-        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    file_bytes = await file.read(MAX_RECEIPT_BYTES + 1)
+    try:
+        # Validate actual file magic bytes and byte cap; never trust client Content-Type/extension.
+        content_type = detect_receipt_mime_type(file_bytes)
+    except PayloadTooLargeError as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     try:
         extracted, field_confidences = await extract_receipt(
@@ -110,24 +99,18 @@ async def parse_receipt(
             language=language.strip() or "en-IN",
             settings=settings,
         )
-    except DocAiJobError as exc:
-        logger.warning("Sarvam Doc AI job failed: %s", exc)
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-    except TimeoutError as exc:
-        logger.warning("Sarvam Doc AI job timed out: %s", exc)
-        raise HTTPException(status_code=504, detail=str(exc)) from exc
+    except DocAiJobError:
+        logger.warning("Sarvam Doc AI job failed", exc_info=True)
+        raise HTTPException(status_code=502, detail="Document AI processing failed.")
+    except TimeoutError:
+        logger.warning("Sarvam Doc AI job timed out", exc_info=True)
+        raise HTTPException(status_code=504, detail="Document AI processing timed out.")
     except ApiError as exc:
-        logger.warning("Sarvam API error (status=%s): %s", exc.status_code, exc.body)
-        raise HTTPException(
-            status_code=502,
-            detail=f"Sarvam API error (status {exc.status_code}): {exc.body}",
-        ) from exc
-    except Exception as exc:
+        logger.warning("Sarvam API error in parse-receipt (status=%s): %s", exc.status_code, exc.body)
+        raise HTTPException(status_code=502, detail="Upstream AI service request failed.")
+    except Exception:
         logger.exception("Unexpected error while parsing receipt")
-        raise HTTPException(
-            status_code=500,
-            detail="Unexpected error while parsing receipt.",
-        ) from exc
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
     # Expose per-field confidence scores in a header without altering the SPEC JSON body.
     response.headers["X-Field-Confidences"] = json.dumps(
@@ -137,41 +120,45 @@ async def parse_receipt(
     return ParseReceiptResponse(**extracted, latency_ms=latency_ms)
 
 
-@app.post("/ai/parse-voice", response_model=ParseVoiceResponse)
+@app.post(
+    "/ai/parse-voice",
+    response_model=ParseVoiceResponse,
+    dependencies=[Depends(require_internal_api_key)],
+)
 async def parse_voice(file: UploadFile = File(...)) -> ParseVoiceResponse:
     settings = _require_api_key()
 
+    filename = file.filename or "voice.wav"
+    audio_bytes = await file.read(MAX_VOICE_BYTES + 1)
     try:
-        content_type = resolve_audio_content_type(file.filename, file.content_type)
-        audio_bytes = await file.read()
-        validate_audio_payload(audio_bytes, content_type)
+        content_type = validate_audio_payload(audio_bytes, filename=filename)
+    except PayloadTooLargeError as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     try:
         result = await parse_voice_expense(
             audio_bytes=audio_bytes,
-            filename=file.filename or "voice.wav",
+            filename=filename,
             content_type=content_type,
             settings=settings,
         )
     except ApiError as exc:
         logger.warning("Sarvam API error in parse-voice (status=%s): %s", exc.status_code, exc.body)
-        raise HTTPException(
-            status_code=502,
-            detail=f"Sarvam API error (status {exc.status_code}): {exc.body}",
-        ) from exc
-    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Upstream AI service request failed.")
+    except Exception:
         logger.exception("Unexpected error while parsing voice expense")
-        raise HTTPException(
-            status_code=500,
-            detail="Unexpected error while parsing voice expense.",
-        ) from exc
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
     return ParseVoiceResponse(**result)
 
 
-@app.post("/ai/evaluate-and-roast", response_model=EvaluateAndRoastResponse)
+@app.post(
+    "/ai/evaluate-and-roast",
+    response_model=EvaluateAndRoastResponse,
+    dependencies=[Depends(require_internal_api_key)],
+)
 async def evaluate_and_roast_endpoint(
     payload: EvaluateAndRoastRequest,
 ) -> EvaluateAndRoastResponse:
@@ -195,15 +182,9 @@ async def evaluate_and_roast_endpoint(
             exc.status_code,
             exc.body,
         )
-        raise HTTPException(
-            status_code=502,
-            detail=f"Sarvam API error (status {exc.status_code}): {exc.body}",
-        ) from exc
-    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Upstream AI service request failed.")
+    except Exception:
         logger.exception("Unexpected error while evaluating expense")
-        raise HTTPException(
-            status_code=500,
-            detail="Unexpected error while evaluating expense.",
-        ) from exc
+        raise HTTPException(status_code=500, detail="Internal server error.")
 
     return EvaluateAndRoastResponse(**result)

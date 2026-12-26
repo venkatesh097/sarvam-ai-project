@@ -7,6 +7,12 @@ from sarvamai import AsyncSarvamAI
 
 from app.config import Settings
 from app.languages import LanguageConfig, get_language_config
+from app.security import (
+    MAX_MERCHANT_CHARS,
+    UNTRUSTED_DATA_INSTRUCTION,
+    sanitize_untrusted_text,
+    wrap_expense_data,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -88,6 +94,7 @@ def _build_roast_messages(
 
     system_prompt = (
         "You are a concise, witty Indian personal finance enforcer whose reply will be spoken aloud by TTS. "
+        f"{UNTRUSTED_DATA_INSTRUCTION} "
         f"{tone} "
         f"{script_rule} "
         "Keep it to 1-2 short sentences and strictly under 35 words. "
@@ -99,14 +106,17 @@ def _build_roast_messages(
         if is_over_budget
         else f"Within daily budget (₹{remaining:g} left today)."
     )
-    user_prompt = (
+    expense_block = (
         f"Merchant: {merchant}\n"
         f"Amount: ₹{amount_inr:g}\n"
         f"Daily budget: ₹{daily_budget_inr:g}\n"
         f"Spent today: ₹{spent_today_inr:g}\n"
         f"Status: {budget_note}\n"
         f"Category: {category}\n"
-        f"Regret score: {regret_score:.1f}/5\n"
+        f"Regret score: {regret_score:.1f}/5"
+    )
+    user_prompt = (
+        f"{wrap_expense_data(expense_block)}\n"
         f"Language: {lang.display_name} ({lang.code})"
     )
     return [
@@ -160,11 +170,12 @@ async def evaluate_and_roast(
     """Run Prism classification/regret scoring, 105B native-script roast, and Bulbul v4 TTS."""
     total_started = time.perf_counter()
     lang = get_language_config(language_code)
+    safe_merchant = sanitize_untrusted_text(merchant, MAX_MERCHANT_CHARS) or "Unknown Merchant"
     sarvam_client = client or AsyncSarvamAI(api_subscription_key=settings.sarvam_api_key)
 
     # Step A: Single Sarvam Prism call with both category (choice) and regret (score) questions.
     prism_state = {
-        "merchant": merchant,
+        "merchant": safe_merchant,
         "amount_inr": amount_inr,
         "daily_budget_inr": daily_budget_inr,
         "spent_today_inr": spent_today_inr,
@@ -186,7 +197,7 @@ async def evaluate_and_roast(
     chat_response = await sarvam_client.chat.completions(
         model="sarvam-105b-conversations",
         messages=_build_roast_messages(
-            merchant=merchant,
+            merchant=safe_merchant,
             amount_inr=amount_inr,
             daily_budget_inr=daily_budget_inr,
             spent_today_inr=spent_today_inr,

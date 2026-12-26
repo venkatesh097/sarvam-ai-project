@@ -16,6 +16,7 @@ public class AiClientConfig {
     @Bean
     public RestClient aiRestClient(
             @Value("${ai.service.base-url}") String baseUrl,
+            @Value("${ai.service.api-key}") String apiKey,
             @Value("${spring.http.clients.connect-timeout:5s}") Duration connectTimeout,
             @Value("${spring.http.clients.read-timeout:45s}") Duration readTimeout
     ) {
@@ -31,6 +32,7 @@ public class AiClientConfig {
         // Buffer multipart requests so Content-Length is always sent cleanly.
         return RestClient.builder()
                 .baseUrl(baseUrl)
+                .defaultHeader("X-Internal-API-Key", apiKey)
                 .requestFactory(new BufferingClientHttpRequestFactory(jdkFactory))
                 .build();
     }

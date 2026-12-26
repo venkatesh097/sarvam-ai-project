@@ -10,3 +10,4 @@ core-backend/target/
 __pycache__/
 *.pyc
 *.wav
+ai-service/tmp_*.wav

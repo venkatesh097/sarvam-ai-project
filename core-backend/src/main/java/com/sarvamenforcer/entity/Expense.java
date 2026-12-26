@@ -48,20 +48,52 @@ public class Expense {
     @Column(name = "payment_mode", nullable = false, length = 32)
     private String paymentMode;
 
-    @Column(name = "image_sha256", nullable = false, unique = true, length = 64)
+    // Nullable for voice expenses; PostgreSQL UNIQUE allows multiple NULLs while deduping non-null receipt hashes.
+    @Column(name = "image_sha256", unique = true, length = 64)
     private String imageSha256;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 32)
     private ExpenseStatus status;
 
+    // Day 2 columns remain DB-nullable so Hibernate ddl-auto=update migrates existing Day 1 rows cleanly.
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    @Column(name = "source_type", length = 16)
+    private ExpenseSourceType sourceType = ExpenseSourceType.RECEIPT;
+
+    @Column(name = "transcript", columnDefinition = "TEXT")
+    private String transcript;
+
+    @Column(name = "category", length = 32)
+    private String category;
+
+    @Column(name = "prism_confidence")
+    private Double prismConfidence;
+
+    @Column(name = "regret_score")
+    private Double regretScore;
+
+    @Column(name = "roast_text", columnDefinition = "TEXT")
+    private String roastText;
+
+    @Builder.Default
+    @Column(name = "language_code", length = 16)
+    private String languageCode = "hi-IN";
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     @PrePersist
-    void initCreatedAt() {
+    void initDefaults() {
         if (this.createdAt == null) {
             this.createdAt = Instant.now();
+        }
+        if (this.sourceType == null) {
+            this.sourceType = ExpenseSourceType.RECEIPT;
+        }
+        if (this.languageCode == null || this.languageCode.isBlank()) {
+            this.languageCode = "hi-IN";
         }
     }
 }

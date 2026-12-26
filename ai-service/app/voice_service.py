@@ -11,12 +11,20 @@ from typing import Any
 from sarvamai import AsyncSarvamAI
 
 from app.config import Settings
+from app.security import (
+    MAX_TRANSCRIPT_CHARS,
+    MAX_VOICE_BYTES,
+    UNTRUSTED_DATA_INSTRUCTION,
+    detect_voice_mime_type,
+    sanitize_untrusted_text,
+    wrap_expense_data,
+)
 
 logger = logging.getLogger(__name__)
 
 # saaras:v4 REST supports audio up to 30 seconds.
 MAX_AUDIO_SECONDS = 30.0
-MAX_AUDIO_BYTES = 10 * 1024 * 1024  # 10 MB upper bound for uploaded clips
+MAX_AUDIO_BYTES = MAX_VOICE_BYTES  # 5 MB upper bound for uploaded voice clips
 
 SUPPORTED_AUDIO_EXTENSIONS: dict[str, str] = {
     ".wav": "audio/wav",
@@ -63,6 +71,7 @@ VOICE_KEYTERMS: list[str] = [
 
 _EXTRACTION_SYSTEM_PROMPT = (
     "You extract a single expense record from a short code-mixed Indian voice transcript. "
+    f"{UNTRUSTED_DATA_INSTRUCTION} "
     "Return ONLY a valid JSON object with exactly two keys: \"merchant\" and \"amount_inr\". "
     "Rules:\n"
     "- \"merchant\": short string for the store, vendor, app, or expense label "
@@ -92,15 +101,14 @@ def resolve_audio_content_type(filename: str | None, content_type: str | None) -
     )
 
 
-def validate_audio_payload(audio_bytes: bytes, content_type: str) -> None:
-    """Enforce upload size and basic 30-second duration limit (for PCM WAV headers)."""
-    if not audio_bytes:
-        raise ValueError("Uploaded audio file is empty.")
-    if len(audio_bytes) > MAX_AUDIO_BYTES:
-        raise ValueError(
-            f"Audio file exceeds the {MAX_AUDIO_BYTES // (1024 * 1024)} MB upload limit."
-        )
-    if content_type == "audio/wav":
+def validate_audio_payload(
+    audio_bytes: bytes,
+    content_type: str | None = None,
+    filename: str | None = None,
+) -> str:
+    """Enforce magic bytes, 5 MB size cap, and 30s PCM WAV duration limit; return sniffed MIME."""
+    sniffed_mime = detect_voice_mime_type(audio_bytes, filename=filename)
+    if sniffed_mime == "audio/wav":
         try:
             with wave.open(io.BytesIO(audio_bytes), "rb") as wav_file:
                 framerate = wav_file.getframerate()
@@ -114,6 +122,7 @@ def validate_audio_payload(audio_bytes: bytes, content_type: str) -> None:
         except wave.Error:
             # Non-PCM or malformed container: let Sarvam STT validate it directly.
             pass
+    return sniffed_mime
 
 
 def _parse_amount(value: Any) -> float | None:
@@ -194,12 +203,26 @@ async def parse_voice_expense(
             "latency_ms": int((time.perf_counter() - started_at) * 1000),
         }
 
+    # Sanitize and delimit untrusted transcript before passing to Sarvam 105B.
+    safe_transcript = sanitize_untrusted_text(transcript, MAX_TRANSCRIPT_CHARS)
+    if not safe_transcript:
+        return {
+            "transcript": transcript,
+            "merchant": None,
+            "amount_inr": None,
+            "needs_review": True,
+            "latency_ms": int((time.perf_counter() - started_at) * 1000),
+        }
+
     # Note: Sarvam Python SDK uses client.chat.completions(...), never .create().
     chat_response = await sarvam_client.chat.completions(
         model="sarvam-105b-conversations",
         messages=[
             {"role": "system", "content": _EXTRACTION_SYSTEM_PROMPT},
-            {"role": "user", "content": f"Transcript: {transcript}"},
+            {
+                "role": "user",
+                "content": f"Transcript:\n{wrap_expense_data(safe_transcript)}",
+            },
         ],
         response_format={"type": "json_object"},
     )

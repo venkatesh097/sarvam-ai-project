@@ -2,7 +2,7 @@
 
 **Sarvam AI Year-End Hackathon — Resolution 03: Save More Money**
 
-Passive expense trackers only show charts after your money is gone. This polyglot AI Financial Enforcer ingests messy Indian receipts (and, next, code-mixed voice notes), enforces hard daily budget caps in PostgreSQL, and will deliver instant regional-language voice accountability the moment you overspend.
+Passive expense trackers only show charts after your money is gone. This polyglot AI Financial Enforcer ingests messy Indian receipts and code-mixed voice notes, enforces hard daily budget caps in PostgreSQL, and delivers instant native-script regional-language voice accountability the moment you overspend.
 
 ---
 
@@ -10,22 +10,30 @@ Passive expense trackers only show charts after your money is gone. This polyglo
 
 ```mermaid
 flowchart LR
-    Client["Client (curl / planned Telegram Bot & Judge Dashboard)"]
+    Client["Client (curl / planned Day 3 Telegram Bot & Judge Dashboard)"]
     Core["core-backend (Java 21, Spring Boot 4.2.1, :8080)"]
     DB[("PostgreSQL 16 (sarvam_enforcer, :5432)")]
     AI["ai-service (Python 3.11+, FastAPI, :8000)"]
-    DocAI["Sarvam Document AI (doc_ai.extract - LIVE)"]
-    Planned["Planned Day 2+: Saaras v4 | Sarvam Prism | Sarvam 105B | Bulbul v4 Flash"]
+    DocAI["Sarvam Document AI (doc_ai.extract)"]
+    Saaras["Saaras v4 (saaras:v4, codemix + keyterms)"]
+    Prism["Sarvam Prism (sarvam-prism, category + regret)"]
+    Chat["Sarvam 105B Conversations (sarvam-105b-conversations)"]
+    Bulbul["Bulbul v4 Flash (bulbul:v4-flash, 11 langs: 10 Indic + en-IN)"]
+    Planned["Planned Day 4: Impulse Justification Court (/ai/judge-excuse)"]
 
     Client -->|"REST / Multipart"| Core
-    Core -->|"Budget & Expense Ledger + SHA-256 Dedupe"| DB
-    Core -->|"HTTP/1.1 Multipart (5s connect / 45s read)"| AI
+    Core -->|"IST Budget Ledger + SHA-256 Dedupe"| DB
+    Core -->|"HTTP/1.1 RestClient (5s connect / 45s read)"| AI
     AI -->|"Async Poll (0.5s interval, 30s max)"| DocAI
-    AI -.->|"Roadmap"| Planned
+    AI -->|"STT"| Saaras
+    AI -->|"Decisions API"| Prism
+    AI -->|"Extraction & Native-Script Roast"| Chat
+    AI -->|"Base64 WAV TTS"| Bulbul
+    AI -.->|"Planned"| Planned
 ```
 
-- **`core-backend`** is the system of record: owns budgets, expenses, SHA-256 duplicate blocking, and daily spend calculations.
-- **`ai-service`** is a stateless FastAPI microservice wrapping Sarvam AI APIs and reporting `latency_ms` on every AI endpoint.
+- **`core-backend`** is the system of record: owns budgets, expenses, SHA-256 duplicate blocking, IST (`Asia/Kolkata`) daily spend calculations, and graceful fallback when AI enforcement is unavailable.
+- **`ai-service`** is a stateless FastAPI microservice wrapping all 5 live Sarvam AI products and reporting `latency_ms` on every AI endpoint.
 
 ---
 
@@ -35,43 +43,58 @@ flowchart LR
 sarvam-ai-project/
 ├── ai-service/
 │   ├── app/
-│   │   ├── config.py          # pydantic-settings loader (.env)
-│   │   ├── doc_ai_service.py  # Async Sarvam Document AI extract + normalization
-│   │   ├── main.py            # FastAPI routes (/health, /ai/parse-receipt)
-│   │   └── schemas.py         # Extraction JSON schema & Pydantic response models
-│   ├── .env.example           # AI service environment variable template
-│   ├── requirements.txt       # Python dependencies
-│   └── test_receipts.py       # Batch smoke runner for samples/receipts/
+│   │   ├── config.py             # pydantic-settings loader (.env)
+│   │   ├── doc_ai_service.py     # Async Sarvam Document AI extract + normalization
+│   │   ├── languages.py          # 11 languages (10 Indic + en-IN) + verified v4 personas
+│   │   ├── main.py               # FastAPI routes (/health, /ai/*)
+│   │   ├── roast_service.py      # Prism + 105B native-script roast + Bulbul v4 Flash TTS
+│   │   ├── schemas.py            # Extraction JSON schema & Pydantic response models
+│   │   └── voice_service.py      # Saaras v4 codemix STT + 105B JSON extraction
+│   ├── .env.example              # AI service environment variable template
+│   ├── requirements.txt          # Python dependencies
+│   ├── test_receipts.py          # Batch smoke runner for samples/receipts/
+│   └── test_voice_and_roast.py   # Live Day 2 test runner (roast HI/TA + parse-voice)
 ├── core-backend/
-│   ├── mvnw / mvnw.cmd        # Maven Wrapper (no global Maven required)
-│   ├── pom.xml                # Java 21 + Spring Boot 4.2.1 dependencies
+│   ├── mvnw / mvnw.cmd           # Maven Wrapper (no global Maven required)
+│   ├── pom.xml                   # Java 21 + Spring Boot 4.2.1 dependencies
 │   └── src/main/
 │       ├── java/com/sarvamenforcer/
-│       │   ├── config/        # AiClientConfig (RestClient timeouts), BudgetSeeder
-│       │   ├── controller/    # HealthController, ExpenseController
-│       │   ├── dto/           # 7-key ParseReceiptResponse + API response records
-│       │   ├── entity/        # Budget, Expense, ExpenseStatus
-│       │   ├── exception/     # DuplicateReceiptException, AiServiceException, advice
-│       │   ├── repository/    # BudgetRepository, ExpenseRepository
-│       │   └── service/       # AiClientService (non-reactive multipart), ExpenseService
+│       │   ├── config/           # AiClientConfig (RestClient timeouts), BudgetSeeder
+│       │   ├── controller/       # HealthController, ExpenseController, BudgetController
+│       │   ├── dto/              # SPEC JSON contracts, enforcement & budget records
+│       │   ├── entity/           # Budget, Expense, ExpenseSourceType, ExpenseStatus
+│       │   ├── exception/        # DuplicateReceiptException, AiServiceException, advice
+│       │   ├── repository/       # BudgetRepository, ExpenseRepository (IST range sum)
+│       │   └── service/          # AiClientService (non-reactive multipart/JSON), ExpenseService
 │       └── resources/
 │           └── application.properties
 ├── samples/
-│   └── receipts/              # invoice1.jpg .. invoice5.jpg (Kaggle test receipts)
-├── compose.yaml               # PostgreSQL 16 (postgres:16-alpine) Docker service
-└── SPEC.md                    # Architecture rules & shared JSON contracts
+│   └── receipts/                 # invoice1.jpg .. invoice5.jpg (Kaggle test receipts)
+├── compose.yaml                  # PostgreSQL 16 (postgres:16-alpine) Docker service
+└── SPEC.md                       # Architecture rules & shared JSON contracts
 ```
 
 ---
 
-## What's Working Today (Day 1 Verified)
+## What's Working Today (Day 2 Verified)
 
-- **Async Receipt Extraction (`/ai/parse-receipt`)**: Calls Sarvam Document AI (`doc_ai.extract`, `mode="basic"`, `output_format="json"`) using a strict JSON schema string and polls asynchronously (`0.5s` interval, `30.0s` cap). Accepts `image/jpeg`, `image/png`, `image/tiff`, and `application/pdf` (with filename extension fallback).
-- **Critical-Field Confidence Gating**: Exposes per-field confidences in the `X-Field-Confidences` response header while keeping the JSON body locked to the 7-key `SPEC.md` contract. `min_confidence` and `needs_review` are gated on `merchant` and `amount_inr` against `DOC_AI_CONFIDENCE_THRESHOLD=0.75`; flagged receipts save as `PENDING_CONFIRMATION`, otherwise `CONFIRMED`.
-- **Field Normalization**: Dates normalize to `YYYY-MM-DD`; payment modes map into `upi`, `cash`, `card`, `bank_transfer`, or `unknown`.
-- **SHA-256 Duplicate Blocking**: `core-backend` hashes the raw upload bytes **before** calling FastAPI and rejects matches with `HTTP 409 Conflict` (saving both API quota and 10–20s of latency). A unique DB constraint on `image_sha256` also guards concurrent uploads.
-- **Ledger & Startup Budget Seeding**: Seeds `userId="demo-user"` with `dailyLimitInr=500.00` on startup if absent, persists expenses to PostgreSQL 16, and computes `spentTodayInr` / `remainingBudgetInr` for `asOfDate` (today).
-- **Resilient Multipart Client**: Uses Spring `RestClient` over HTTP/1.1 with `BufferingClientHttpRequestFactory`, `LinkedMultiValueMap` + `HttpEntity<ByteArrayResource>` (non-reactive Servlet stack), and `5s` connect / `45s` read timeouts.
+### FastAPI `ai-service` (5 Live Sarvam Products, 11 Languages)
+- **`POST /ai/parse-receipt` (Document AI)**: Async `doc_ai.extract` (`mode="basic"`, `output_format="json"`) using a strict JSON schema string (`0.5s` poll interval, `30.0s` cap). Accepts JPEG, PNG, TIFF, and PDF. Exposes per-field confidences in `X-Field-Confidences` while keeping the JSON body locked to the 7-key `SPEC.md` contract (`min_confidence` / `needs_review` gated on `merchant` and `amount_inr` at `0.75`). Normalizes dates to `YYYY-MM-DD` and payment modes to `upi`, `cash`, `card`, `bank_transfer`, or `unknown`.
+- **`POST /ai/parse-voice` (Saaras v4 + Sarvam 105B Conversations)**: Accepts `.wav`, `.mp3`, `.m4a`, `.ogg`, `.opus`, and `.webm` (enforces 10 MB upload cap and 30s PCM WAV limit). Transcribes via `saaras:v4` with `mode="codemix"` and 15 Indian commerce/payment keyterms (`Swiggy`, `Zomato`, `GPay`, `PhonePe`, `Paytm`, `UPI`, `Zepto`, `Blinkit`, `Chai`, `Auto`, `Biryani`, `Maggi`, `Uber`, `Ola`, `Rapido`), then extracts `merchant` and `amount_inr` (summing multi-item utterances) via `sarvam-105b-conversations`. Sets `needs_review: true` on empty transcripts, parse failures, or non-positive/null amounts.
+- **`POST /ai/evaluate-and-roast` (Sarvam Prism + Sarvam 105B Conversations + Bulbul v4 Flash)**:
+  1. Single `client.decisions.create(model="sarvam-prism", ...)` call scoring `category` (`essential` / `impulse` / `recurring`) and `regret` (5-level scale shifted from Prism's `0..4` index to `1.0..5.0`), using top probability `probabilities[choice]` as `prism_confidence`.
+  2. `sarvam-105b-conversations` generates a 1–2 sentence, <35-word native-script roast (impulse/over budget) or brief nod (essential within budget).
+  3. `bulbul:v4-flash` synthesizes base64 WAV audio using the language's verified v4 persona ID (`ml-IN` and `od-IN` use the default v4 persona `shubh_enhi_ads` with their BCP-47 `language_code`).
+  4. Returns per-stage `latency_ms`: `prism_ms`, `chat_ms`, `tts_ms`, and `total_ms`.
+- **`GET /ai/languages`**: Returns the 11 supported languages (10 Indian languages + `en-IN`): `hi-IN`, `ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `bn-IN`, `gu-IN`, `pa-IN`, `od-IN`, and `en-IN`. Unknown codes default safely to `hi-IN`.
+
+### Spring Boot `core-backend` (Ledger, Enforcement & Fallback)
+- **`POST /api/expenses/receipt` (Upgraded)**: Accepts `file` plus optional `userId` (`demo-user`), `language` (`en-IN` for OCR), and `languageCode` (`hi-IN` for roast/TTS). Runs SHA-256 duplicate blocking (`409 Conflict`) **before** calling FastAPI, persists the `Expense`, recomputes today's IST (`Asia/Kolkata`) budget including this expense, calls `/ai/evaluate-and-roast` when `amountInr > 0`, persists enforcement fields (`category`, `prismConfidence`, `regretScore`, `roastText`, `languageCode`), and returns `expense`, `budget`, `ai`, `enforcement`, and `warning`.
+- **`POST /api/expenses/voice`**: Accepts `file` plus optional `userId` (`demo-user`) and `languageCode` (`hi-IN`). Calls `/ai/parse-voice` (no SHA-256 image dedupe; `image_sha256` is nullable and unique when non-null), stores `sourceType=VOICE` and `transcript`, recomputes IST budget, triggers `/ai/evaluate-and-roast`, and returns the same `expense`, `budget`, `ai`, `enforcement`, and `warning` structure.
+- **Graceful Enforcement Fallback**: If `/ai/evaluate-and-roast` fails or times out (or amount is missing/non-positive), the saved `Expense` stays in PostgreSQL and the endpoint returns `enforcement: null` with a `warning` field instead of `500`.
+- **`PUT /api/budget`**: Upserts `dailyLimitInr` for a `userId` (default `demo-user`) with Bean Validation and returns the refreshed IST `BudgetSummaryResponse` — useful for resetting the cap during demos.
+- **IST Day-Bound Budget Math**: Sums `amountInr` over `createdAt` in `[startOfDay, nextStartOfDay)` in `Asia/Kolkata`, so uploading older Kaggle/printed bills during demos deducts immediately from today's ₹500.00 daily limit.
+- **Startup Seeding & Non-Reactive Multipart Client**: Seeds `demo-user` at `₹500.00` on startup; uses Spring `RestClient` over HTTP/1.1 with `BufferingClientHttpRequestFactory`, `LinkedMultiValueMap` + `HttpEntity<ByteArrayResource>`, and `5s` connect / `45s` read timeouts.
 
 ### Day 1 Live Benchmark (5 Kaggle Invoices)
 
@@ -83,16 +106,23 @@ sarvam-ai-project/
 | End-to-end Document AI latency | **9.8s – 19.9s** (avg **13.5s**; `RestClient` read timeout set to **45s**) |
 | Duplicate upload (`invoice4.jpg` re-uploaded to `core-backend`) | Blocked with **`HTTP 409 Conflict`** without calling FastAPI |
 
+### Day 2 Live End-to-End Benchmark
+
+| Stage / Endpoint | Verified Result |
+| --- | --- |
+| Document AI (`/ai/parse-receipt`) | **9.2s** (**0.93** confidence) |
+| Voice Parse (`/ai/parse-voice`) | **392ms–728ms** (`Auto & Chai ₹100`) |
+| Sarvam Prism (`sarvam-prism`) | **68ms–93ms** warm |
+| Sarvam 105B (`sarvam-105b-conversations`) | **194ms–229ms** |
+| Bulbul v4 Flash (`bulbul:v4-flash`) | **1.16s–1.35s** |
+| Total roast + TTS (`/ai/evaluate-and-roast`) | **1.47s–1.67s** |
+
 ---
 
 ## Roadmap (Planned — Not Yet Implemented)
 
-These features are defined in `SPEC.md` and scheduled for Days 2–5:
-
-- **Day 2 — Voice Logging**: `POST /ai/parse-voice` using Sarvam Speech-to-Text (`saaras:v4`, `mode="codemix"` with Indian payment/merchant keyterms).
-- **Day 3 — Judgment & Regional Roast**: `POST /ai/evaluate-and-roast` using `sarvam-prism` (calibrated category & regret scoring), `sarvam-105b-conversations` (native-script roast generation), and `bulbul:v4-flash` (regional TTS audio).
-- **Day 4 — Impulse Justification Court**: `POST /ai/judge-excuse` (audio defense → `approved` / `denied` verdict + copium score + spoken response).
-- **Day 5 — Channels & Demo UI**: Telegram Bot client, Judge Dashboard, and end-to-end demo polish.
+- **Day 3 — Telegram Bot / Judge Dashboard**: Interactive Telegram bot client for receipt/voice uploads and a Judge Dashboard showcasing supported languages, live budget status, Prism confidence/regret scores, and audio roast playback.
+- **Day 4 — Impulse Justification Court (`POST /ai/judge-excuse`)**: Audio defense submission → transcript + `verdict` (`approved` / `denied`) + `copium_score` + spoken verdict via Bulbul v4 Flash.
 
 ---
 
@@ -126,6 +156,11 @@ Copy `ai-service/.env.example` to `ai-service/.env` and replace the key with you
 
 > **Port `5432` already in use?** If a local PostgreSQL service is listening on `5432`, set `POSTGRES_PORT=5433` in a root `.env` (or in your shell before starting both Docker Compose and Spring Boot).
 
+> **Upgrading an existing Day 1 PostgreSQL DB?** Hibernate `ddl-auto=update` adds the new nullable columns automatically, but usually does not drop the old `NOT NULL` constraint on `image_sha256`. Run once before uploading voice expenses:
+> ```sql
+> ALTER TABLE expenses ALTER COLUMN image_sha256 DROP NOT NULL;
+> ```
+
 ### 2. Start PostgreSQL 16 (repo root)
 
 ```powershell
@@ -140,10 +175,10 @@ docker compose up -d
 # Windows PowerShell (from repo root)
 Set-Location ai-service
 uv venv .venv; uv pip install -r requirements.txt   # one-time setup (or use python -m venv .venv && pip install -r requirements.txt)
-.\.venv\Scripts\uvicorn.exe app.main:app --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-*(Optional batch check against all 5 sample invoices: `.\.venv\Scripts\python.exe test_receipts.py`)*
+*(Live checks: `.\.venv\Scripts\python.exe test_receipts.py` for Day 1 receipts; `.\.venv\Scripts\python.exe test_voice_and_roast.py` for Day 2 roast + voice.)*
 
 ### 4. Start Spring Boot `core-backend` (port `8080`)
 
@@ -153,7 +188,7 @@ Set-Location core-backend
 .\mvnw.cmd spring-boot:run
 ```
 
-> **macOS / Linux (bash)**: Replace `Copy-Item` with `cp`, run `.venv/bin/uvicorn app.main:app --port 8000`, run `./mvnw spring-boot:run`, and use `curl` with forward slashes (`../samples/receipts/invoice4.jpg`).
+> **macOS / Linux (bash)**: Replace `Copy-Item` with `cp`, run `.venv/bin/uvicorn app.main:app --port 8000`, run `./mvnw spring-boot:run`, and use `curl` with forward slashes.
 
 ---
 
@@ -162,37 +197,53 @@ Set-Location core-backend
 | Service | Method & Path | Purpose | Status Codes |
 | --- | --- | --- | --- |
 | `ai-service` (`:8000`) | `GET /health` | Service liveness check | `200` |
+| `ai-service` (`:8000`) | `GET /ai/languages` | Supported 11 languages + verified `bulbul:v4-flash` speaker IDs | `200` |
 | `ai-service` (`:8000`) | `POST /ai/parse-receipt` | Multipart receipt upload (`file`, optional `language="en-IN"`) → 7-key JSON + `X-Field-Confidences` header | `200`, `400`, `500`, `502`, `504` |
+| `ai-service` (`:8000`) | `POST /ai/parse-voice` | Multipart audio upload (`file`) → `saaras:v4` codemix transcript + `merchant`, `amount_inr`, `needs_review`, `latency_ms` | `200`, `400`, `500`, `502` |
+| `ai-service` (`:8000`) | `POST /ai/evaluate-and-roast` | JSON expense + budget status → Prism `category`/`regret_score`, native-script `roast_text`, base64 WAV `audio_base64`, per-stage `latency_ms` | `200`, `400`, `422`, `500`, `502` |
 | `core-backend` (`:8080`) | `GET /health` | Service liveness check (`{"status":"ok"}`) | `200` |
-| `core-backend` (`:8080`) | `POST /api/expenses/receipt` | Multipart upload (`file`, optional `userId="demo-user"`, `language="en-IN"`): SHA-256 check → FastAPI → save → budget summary | `201`, `400`, `409`, `413`, `502`, `504` |
-| `core-backend` (`:8080`) | `GET /api/expenses?userId=demo-user` | Stored expenses (newest first) + daily budget summary | `200` |
+| `core-backend` (`:8080`) | `POST /api/expenses/receipt` | Multipart upload (`file`, optional `userId`, `language`, `languageCode`): SHA-256 dedupe → OCR → save → IST budget → roast enforcement (+ fallback) | `201`, `400`, `409`, `413`, `502`, `504` |
+| `core-backend` (`:8080`) | `POST /api/expenses/voice` | Multipart audio upload (`file`, optional `userId`, `languageCode`): voice parse → save → IST budget → roast enforcement (+ fallback) | `201`, `400`, `413`, `502`, `504` |
+| `core-backend` (`:8080`) | `GET /api/expenses?userId=demo-user` | Stored expenses (newest first, including enforcement fields) + IST daily budget summary | `200` |
+| `core-backend` (`:8080`) | `PUT /api/budget` | JSON `{userId, dailyLimitInr}` to reset/adjust daily cap and return refreshed IST budget summary | `200`, `400` |
 
 ### `curl.exe` Verification Commands (Windows PowerShell, from `core-backend/`)
 
 ```powershell
-# Health checks
-curl.exe -i http://localhost:8000/health
-curl.exe -i http://localhost:8080/health
+# Health & supported languages
+curl.exe -sS http://localhost:8000/health
+curl.exe -sS http://localhost:8000/ai/languages
+curl.exe -sS http://localhost:8080/health
 
-# Direct FastAPI extraction (returns 7-key SPEC JSON + X-Field-Confidences header)
-curl.exe -i -X POST http://localhost:8000/ai/parse-receipt `
-  -F "file=@..\samples\receipts\invoice4.jpg" `
-  -F "language=en-IN"
+# Reset/set daily budget cap to ₹500.00
+curl.exe -sS -X PUT http://localhost:8080/api/budget `
+  -H "Content-Type: application/json" `
+  -d '{"userId":"demo-user","dailyLimitInr":500.00}'
 
-# Fresh receipt upload via Spring Boot (expect HTTP 201 Created)
-curl.exe -i -X POST http://localhost:8080/api/expenses/receipt `
-  -F "file=@..\samples\receipts\invoice4.jpg"
+# Fresh receipt upload via Spring Boot (dedupe -> OCR -> IST budget -> roast + TTS)
+curl.exe -sS -X POST http://localhost:8080/api/expenses/receipt `
+  -F "file=@..\samples\receipts\invoice1.jpg" `
+  -F "userId=demo-user" `
+  -F "language=en-IN" `
+  -F "languageCode=hi-IN"
 
 # Duplicate upload of the same receipt (expect HTTP 409 Conflict immediately)
 curl.exe -i -X POST http://localhost:8080/api/expenses/receipt `
-  -F "file=@..\samples\receipts\invoice4.jpg"
+  -F "file=@..\samples\receipts\invoice1.jpg"
 
-# List stored expenses and current budget summary (expect HTTP 200 OK)
-curl.exe -i "http://localhost:8080/api/expenses?userId=demo-user"
+# Voice expense upload via Spring Boot (uses tmp_voice_input.wav from test_voice_and_roast.py)
+curl.exe -sS -X POST http://localhost:8080/api/expenses/voice `
+  -F "file=@..\ai-service\tmp_voice_input.wav" `
+  -F "userId=demo-user" `
+  -F "languageCode=hi-IN"
+
+# List stored expenses and current IST budget summary
+curl.exe -sS "http://localhost:8080/api/expenses?userId=demo-user"
 ```
 
-### `POST /ai/parse-receipt` Contract (`SPEC.md`)
+### Shared AI Contracts (`SPEC.md`)
 
+**`POST /ai/parse-receipt`**
 ```json
 {
   "merchant": "string | null",
@@ -202,5 +253,33 @@ curl.exe -i "http://localhost:8080/api/expenses?userId=demo-user"
   "min_confidence": 0.0,
   "needs_review": false,
   "latency_ms": 0
+}
+```
+
+**`POST /ai/parse-voice`**
+```json
+{
+  "transcript": "string",
+  "merchant": "string | null",
+  "amount_inr": 0.0,
+  "needs_review": false,
+  "latency_ms": 0
+}
+```
+
+**`POST /ai/evaluate-and-roast`**
+```json
+{
+  "category": "essential | impulse | recurring",
+  "prism_confidence": 0.0,
+  "regret_score": 0.0,
+  "roast_text": "string",
+  "audio_base64": "base64 WAV string",
+  "latency_ms": {
+    "prism_ms": 0,
+    "chat_ms": 0,
+    "tts_ms": 0,
+    "total_ms": 0
+  }
 }
 ```

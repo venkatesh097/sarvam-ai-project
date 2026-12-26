@@ -153,12 +153,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Live test script for Day 2 FastAPI AI endpoints.")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="FastAPI base URL")
     parser.add_argument("--timeout", type=float, default=60.0, help="HTTP timeout in seconds")
+    parser.add_argument(
+        "--api-key",
+        default=None,
+        help="X-Internal-API-Key header value (defaults to INTERNAL_API_KEY from .env)",
+    )
     args = parser.parse_args()
     base_url = args.base_url.rstrip("/")
+    internal_api_key = args.api_key or get_settings().internal_api_key
+    auth_headers = {"X-Internal-API-Key": internal_api_key}
 
     results: list[tuple[str, bool]] = []
     try:
-        with httpx.Client(timeout=args.timeout) as client:
+        with httpx.Client(timeout=args.timeout, headers=auth_headers) as client:
             lang_resp = client.get(f"{base_url}/ai/languages")
             print(f"=== GET /ai/languages === HTTP {lang_resp.status_code}")
             lang_ok = lang_resp.status_code == 200 and len(lang_resp.json().get("languages", [])) == 11

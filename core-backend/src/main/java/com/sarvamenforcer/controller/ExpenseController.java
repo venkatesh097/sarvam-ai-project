@@ -3,6 +3,7 @@ package com.sarvamenforcer.controller;
 import com.sarvamenforcer.config.BudgetSeeder;
 import com.sarvamenforcer.dto.ExpenseListResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
+import com.sarvamenforcer.dto.VoiceUploadResponse;
 import com.sarvamenforcer.service.ExpenseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,9 +27,20 @@ public class ExpenseController {
     public ResponseEntity<ReceiptUploadResponse> uploadReceipt(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "userId", defaultValue = BudgetSeeder.DEMO_USER_ID) String userId,
-            @RequestParam(value = "language", defaultValue = "en-IN") String language
+            @RequestParam(value = "language", defaultValue = "en-IN") String language,
+            @RequestParam(value = "languageCode", defaultValue = ExpenseService.DEFAULT_ROAST_LANGUAGE) String languageCode
     ) {
-        ReceiptUploadResponse response = expenseService.ingestReceipt(file, userId, language);
+        ReceiptUploadResponse response = expenseService.ingestReceipt(file, userId, language, languageCode);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping(path = "/voice", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<VoiceUploadResponse> uploadVoice(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "userId", defaultValue = BudgetSeeder.DEMO_USER_ID) String userId,
+            @RequestParam(value = "languageCode", defaultValue = ExpenseService.DEFAULT_ROAST_LANGUAGE) String languageCode
+    ) {
+        VoiceUploadResponse response = expenseService.ingestVoice(file, userId, languageCode);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

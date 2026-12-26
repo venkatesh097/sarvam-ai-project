@@ -7,6 +7,8 @@ from pathlib import Path
 
 import httpx
 
+from app.config import get_settings
+
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".pdf"}
 _SAMPLES_ROOT = Path(__file__).resolve().parent.parent / "samples"
 DEFAULT_SAMPLES_DIR = (
@@ -74,7 +76,14 @@ def main() -> int:
         default=60.0,
         help="HTTP request timeout in seconds per file",
     )
+    parser.add_argument(
+        "--api-key",
+        default=None,
+        help="X-Internal-API-Key header value (defaults to INTERNAL_API_KEY from .env)",
+    )
     args = parser.parse_args()
+    internal_api_key = args.api_key or get_settings().internal_api_key
+    auth_headers = {"X-Internal-API-Key": internal_api_key}
 
     samples_dir: Path = args.samples_dir.resolve()
     if not samples_dir.exists() or not samples_dir.is_dir():
@@ -93,7 +102,7 @@ def main() -> int:
     latencies: list[int] = []
     review_count = 0
 
-    with httpx.Client(timeout=args.timeout) as client:
+    with httpx.Client(timeout=args.timeout, headers=auth_headers) as client:
         for path in files:
             mime_type = _guess_mime(path)
             started = time.perf_counter()

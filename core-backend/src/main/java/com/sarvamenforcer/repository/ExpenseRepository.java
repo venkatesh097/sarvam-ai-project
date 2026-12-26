@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,14 +16,17 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     List<Expense> findByUserIdOrderByCreatedAtDesc(String userId);
 
+    // Filter by createdAt in IST day bounds so older demo bills still count against today's budget.
     @Query("""
             SELECT COALESCE(SUM(e.amountInr), 0)
             FROM Expense e
             WHERE e.userId = :userId
-              AND e.expenseDate = :expenseDate
+              AND e.createdAt >= :startOfDay
+              AND e.createdAt < :endOfDay
             """)
-    BigDecimal sumAmountByUserIdAndExpenseDate(
+    BigDecimal sumAmountByUserIdAndCreatedAtBetween(
             @Param("userId") String userId,
-            @Param("expenseDate") LocalDate expenseDate
+            @Param("startOfDay") Instant startOfDay,
+            @Param("endOfDay") Instant endOfDay
     );
 }
