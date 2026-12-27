@@ -13,8 +13,10 @@ import { tFormat, type TranslationKeys } from "../i18n/translations";
 import type { ExpenseResponse } from "../types/api";
 import {
   buildWhatsAppSplitMessage,
+  copyTextToClipboard,
   extractSplitCount,
   formatInr,
+  sanitizeRoastText,
 } from "../utils/audio";
 
 interface ExpenseFeedProps {
@@ -44,7 +46,7 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
   const [splittingId, setSplittingId] = useState<number | null>(null);
   const [selectedCount, setSelectedCount] = useState<number>(2);
   const [savingSplitId, setSavingSplitId] = useState<number | null>(null);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
 
   const handleConfirmSplit = async (expenseId: number) => {
     setSavingSplitId(expenseId);
@@ -58,19 +60,24 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
     }
   };
 
-  const handleCopyWhatsApp = async (expense: ExpenseResponse, count: number) => {
+  const handleCopyWhatsApp = async (
+    expense: ExpenseResponse,
+    count: number,
+    target: "badge" | "drawer"
+  ) => {
+    const key = `${expense.id}:${target}`;
     const text = buildWhatsAppSplitMessage(
       expense.merchant,
       expense.amountInr,
       count,
       t.whatsAppReminderTemplate
     );
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedId(expense.id);
-      setTimeout(() => setCopiedId((curr) => (curr === expense.id ? null : curr)), 2000);
-    } catch {
-      setCopiedId(null);
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopiedTarget(key);
+      setTimeout(() => setCopiedTarget((curr) => (curr === key ? null : curr)), 2000);
+    } else {
+      setCopiedTarget(null);
     }
   };
 
@@ -205,10 +212,10 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                   {splitCount !== null && (
                     <button
                       type="button"
-                      onClick={() => handleCopyWhatsApp(expense, splitCount)}
+                      onClick={() => handleCopyWhatsApp(expense, splitCount, "badge")}
                       className="indic-text inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-200 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
                     >
-                      {copiedId === expense.id ? (
+                      {copiedTarget === `${expense.id}:badge` ? (
                         <>
                           <Check className="h-3.5 w-3.5 shrink-0" />
                           {t.copied}
@@ -292,12 +299,13 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                         onClick={() =>
                           handleCopyWhatsApp(
                             { ...expense, amountInr: expense.amountInr! / selectedCount },
-                            selectedCount
+                            selectedCount,
+                            "drawer"
                           )
                         }
                         className="indic-text inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700"
                       >
-                        {copiedId === expense.id ? (
+                        {copiedTarget === `${expense.id}:drawer` ? (
                           <>
                             <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                             {t.copiedReminder}
@@ -327,7 +335,7 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                     {expense.roastText && (
                       <div className="indic-text">
                         <span className="font-semibold text-rose-300">{t.roastLabel}: </span>
-                        <span className="text-slate-100">{expense.roastText}</span>
+                        <span className="text-slate-100">{sanitizeRoastText(expense.roastText)}</span>
                       </div>
                     )}
                   </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Copy, ShieldBan, X } from "lucide-react";
 import type { TranslationKeys } from "../i18n/translations";
 import type { DuplicateReceiptInfo } from "../types/api";
+import { copyTextToClipboard } from "../utils/audio";
 
 interface DuplicateGuardCardProps {
   t: TranslationKeys;
@@ -18,12 +19,10 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
 
   const handleCopyHash = async () => {
     if (!duplicate.imageSha256) return;
-    try {
-      await navigator.clipboard.writeText(duplicate.imageSha256);
-      setCopied(true);
+    const ok = await copyTextToClipboard(duplicate.imageSha256);
+    setCopied(ok);
+    if (ok) {
       setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -45,7 +44,7 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
               </span>
             </div>
             <p className="indic-text text-xs text-slate-200/90">
-              {duplicate.message || t.duplicateDefaultMessage} {t.duplicateZeroQuota}
+              {t.duplicateDefaultMessage} {t.duplicateZeroQuota}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950/75 px-2.5 py-1 font-mono text-[11px] text-amber-200 ring-1 ring-slate-700/80">

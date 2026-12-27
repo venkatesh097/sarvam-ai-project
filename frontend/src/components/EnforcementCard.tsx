@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { tFormat, type TranslationKeys } from "../i18n/translations";
 import type { ActiveEnforcementView } from "../types/api";
-import { extractSplitCount, formatInr, formatLatency } from "../utils/audio";
+import { extractSplitCount, formatInr, formatLatency, sanitizeRoastText } from "../utils/audio";
 
 interface EnforcementCardProps {
   t: TranslationKeys;
@@ -176,7 +176,7 @@ export function EnforcementCard({ t, active }: EnforcementCardProps) {
               className={`mt-1 h-5 w-5 shrink-0 ${isImpulse ? "text-rose-400" : "text-emerald-400"}`}
             />
             <p className="indic-text text-base font-medium text-white sm:text-lg">
-              {enforcement.roastText}
+              {sanitizeRoastText(enforcement.roastText)}
             </p>
           </div>
 
@@ -274,14 +274,18 @@ export function EnforcementCard({ t, active }: EnforcementCardProps) {
             {tFormat(t.ocrConfLabel, { pct: Math.round(active.minConfidence * 100) })}
           </span>
         )}
-        {stageLatencies.map(([key, val]) => (
-          <span
-            key={key}
-            className="indic-text rounded-lg bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-slate-300 ring-1 ring-slate-700/80"
-          >
-            {latencyLabels[key] ?? key}: {formatLatency(val)}
-          </span>
-        ))}
+        {stageLatencies.map(([key, val]) => {
+          const displayMs =
+            key === "total_ms" ? val + (extractionLatencyMs ?? 0) : val;
+          return (
+            <span
+              key={key}
+              className="indic-text rounded-lg bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-slate-300 ring-1 ring-slate-700/80"
+            >
+              {latencyLabels[key] ?? key}: {formatLatency(displayMs)}
+            </span>
+          );
+        })}
       </div>
     </section>
   );

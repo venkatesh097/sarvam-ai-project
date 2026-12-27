@@ -117,3 +117,49 @@ export function buildWhatsAppSplitMessage(
   }
   return `Hey! Reminder for ${cleanLabel} (split ${splitCount} ways). Please UPI your share of ${shareText} when you get a chance. Sent via Sarvam AI Financial Enforcer.`;
 }
+
+/**
+ * Strips any accidentally leaked `<expense_data>...</expense_data>` prompt wrapper tags
+ * from LLM-generated roast strings (e.g. legacy DB rows) so raw XML never renders in UI.
+ */
+export function sanitizeRoastText(text: string | null | undefined): string {
+  if (!text) return "";
+  return text
+    .replace(/<expense_data>[\s\S]*?<\/expense_data>/gi, "")
+    .replace(/<\/?expense_data>/gi, "")
+    .trim();
+}
+
+/**
+ * Writes text to the clipboard using the async Clipboard API when available,
+ * falling back to a hidden textarea + execCommand('copy') for restricted contexts.
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy copy fallback.
+  }
+
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "-9999px";
+    textarea.style.left = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
