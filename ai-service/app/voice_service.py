@@ -70,14 +70,22 @@ VOICE_KEYTERMS: list[str] = [
 ]
 
 _EXTRACTION_SYSTEM_PROMPT = (
-    "You extract a single expense record from a short code-mixed Indian voice transcript. "
+    "You extract a single personal expense record (the speaker's own share) from a short code-mixed Indian voice transcript. "
     f"{UNTRUSTED_DATA_INSTRUCTION} "
     "Return ONLY a valid JSON object with exactly two keys: \"merchant\" and \"amount_inr\". "
     "Rules:\n"
-    "- \"merchant\": short string for the store, vendor, app, or expense label "
-    "(if multiple items appear, join briefly like \"Auto & Chai\"); null if unclear.\n"
-    "- \"amount_inr\": total amount spent in INR as a plain number "
-    "(if multiple amounts appear in one utterance, sum them); null if no valid amount is mentioned.\n"
+    "- Standard single-person expense: \"merchant\" is a short label for the store, vendor, app, or items "
+    "(if multiple items appear, join briefly like \"Auto & Chai\"); \"amount_inr\" is the total amount spent in INR "
+    "(if multiple personal amounts appear in one utterance, sum them, e.g., Auto ₹80 and chai ₹20 -> 100.0).\n"
+    "- Group-split bill: when the transcript describes splitting a bill among N people "
+    "(e.g., \"Paid 1200 for dinner split among 4 friends\" -> 1200 / 4 = 300.0, or "
+    "\"600 ka bill 3 logon mein divide kiya\" -> 600 / 3 = 200.0), calculate ONLY the speaker's personal share "
+    "(rounded to 2 decimal places) in \"amount_inr\", and format \"merchant\" with the split count like "
+    "\"Dinner (Split 1/4)\" or \"Bill (Split 1/3)\". "
+    "If it says \"split equally with a friend\" (or \"with 1 friend\"), treat N as 2. "
+    "If the speaker explicitly states their own share amount, use that share directly.\n"
+    "- If the merchant/label is unclear, set \"merchant\" to null. "
+    "If no valid amount is mentioned, set \"amount_inr\" to null.\n"
     "- Output raw JSON only, with no markdown fences or extra text."
 )
 
