@@ -11,6 +11,8 @@ import com.sarvamenforcer.dto.ExpenseResponse;
 import com.sarvamenforcer.dto.ParseReceiptResponse;
 import com.sarvamenforcer.dto.ParseVoiceResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
+import com.sarvamenforcer.dto.SplitExpenseRequest;
+import com.sarvamenforcer.dto.SplitExpenseResponse;
 import com.sarvamenforcer.dto.StreakSummaryResponse;
 import com.sarvamenforcer.dto.VoiceExtractionSummary;
 import com.sarvamenforcer.dto.VoiceUploadResponse;
@@ -19,6 +21,7 @@ import com.sarvamenforcer.entity.Expense;
 import com.sarvamenforcer.entity.ExpenseSourceType;
 import com.sarvamenforcer.entity.ExpenseStatus;
 import com.sarvamenforcer.exception.DuplicateReceiptException;
+import com.sarvamenforcer.exception.ExpenseNotFoundException;
 import com.sarvamenforcer.repository.BudgetRepository;
 import com.sarvamenforcer.repository.ExpenseRepository;
 import lombok.RequiredArgsConstructor;
@@ -192,6 +195,56 @@ public class ExpenseService {
         BudgetSummaryResponse budgetSummary = buildBudgetSummary(normalizedUserId);
         StreakSummaryResponse streakSummary = buildStreakSummary(normalizedUserId, budgetSummary);
         return new ExpenseListResponse(expenses, budgetSummary, streakSummary);
+    }
+
+    public SplitExpenseResponse splitExpense(Long id, SplitExpenseRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Request body must not be empty.");
+        }
+        boolean hasSplitCount = request.splitCount() != null;
+        boolean hasMyShare = request.myShareInr() != null;
+        if (hasSplitCount == hasMyShare) {
+            throw new IllegalArgumentException("Provide exactly one of splitCount (2..20) or myShareInr (> 0).");
+        }
+
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ExpenseNotFoundException(id));
+
+        if (hasSplitCount) {
+            int splitCount = request.splitCount();
+            if (splitCount < 2 || splitCount > 20) {
+                throw new IllegalArgumentException("splitCount must be between 2 and 20.");
+            }
+            BigDecimal currentAmount = expense.getAmountInr();
+            if (currentAmount == null || currentAmount.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("Cannot split an expense without a positive amountInr.");
+            }
+            BigDecimal splitAmount = currentAmount.divide(
+                    BigDecimal.valueOf(splitCount),
+                    2,
+                    RoundingMode.HALF_UP
+            );
+            expense.setAmountInr(splitAmount);
+
+            String currentMerchant = expense.getMerchant();
+            String baseMerchant = (currentMerchant != null && !currentMerchant.isBlank())
+                    ? currentMerchant.trim()
+                    : UNKNOWN_MERCHANT;
+            if (!baseMerchant.contains("(Split 1/")) {
+                expense.setMerchant(baseMerchant + " (Split 1/" + splitCount + ")");
+            }
+        } else {
+            BigDecimal myShare = request.myShareInr();
+            if (myShare.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("myShareInr must be greater than 0.");
+            }
+            expense.setAmountInr(myShare.setScale(2, RoundingMode.HALF_UP));
+        }
+
+        Expense saved = expenseRepository.save(expense);
+        BudgetSummaryResponse budgetSummary = buildBudgetSummary(saved.getUserId());
+        StreakSummaryResponse streakSummary = buildStreakSummary(saved.getUserId(), budgetSummary);
+        return new SplitExpenseResponse(ExpenseResponse.from(saved), budgetSummary, streakSummary);
     }
 
     public BudgetSummaryResponse updateBudget(String userId, BigDecimal dailyLimitInr) {

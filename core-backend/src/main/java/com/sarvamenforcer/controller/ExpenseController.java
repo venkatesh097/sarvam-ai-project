@@ -3,14 +3,20 @@ package com.sarvamenforcer.controller;
 import com.sarvamenforcer.config.BudgetSeeder;
 import com.sarvamenforcer.dto.ExpenseListResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
+import com.sarvamenforcer.dto.SplitExpenseRequest;
+import com.sarvamenforcer.dto.SplitExpenseResponse;
 import com.sarvamenforcer.dto.VoiceUploadResponse;
 import com.sarvamenforcer.service.ExpenseService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -49,5 +55,13 @@ public class ExpenseController {
             @RequestParam(value = "userId", defaultValue = BudgetSeeder.DEMO_USER_ID) String userId
     ) {
         return expenseService.listExpenses(userId);
+    }
+
+    @PatchMapping(path = "/{id}/split", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public SplitExpenseResponse splitExpense(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody SplitExpenseRequest request
+    ) {
+        return expenseService.splitExpense(id, request);
     }
 }
