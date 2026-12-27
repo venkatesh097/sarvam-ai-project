@@ -9,6 +9,7 @@ import {
   ReceiptText,
   Users,
 } from "lucide-react";
+import { tFormat, type TranslationKeys } from "../i18n/translations";
 import type { ExpenseResponse } from "../types/api";
 import {
   buildWhatsAppSplitMessage,
@@ -17,6 +18,7 @@ import {
 } from "../utils/audio";
 
 interface ExpenseFeedProps {
+  t: TranslationKeys;
   expenses: ExpenseResponse[];
   loading: boolean;
   onSplitExpense: (id: number, splitCount: number) => Promise<boolean>;
@@ -24,7 +26,20 @@ interface ExpenseFeedProps {
 
 const SPLIT_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedProps) {
+function getCategoryLabel(category: string, t: TranslationKeys): string {
+  switch (category) {
+    case "essential":
+      return t.categoryEssential;
+    case "impulse":
+      return t.categoryImpulse;
+    case "recurring":
+      return t.categoryRecurring;
+    default:
+      return category;
+  }
+}
+
+export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFeedProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [splittingId, setSplittingId] = useState<number | null>(null);
   const [selectedCount, setSelectedCount] = useState<number>(2);
@@ -44,7 +59,12 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
   };
 
   const handleCopyWhatsApp = async (expense: ExpenseResponse, count: number) => {
-    const text = buildWhatsAppSplitMessage(expense.merchant, expense.amountInr, count);
+    const text = buildWhatsAppSplitMessage(
+      expense.merchant,
+      expense.amountInr,
+      count,
+      t.whatsAppReminderTemplate
+    );
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(expense.id);
@@ -57,20 +77,21 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
   return (
     <section className="glass-card rounded-2xl p-5">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-300">
-            Expense Feed
+        <div className="min-w-0">
+          <h2 className="indic-text text-sm font-bold tracking-wider text-slate-300">
+            {t.expenseFeedTitle}
           </h2>
-          <p className="text-xs text-slate-500">
-            {expenses.length} logged {expenses.length === 1 ? "entry" : "entries"} • Smart bill splitting updates budget &amp; streak immediately
+          <p className="indic-text text-xs text-slate-500">
+            {expenses.length} {expenses.length === 1 ? t.entrySingular : t.entryPlural} •{" "}
+            {t.expenseFeedSubtitle}
           </p>
         </div>
-        {loading && <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />}
+        {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-emerald-400" />}
       </div>
 
       {expenses.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-slate-800 bg-slate-900/40 px-4 py-8 text-center text-xs text-slate-400">
-          No expenses logged yet. Use <span className="font-semibold text-emerald-300">1-Click Judge Mode</span> or capture a receipt/voice note.
+        <div className="indic-text mt-4 rounded-xl border border-dashed border-slate-800 bg-slate-900/40 px-4 py-8 text-center text-xs text-slate-400">
+          {t.noExpensesMessage}
         </div>
       ) : (
         <ul className="mt-4 space-y-3">
@@ -114,33 +135,33 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-white">
-                        {expense.merchant || "Unknown Merchant"}
+                        {expense.merchant || t.unknownMerchant}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ring-1 ${
+                          className={`indic-text rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide ring-1 ${
                             isVoice
                               ? "bg-sky-500/10 text-sky-300 ring-sky-500/30"
                               : "bg-slate-800 text-slate-300 ring-slate-700"
                           }`}
                         >
-                          {expense.sourceType}
+                          {isVoice ? t.sourceVoice : t.sourceReceipt}
                         </span>
                         {catBadge && (
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ring-1 ${catBadge}`}
+                            className={`indic-text rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ${catBadge}`}
                           >
-                            {category}
+                            {getCategoryLabel(category, t)}
                           </span>
                         )}
                         {expense.regretScore !== null && (
-                          <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-                            Regret {expense.regretScore.toFixed(1)}/5
+                          <span className="indic-text rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                            {tFormat(t.regretChip, { score: expense.regretScore.toFixed(1) })}
                           </span>
                         )}
                         {expense.status === "PENDING_CONFIRMATION" && (
-                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200 ring-1 ring-amber-500/30">
-                            Review
+                          <span className="indic-text rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200 ring-1 ring-amber-500/30">
+                            {t.reviewBadge}
                           </span>
                         )}
                         <span className="text-[11px] text-slate-500">
@@ -174,10 +195,10 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
                           setSplittingId(expense.id);
                         }
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-slate-700 transition hover:border-emerald-500/40 hover:bg-slate-800"
+                      className="indic-text inline-flex items-center gap-1 rounded-lg bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-slate-700 transition hover:border-emerald-500/40 hover:bg-slate-800"
                     >
-                      <Users className="h-3.5 w-3.5" />
-                      {splitCount ? `Split (1/${splitCount})` : "Split Bill"}
+                      <Users className="h-3.5 w-3.5 shrink-0" />
+                      {splitCount ? tFormat(t.splitActive, { count: splitCount }) : t.splitBill}
                     </button>
                   )}
 
@@ -185,17 +206,17 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
                     <button
                       type="button"
                       onClick={() => handleCopyWhatsApp(expense, splitCount)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-200 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
+                      className="indic-text inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-200 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
                     >
                       {copiedId === expense.id ? (
                         <>
-                          <Check className="h-3.5 w-3.5" />
-                          Copied!
+                          <Check className="h-3.5 w-3.5 shrink-0" />
+                          {t.copied}
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5" />
-                          Copy WhatsApp Split Reminder
+                          <Copy className="h-3.5 w-3.5 shrink-0" />
+                          {t.copyWhatsAppSplitReminder}
                         </>
                       )}
                     </button>
@@ -205,15 +226,15 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
                     <button
                       type="button"
                       onClick={() => setExpandedId(isExpanded ? null : expense.id)}
-                      className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                      className="indic-text ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-white"
                     >
                       {isExpanded ? (
                         <>
-                          Hide details <ChevronUp className="h-3.5 w-3.5" />
+                          {t.hideDetails} <ChevronUp className="h-3.5 w-3.5 shrink-0" />
                         </>
                       ) : (
                         <>
-                          Roast / Transcript <ChevronDown className="h-3.5 w-3.5" />
+                          {t.showDetails} <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                         </>
                       )}
                     </button>
@@ -224,11 +245,13 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
                 {isSplitting && expense.amountInr !== null && (
                   <div className="mt-3 rounded-xl border border-emerald-500/30 bg-slate-950/80 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-slate-200">
-                        Split among how many people?
+                      <span className="indic-text font-medium text-slate-200">
+                        {t.splitQuestion}
                       </span>
-                      <span className="font-mono font-bold text-emerald-300">
-                        Your share: {formatInr(expense.amountInr / selectedCount)}
+                      <span className="indic-text font-mono font-bold text-emerald-300">
+                        {tFormat(t.yourShare, {
+                          amount: formatInr(expense.amountInr / selectedCount),
+                        })}
                       </span>
                     </div>
 
@@ -254,14 +277,14 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
                         type="button"
                         onClick={() => handleConfirmSplit(expense.id)}
                         disabled={savingSplitId === expense.id}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+                        className="indic-text inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
                       >
                         {savingSplitId === expense.id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
                         ) : (
-                          <Check className="h-3.5 w-3.5" />
+                          <Check className="h-3.5 w-3.5 shrink-0" />
                         )}
-                        Apply 1/{selectedCount} Split
+                        {tFormat(t.applySplit, { count: selectedCount })}
                       </button>
 
                       <button
@@ -272,17 +295,17 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
                             selectedCount
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700"
+                        className="indic-text inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700"
                       >
                         {copiedId === expense.id ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
-                            Copied Reminder
+                            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                            {t.copiedReminder}
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3.5 w-3.5" />
-                            Copy WhatsApp Reminder
+                            <Copy className="h-3.5 w-3.5 shrink-0" />
+                            {t.copyWhatsAppReminder}
                           </>
                         )}
                       </button>
@@ -294,19 +317,17 @@ export function ExpenseFeed({ expenses, loading, onSplitExpense }: ExpenseFeedPr
                 {isExpanded && hasDetails && (
                   <div className="mt-3 space-y-2 rounded-xl bg-slate-950/75 p-3 text-xs ring-1 ring-slate-800">
                     {expense.transcript && (
-                      <div>
-                        <span className="font-semibold uppercase tracking-wide text-sky-300">
-                          Transcript:{" "}
+                      <div className="indic-text">
+                        <span className="font-semibold text-sky-300">
+                          {t.transcriptLabel}:{" "}
                         </span>
-                        <span className="indic-text text-slate-200">{expense.transcript}</span>
+                        <span className="text-slate-200">{expense.transcript}</span>
                       </div>
                     )}
                     {expense.roastText && (
-                      <div>
-                        <span className="font-semibold uppercase tracking-wide text-rose-300">
-                          Roast:{" "}
-                        </span>
-                        <span className="indic-text text-slate-100">{expense.roastText}</span>
+                      <div className="indic-text">
+                        <span className="font-semibold text-rose-300">{t.roastLabel}: </span>
+                        <span className="text-slate-100">{expense.roastText}</span>
                       </div>
                     )}
                   </div>

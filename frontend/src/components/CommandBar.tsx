@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Check, Edit3, Globe2, Loader2, Shield, X } from "lucide-react";
+import type { TranslationKeys } from "../i18n/translations";
 import type { BudgetSummaryResponse, LanguageOption } from "../types/api";
 import { formatInr } from "../utils/audio";
 
 interface CommandBarProps {
+  t: TranslationKeys;
   languages: LanguageOption[];
   selectedLanguage: string;
   onLanguageChange: (code: string) => void;
@@ -13,6 +15,7 @@ interface CommandBarProps {
 }
 
 export function CommandBar({
+  t,
   languages,
   selectedLanguage,
   onLanguageChange,
@@ -47,12 +50,12 @@ export function CommandBar({
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-rose-500/20 ring-1 ring-emerald-400/30">
             <Shield className="h-5 w-5 text-emerald-400" />
           </div>
-          <div>
-            <h1 className="text-base font-bold tracking-tight text-white sm:text-lg">
-              Sarvam AI Financial Enforcer
+          <div className="min-w-0">
+            <h1 className="indic-text text-base font-bold tracking-tight text-white sm:text-lg">
+              {t.appTitle}
             </h1>
             <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-300 ring-1 ring-slate-700/80">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
               Document AI • Saaras v4 • Prism • 105B • Bulbul v4
             </p>
           </div>
@@ -63,11 +66,12 @@ export function CommandBar({
           {/* Language Selector */}
           <label className="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-xs text-slate-300 transition hover:border-emerald-500/50">
             <Globe2 className="h-4 w-4 shrink-0 text-emerald-400" />
-            <span className="sr-only">Enforcement language</span>
+            <span className="sr-only">{t.languageSelectorAria}</span>
             <select
               value={selectedLanguage}
               onChange={(e) => onLanguageChange(e.target.value)}
-              className="indic-text max-w-[190px] bg-transparent pr-1 text-xs font-medium text-white outline-none sm:text-sm"
+              aria-label={t.languageSelectorAria}
+              className="indic-text max-w-[200px] bg-transparent pr-1 text-xs font-medium text-white outline-none sm:text-sm"
             >
               {languages.map((lang) => (
                 <option
@@ -94,7 +98,7 @@ export function CommandBar({
                 step="10"
                 value={draftLimit}
                 onChange={(e) => setDraftLimit(e.target.value)}
-                aria-label="Daily budget cap in INR"
+                aria-label={t.dailyCapInputAria}
                 className="w-20 bg-transparent text-sm font-semibold text-white outline-none"
                 autoFocus
               />
@@ -102,7 +106,8 @@ export function CommandBar({
                 type="submit"
                 disabled={budgetSaving}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 transition hover:bg-emerald-500/30 disabled:opacity-50"
-                title="Save daily budget"
+                title={t.save}
+                aria-label={t.save}
               >
                 {budgetSaving ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -118,7 +123,8 @@ export function CommandBar({
                 }}
                 disabled={budgetSaving}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-slate-400 transition hover:bg-slate-700 hover:text-white"
-                title="Cancel"
+                title={t.cancel}
+                aria-label={t.cancel}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -127,14 +133,14 @@ export function CommandBar({
             <button
               type="button"
               onClick={() => setEditingBudget(true)}
-              className="group flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-xs transition hover:border-emerald-500/50"
-              title="Click to edit daily budget cap"
+              className="group flex flex-wrap items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-xs transition hover:border-emerald-500/50"
+              title={t.dailyCapEditTitle}
             >
-              <span className="text-slate-400">Daily Cap</span>
+              <span className="indic-text text-slate-400">{t.dailyCap}</span>
               <span className="font-bold text-white">
                 {budget ? formatInr(budget.dailyLimitInr) : "₹500"}
               </span>
-              <Edit3 className="h-3.5 w-3.5 text-slate-400 transition group-hover:text-emerald-400" />
+              <Edit3 className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:text-emerald-400" />
             </button>
           )}
         </div>

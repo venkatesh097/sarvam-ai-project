@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 import {
   ApiError,
-  DEFAULT_LANGUAGE_CODE,
   DEFAULT_USER_ID,
   fetchExpenses,
   fetchLanguages,
-  formatFriendlyError,
   runDemoDuplicate,
   runDemoReceipt,
   runDemoReset,
@@ -23,6 +21,14 @@ import { EnforcementCard } from "./components/EnforcementCard";
 import { ExpenseFeed } from "./components/ExpenseFeed";
 import { HeroKpiStrip } from "./components/HeroKpiStrip";
 import { JudgeModeBanner, type DemoAction } from "./components/JudgeModeBanner";
+import {
+  DEFAULT_UI_LANGUAGE,
+  LANGUAGE_STORAGE_KEY,
+  getTranslations,
+  isSupportedLanguageCode,
+  tFormat,
+  type TranslationKeys,
+} from "./i18n/translations";
 import type {
   ActiveEnforcementView,
   BudgetSummaryResponse,
@@ -33,8 +39,10 @@ import type {
   StreakSummaryResponse,
   VoiceUploadResponse,
 } from "./types/api";
+import { formatInr } from "./utils/audio";
 
 const FALLBACK_LANGUAGES: LanguageOption[] = [
+  { code: "en-IN", name: "English", nativeName: "English" },
   { code: "hi-IN", name: "Hindi", nativeName: "हिन्दी" },
   { code: "ta-IN", name: "Tamil", nativeName: "தமிழ்" },
   { code: "te-IN", name: "Telugu", nativeName: "తెలుగు" },
@@ -45,12 +53,39 @@ const FALLBACK_LANGUAGES: LanguageOption[] = [
   { code: "gu-IN", name: "Gujarati", nativeName: "ગુજરાતી" },
   { code: "pa-IN", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ" },
   { code: "od-IN", name: "Odia", nativeName: "ଓଡ଼ିଆ" },
-  { code: "en-IN", name: "English", nativeName: "English" },
 ];
+
+function loadInitialLanguage(): string {
+  try {
+    const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (isSupportedLanguageCode(stored)) {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access issues (private browsing / sandboxed iframes).
+  }
+  return DEFAULT_UI_LANGUAGE;
+}
+
+function localizedError(err: unknown, t: TranslationKeys): string {
+  if (err instanceof ApiError) {
+    if (err.status === 429) return t.rateLimitError;
+    if (err.status === 0) return t.networkError;
+    if (err.status === 413) return t.fileTooLargeError;
+    if (err.status === 409) return t.duplicateDefaultMessage;
+    return err.message || t.genericError;
+  }
+  if (err instanceof Error && err.message.trim()) {
+    return err.message;
+  }
+  return t.genericError;
+}
 
 export default function App() {
   const [languages, setLanguages] = useState<LanguageOption[]>(FALLBACK_LANGUAGES);
-  const [selectedLanguage, setSelectedLanguage] = useState<string>(DEFAULT_LANGUAGE_CODE);
+  const [selectedLanguage, setSelectedLanguage] = useState<string>(loadInitialLanguage);
+
+  const t = useMemo(() => getTranslations(selectedLanguage), [selectedLanguage]);
 
   const [expenses, setExpenses] = useState<ExpenseResponse[]>([]);
   const [budget, setBudget] = useState<BudgetSummaryResponse | null>(null);
@@ -68,6 +103,18 @@ export default function App() {
   const [statusToast, setStatusToast] = useState<string | null>(null);
 
   const slowTimerRef = useRef<number | null>(null);
+  const languageRef = useRef<string>(selectedLanguage);
+  languageRef.current = selectedLanguage;
+
+  // Persist language choice and update <html lang="..."> for proper Indic script shaping.
+  useEffect(() => {
+    document.documentElement.lang = selectedLanguage;
+    try {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, selectedLanguage);
+    } catch {
+      // Ignore storage write issues.
+    }
+  }, [selectedLanguage]);
 
   const clearSlowTimer = () => {
     if (slowTimerRef.current !== null) {
@@ -99,7 +146,7 @@ export default function App() {
       setBudget(data.budget);
       setStreak(data.streak);
     } catch (err) {
-      setErrorBanner(formatFriendlyError(err));
+      setErrorBanner(localizedError(err, getTranslations(languageRef.current)));
     } finally {
       if (showSpinner) setLoadingFeed(false);
     }
@@ -112,7 +159,7 @@ export default function App() {
         if (res.languages?.length) {
           setLanguages(res.languages);
           setSelectedLanguage((curr) =>
-            res.languages.some((l) => l.code === curr) ? curr : DEFAULT_LANGUAGE_CODE
+            res.languages.some((l) => l.code === curr) ? curr : DEFAULT_UI_LANGUAGE
           );
         }
       })
@@ -162,14 +209,14 @@ export default function App() {
     if (err instanceof ApiError && err.status === 409) {
       setErrorBanner(null);
       setDuplicateAlert({
-        message: err.message,
+        message: err.message || t.duplicateDefaultMessage,
         imageSha256: err.imageSha256 ?? "",
         existingExpenseId: err.existingExpenseId,
         source: duplicateSource,
       });
       return;
     }
-    setErrorBanner(formatFriendlyError(err));
+    setErrorBanner(localizedError(err, t));
   };
 
   const handleUpdateBudget = async (newLimitInr: number): Promise<boolean> => {
@@ -182,10 +229,10 @@ export default function App() {
       });
       setBudget(updated);
       await refreshExpenses(false);
-      showToast(`Daily budget cap updated to ₹${updated.dailyLimitInr.toFixed(0)}.`);
+      showToast(tFormat(t.budgetUpdatedToast, { amount: formatInr(updated.dailyLimitInr) }));
       return true;
     } catch (err) {
-      setErrorBanner(formatFriendlyError(err));
+      setErrorBanner(localizedError(err, t));
       return false;
     } finally {
       setBudgetSaving(false);
@@ -236,7 +283,7 @@ export default function App() {
       // Fallback in case the seed row was absent and upload succeeded instead of returning 409.
       applyReceiptResult(res, true);
       await refreshExpenses(false);
-      showToast("Demo receipt seeded. Click Test Duplicate again to trigger 409.");
+      showToast(t.demoReceiptSeededToast);
     } catch (err) {
       handleApiFailure(err, "demo");
     } finally {
@@ -256,9 +303,9 @@ export default function App() {
       setExpenses([]);
       setActiveEnforcement(null);
       await refreshExpenses(false);
-      showToast("Demo account reset to clean ₹500 daily cap.");
+      showToast(t.demoResetToast);
     } catch (err) {
-      setErrorBanner(formatFriendlyError(err));
+      setErrorBanner(localizedError(err, t));
     } finally {
       setActiveDemo(null);
     }
@@ -309,10 +356,10 @@ export default function App() {
       setActiveEnforcement((curr) =>
         curr && curr.expense.id === id ? { ...curr, expense: res.expense } : curr
       );
-      showToast(`Split updated to 1/${splitCount} share — budget & streak refreshed.`);
+      showToast(tFormat(t.splitUpdatedToast, { count: splitCount }));
       return true;
     } catch (err) {
-      setErrorBanner(formatFriendlyError(err));
+      setErrorBanner(localizedError(err, t));
       return false;
     }
   };
@@ -321,6 +368,7 @@ export default function App() {
     <div className="min-h-screen px-3 py-4 sm:px-5 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-4">
         <CommandBar
+          t={t}
           languages={languages}
           selectedLanguage={selectedLanguage}
           onLanguageChange={setSelectedLanguage}
@@ -330,6 +378,7 @@ export default function App() {
         />
 
         <JudgeModeBanner
+          t={t}
           activeAction={activeDemo}
           slowRequestNotice={slowRequestNotice}
           onDemoReceipt={handleDemoReceipt}
@@ -341,15 +390,16 @@ export default function App() {
 
         {/* Toast / Status Feedback */}
         {statusToast && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-200">
+          <div className="indic-text flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-200">
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               {statusToast}
             </span>
             <button
               type="button"
               onClick={() => setStatusToast(null)}
-              className="rounded p-0.5 text-emerald-300/70 hover:text-white"
+              className="shrink-0 rounded p-0.5 text-emerald-300/70 hover:text-white"
+              aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -360,7 +410,7 @@ export default function App() {
         {errorBanner && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-200"
+            className="indic-text flex items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-200"
           >
             <span className="inline-flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
@@ -369,7 +419,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => setErrorBanner(null)}
-              className="rounded p-0.5 text-rose-300/70 hover:text-white"
+              className="shrink-0 rounded p-0.5 text-rose-300/70 hover:text-white"
+              aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -379,17 +430,19 @@ export default function App() {
         {/* SHA-256 Duplicate Alert Card (HTTP 409) */}
         {duplicateAlert && (
           <DuplicateGuardCard
+            t={t}
             duplicate={duplicateAlert}
             onDismiss={() => setDuplicateAlert(null)}
           />
         )}
 
-        <HeroKpiStrip budget={budget} streak={streak} loading={loadingFeed} />
+        <HeroKpiStrip t={t} budget={budget} streak={streak} loading={loadingFeed} />
 
         {/* Main 2-column command grid */}
         <main className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <CapturePanel
+              t={t}
               onSubmitReceipt={handleUploadReceipt}
               onSubmitVoice={handleUploadVoice}
               submitting={submittingCapture || activeDemo !== null}
@@ -398,18 +451,19 @@ export default function App() {
           </div>
 
           <div className="lg:col-span-7">
-            <EnforcementCard active={activeEnforcement} />
+            <EnforcementCard t={t} active={activeEnforcement} />
           </div>
         </main>
 
         <ExpenseFeed
+          t={t}
           expenses={expenses}
           loading={loadingFeed}
           onSplitExpense={handleSplitExpense}
         />
 
-        <footer className="pb-4 pt-2 text-center text-[11px] text-slate-500">
-          Sarvam AI Year-End Hackathon • Save More Money • Powered by Document AI, Saaras v4, Prism, 105B &amp; Bulbul v4 Flash
+        <footer className="indic-text pb-4 pt-2 text-center text-[11px] text-slate-500">
+          {t.footerText}
         </footer>
       </div>
     </div>

@@ -8,11 +8,13 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
+import { tFormat, type TranslationKeys } from "../i18n/translations";
 import { blobTo16kMonoWav } from "../utils/audio";
 
 const MAX_RECORD_SECONDS = 29;
 
 interface CapturePanelProps {
+  t: TranslationKeys;
   onSubmitReceipt: (file: File) => Promise<void>;
   onSubmitVoice: (file: File) => Promise<void>;
   submitting: boolean;
@@ -20,6 +22,7 @@ interface CapturePanelProps {
 }
 
 export function CapturePanel({
+  t,
   onSubmitReceipt,
   onSubmitVoice,
   submitting,
@@ -112,7 +115,7 @@ export function CapturePanel({
 
   const startRecording = async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      onError("Microphone recording is not supported in this browser. Upload an audio file instead.");
+      onError(t.micNotSupported);
       return;
     }
 
@@ -138,7 +141,7 @@ export function CapturePanel({
         const blobType = recorder.mimeType || "audio/webm";
         const recordedBlob = new Blob(chunksRef.current, { type: blobType });
         if (recordedBlob.size === 0) {
-          onError("No audio captured. Please try speaking closer to the microphone.");
+          onError(t.noAudioCaptured);
           return;
         }
         setConvertingWav(true);
@@ -146,7 +149,7 @@ export function CapturePanel({
           const wavFile = await blobTo16kMonoWav(recordedBlob, `voice-${Date.now()}.wav`);
           selectVoiceFile(wavFile);
         } catch {
-          onError("Failed to convert recording to 16 kHz WAV. Try uploading an audio file instead.");
+          onError(t.wavConvertFailed);
         } finally {
           setConvertingWav(false);
         }
@@ -168,7 +171,7 @@ export function CapturePanel({
       }, 1000);
     } catch {
       stopMediaTracks();
-      onError("Microphone permission denied. Enable mic access or upload an audio clip.");
+      onError(t.micDenied);
     }
   };
 
@@ -186,33 +189,33 @@ export function CapturePanel({
   return (
     <section className="glass-card rounded-2xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-300">
-          Live Capture
+        <h2 className="indic-text text-sm font-bold tracking-wider text-slate-300">
+          {t.liveCapture}
         </h2>
-        <div className="inline-flex rounded-xl bg-slate-900/90 p-1 ring-1 ring-slate-700/80">
+        <div className="inline-flex flex-wrap rounded-xl bg-slate-900/90 p-1 ring-1 ring-slate-700/80">
           <button
             type="button"
             onClick={() => setTab("receipt")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`indic-text inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               tab === "receipt"
                 ? "bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-500/35"
                 : "text-slate-400 hover:text-white"
             }`}
           >
-            <ReceiptText className="h-3.5 w-3.5" />
-            Receipt
+            <ReceiptText className="h-3.5 w-3.5 shrink-0" />
+            {t.receiptTab}
           </button>
           <button
             type="button"
             onClick={() => setTab("voice")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`indic-text inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               tab === "voice"
                 ? "bg-sky-500/20 text-sky-200 ring-1 ring-sky-500/35"
                 : "text-slate-400 hover:text-white"
             }`}
           >
-            <Mic className="h-3.5 w-3.5" />
-            Voice
+            <Mic className="h-3.5 w-3.5 shrink-0" />
+            {t.voiceTab}
           </button>
         </div>
       </div>
@@ -246,7 +249,7 @@ export function CapturePanel({
                 {receiptPreviewUrl ? (
                   <img
                     src={receiptPreviewUrl}
-                    alt="Receipt preview"
+                    alt={t.receiptPreviewAlt}
                     className="max-h-44 rounded-xl object-contain ring-1 ring-slate-700"
                   />
                 ) : (
@@ -254,7 +257,7 @@ export function CapturePanel({
                     <FileText className="h-8 w-8" />
                   </div>
                 )}
-                <div className="flex items-center gap-2 text-xs text-slate-300">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
                   <span className="max-w-[220px] truncate font-medium text-white">
                     {receiptFile.name}
                   </span>
@@ -269,7 +272,8 @@ export function CapturePanel({
                       if (receiptInputRef.current) receiptInputRef.current.value = "";
                     }}
                     className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-800 hover:text-rose-300"
-                    title="Remove file"
+                    title={t.removeFileTitle}
+                    aria-label={t.removeFileTitle}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -280,12 +284,10 @@ export function CapturePanel({
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800/90 text-emerald-400 ring-1 ring-slate-700">
                   <UploadCloud className="h-6 w-6" />
                 </div>
-                <p className="text-sm font-medium text-slate-200">
-                  Drop a receipt photo or PDF, or click to browse
+                <p className="indic-text text-sm font-medium text-slate-200">
+                  {t.dropReceiptPrompt}
                 </p>
-                <p className="text-xs text-slate-500">
-                  JPEG, PNG, TIFF, or PDF (max 10 MB) • SHA-256 dedupe guarded
-                </p>
+                <p className="indic-text text-xs text-slate-500">{t.receiptFormatsHint}</p>
               </div>
             )}
           </div>
@@ -294,17 +296,17 @@ export function CapturePanel({
             type="button"
             onClick={handleSendReceipt}
             disabled={!receiptFile || submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-45"
+            className="indic-text inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-center text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-45"
           >
             {submitting ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Scanning Receipt &amp; Scoring...
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                {t.scanningReceipt}
               </>
             ) : (
               <>
-                <ReceiptText className="h-4 w-4" />
-                Analyze &amp; Enforce Receipt
+                <ReceiptText className="h-4 w-4 shrink-0" />
+                {t.analyzeReceipt}
               </>
             )}
           </button>
@@ -322,7 +324,7 @@ export function CapturePanel({
                   ? "recording-pulse bg-rose-500 text-white hover:bg-rose-400"
                   : "bg-sky-500/20 text-sky-300 ring-2 ring-sky-500/45 hover:bg-sky-500/30"
               }`}
-              aria-label={isRecording ? "Stop recording" : "Start recording"}
+              aria-label={isRecording ? t.stopRecordingAria : t.startRecordingAria}
             >
               {convertingWav ? (
                 <Loader2 className="h-7 w-7 animate-spin" />
@@ -335,26 +337,23 @@ export function CapturePanel({
 
             <div>
               {isRecording ? (
-                <p className="font-mono text-sm font-bold text-rose-300">
-                  Recording {formatTimer(recordSeconds)} / 00:{MAX_RECORD_SECONDS}
+                <p className="indic-text font-mono text-sm font-bold text-rose-300">
+                  {tFormat(t.recordingTimer, {
+                    time: formatTimer(recordSeconds),
+                    max: MAX_RECORD_SECONDS,
+                  })}
                 </p>
               ) : convertingWav ? (
-                <p className="text-sm font-medium text-sky-300">
-                  Converting to 16 kHz mono WAV for Saaras v4…
-                </p>
+                <p className="indic-text text-sm font-medium text-sky-300">{t.convertingWav}</p>
               ) : (
-                <p className="text-sm font-medium text-slate-200">
-                  Tap mic &amp; speak code-mixed Hinglish/Indic expense
-                </p>
+                <p className="indic-text text-sm font-medium text-slate-200">{t.tapMicPrompt}</p>
               )}
-              <p className="mt-0.5 text-xs text-slate-500">
-                Try: &ldquo;Paid 1200 for dinner split among 4 friends&rdquo; or &ldquo;Auto 80 aur chai 20&rdquo;
-              </p>
+              <p className="indic-text mt-1 text-xs text-slate-500">{t.voiceExampleHint}</p>
             </div>
 
             {voiceFile && voicePreviewUrl && (
               <div className="w-full space-y-2 rounded-xl bg-slate-950/75 p-3 ring-1 ring-slate-800">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="truncate font-medium text-sky-200">
                     {voiceFile.name} ({(voiceFile.size / 1024).toFixed(0)} KB)
                   </span>
@@ -364,8 +363,9 @@ export function CapturePanel({
                       selectVoiceFile(null);
                       if (voiceInputRef.current) voiceInputRef.current.value = "";
                     }}
-                    className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-rose-300"
-                    title="Clear audio"
+                    className="shrink-0 rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-rose-300"
+                    title={t.clearAudioTitle}
+                    aria-label={t.clearAudioTitle}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -376,7 +376,7 @@ export function CapturePanel({
           </div>
 
           {/* Audio Upload Fallback */}
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               ref={voiceInputRef}
               type="file"
@@ -388,27 +388,27 @@ export function CapturePanel({
               type="button"
               onClick={() => voiceInputRef.current?.click()}
               disabled={submitting || isRecording}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-sky-500/45 hover:text-white disabled:opacity-50"
+              className="indic-text inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-sky-500/45 hover:text-white disabled:opacity-50"
             >
-              <UploadCloud className="h-3.5 w-3.5 text-sky-400" />
-              Upload audio file fallback
+              <UploadCloud className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+              {t.uploadAudioFallback}
             </button>
 
             <button
               type="button"
               onClick={handleSendVoice}
               disabled={!voiceFile || submitting || isRecording || convertingWav}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-45"
+              className="indic-text inline-flex min-w-[160px] flex-1 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2 text-center text-sm font-bold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-45"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Transcribing &amp; Roasting...
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                  {t.transcribingVoice}
                 </>
               ) : (
                 <>
-                  <Mic className="h-4 w-4" />
-                  Log Voice Expense
+                  <Mic className="h-4 w-4 shrink-0" />
+                  {t.logVoiceExpense}
                 </>
               )}
             </button>

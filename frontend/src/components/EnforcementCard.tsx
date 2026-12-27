@@ -11,21 +11,29 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { tFormat, type TranslationKeys } from "../i18n/translations";
 import type { ActiveEnforcementView } from "../types/api";
 import { extractSplitCount, formatInr, formatLatency } from "../utils/audio";
 
 interface EnforcementCardProps {
+  t: TranslationKeys;
   active: ActiveEnforcementView | null;
 }
 
-const LATENCY_LABELS: Record<string, string> = {
-  prism_ms: "Prism",
-  chat_ms: "105B",
-  tts_ms: "Bulbul v4",
-  total_ms: "Total",
-};
+function getCategoryLabel(category: string, t: TranslationKeys): string {
+  switch (category) {
+    case "essential":
+      return t.categoryEssential;
+    case "impulse":
+      return t.categoryImpulse;
+    case "recurring":
+      return t.categoryRecurring;
+    default:
+      return category;
+  }
+}
 
-export function EnforcementCard({ active }: EnforcementCardProps) {
+export function EnforcementCard({ t, active }: EnforcementCardProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
 
@@ -63,12 +71,11 @@ export function EnforcementCard({ active }: EnforcementCardProps) {
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800/80 text-slate-400 ring-1 ring-slate-700">
           <Volume2 className="h-6 w-6" />
         </div>
-        <h2 className="mt-3 text-sm font-bold text-slate-200">
-          Active Enforcement &amp; Voice Roast
+        <h2 className="indic-text mt-3 text-sm font-bold text-slate-200">
+          {t.emptyEnforcementTitle}
         </h2>
-        <p className="mt-1 max-w-sm text-xs text-slate-400">
-          Click <span className="font-semibold text-emerald-300">Demo Receipt</span> or{" "}
-          <span className="font-semibold text-sky-300">Demo Hinglish Voice</span> above, or upload your own bill to hear Sarvam Bulbul v4 call out your spend in native script.
+        <p className="indic-text mt-1 max-w-md text-xs text-slate-400">
+          {t.emptyEnforcementHint}
         </p>
       </section>
     );
@@ -100,6 +107,13 @@ export function EnforcementCard({ active }: EnforcementCardProps) {
       ? "from-emerald-400 to-amber-400"
       : "from-emerald-500 to-teal-300";
 
+  const latencyLabels: Record<string, string> = {
+    prism_ms: "Prism",
+    chat_ms: "105B",
+    tts_ms: "Bulbul v4",
+    total_ms: t.latencyTotal,
+  };
+
   const stageLatencies = enforcement?.latencyMs
     ? Object.entries(enforcement.latencyMs)
     : [];
@@ -117,22 +131,22 @@ export function EnforcementCard({ active }: EnforcementCardProps) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Sparkles className={`h-4 w-4 ${isImpulse ? "text-rose-400" : "text-emerald-400"}`} />
-          <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-            Active Enforcement
+          <Sparkles className={`h-4 w-4 shrink-0 ${isImpulse ? "text-rose-400" : "text-emerald-400"}`} />
+          <h2 className="indic-text text-sm font-bold tracking-wider text-white">
+            {t.activeEnforcementTitle}
           </h2>
-          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-300 ring-1 ring-slate-700">
-            {sourceType}
+          <span className="indic-text rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300 ring-1 ring-slate-700">
+            {sourceType === "VOICE" ? t.sourceVoice : t.sourceReceipt}
           </span>
           {active.isDemo && (
-            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
-              Judge Demo
+            <span className="indic-text rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
+              {t.judgeDemoBadge}
             </span>
           )}
         </div>
 
         <span className="text-sm font-extrabold text-white">
-          {expense.merchant || "Unknown Merchant"} • {formatInr(expense.amountInr)}
+          {expense.merchant || t.unknownMerchant} • {formatInr(expense.amountInr)}
         </span>
       </div>
 
@@ -140,17 +154,15 @@ export function EnforcementCard({ active }: EnforcementCardProps) {
       {(transcript || splitCount !== null) && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {transcript && (
-            <div className="indic-text inline-flex max-w-full items-center gap-2 rounded-xl bg-sky-500/10 px-3 py-1.5 text-xs text-sky-100 ring-1 ring-sky-500/30">
-              <span className="shrink-0 font-semibold uppercase tracking-wide text-sky-300">
-                Saaras v4:
-              </span>
-              <span className="truncate">&ldquo;{transcript}&rdquo;</span>
+            <div className="indic-text inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-xl bg-sky-500/10 px-3 py-1.5 text-xs text-sky-100 ring-1 ring-sky-500/30">
+              <span className="shrink-0 font-semibold text-sky-300">Saaras v4:</span>
+              <span>&ldquo;{transcript}&rdquo;</span>
             </div>
           )}
           {splitCount !== null && (
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-500/35">
-              <Users className="h-3.5 w-3.5" />
-              Group Split Detected · 1/{splitCount} Your Share
+            <span className="indic-text inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-500/35">
+              <Users className="h-3.5 w-3.5 shrink-0" />
+              {tFormat(t.groupSplitDetected, { count: splitCount })}
             </span>
           )}
         </div>
@@ -174,33 +186,35 @@ export function EnforcementCard({ active }: EnforcementCardProps) {
               <button
                 type="button"
                 onClick={handlePlay}
-                className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                className={`indic-text inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   isImpulse
                     ? "bg-rose-500 text-white hover:bg-rose-400"
                     : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
                 }`}
               >
-                {autoplayBlocked ? <Play className="h-3.5 w-3.5" /> : <RotateCcw className="h-3.5 w-3.5" />}
-                {autoplayBlocked ? "Play Roast" : "Replay"}
+                {autoplayBlocked ? (
+                  <Play className="h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                )}
+                {autoplayBlocked ? t.playRoast : t.replay}
               </button>
 
               <audio ref={audioRef} controls src={audioSrc} className="h-9 w-full flex-1" />
 
               {autoplayBlocked && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-amber-300">
-                  <VolumeX className="h-3.5 w-3.5" />
-                  Tap Play (browser blocked autoplay)
+                <span className="indic-text inline-flex shrink-0 items-center gap-1 text-[11px] text-amber-300">
+                  <VolumeX className="h-3.5 w-3.5 shrink-0" />
+                  {t.autoplayBlocked}
                 </span>
               )}
             </div>
           )}
         </div>
       ) : (
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
+        <div className="indic-text mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-          <span>
-            {warning || "Expense saved, but AI enforcement roast is unavailable for this entry."}
-          </span>
+          <span>{warning || t.enforcementUnavailable}</span>
         </div>
       )}
 
@@ -208,29 +222,29 @@ export function EnforcementCard({ active }: EnforcementCardProps) {
       {(category || regretScore !== null) && (
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-xl bg-slate-900/75 p-3 ring-1 ring-slate-800">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Sarvam Prism Classification
+            <p className="indic-text text-[11px] font-semibold tracking-wider text-slate-400">
+              {t.prismClassification}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {category && (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ring-1 ${categoryClasses}`}
+                  className={`indic-text inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${categoryClasses}`}
                 >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {category}
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                  {getCategoryLabel(category, t)}
                 </span>
               )}
               {confidencePct !== null && (
-                <span className="text-xs font-semibold text-slate-300">
-                  {confidencePct}% confidence
+                <span className="indic-text text-xs font-semibold text-slate-300">
+                  {tFormat(t.confidenceLabel, { pct: confidencePct })}
                 </span>
               )}
             </div>
           </div>
 
           <div className="rounded-xl bg-slate-900/75 p-3 ring-1 ring-slate-800">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider">
-              <span className="text-slate-400">Regret Score</span>
+            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold tracking-wider">
+              <span className="indic-text text-slate-400">{t.regretScore}</span>
               <span className="text-white">
                 {regretScore !== null ? `${regretScore.toFixed(2)} / 5` : "—"}
               </span>
@@ -247,24 +261,25 @@ export function EnforcementCard({ active }: EnforcementCardProps) {
 
       {/* Stage Latency Chips */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
-          <Clock3 className="h-3.5 w-3.5" />
-          Latency:
+        <span className="indic-text inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
+          <Clock3 className="h-3.5 w-3.5 shrink-0" />
+          {t.latencyLabel}:
         </span>
-        <span className="rounded-lg bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-slate-300 ring-1 ring-slate-700/80">
-          {sourceType === "RECEIPT" ? "Doc AI" : "STT+Extract"}: {formatLatency(extractionLatencyMs)}
+        <span className="indic-text rounded-lg bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-slate-300 ring-1 ring-slate-700/80">
+          {sourceType === "RECEIPT" ? t.latencyDocAi : t.latencySttExtract}:{" "}
+          {formatLatency(extractionLatencyMs)}
         </span>
         {active.minConfidence !== undefined && (
-          <span className="rounded-lg bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-emerald-300 ring-1 ring-slate-700/80">
-            OCR conf: {Math.round(active.minConfidence * 100)}%
+          <span className="indic-text rounded-lg bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-emerald-300 ring-1 ring-slate-700/80">
+            {tFormat(t.ocrConfLabel, { pct: Math.round(active.minConfidence * 100) })}
           </span>
         )}
         {stageLatencies.map(([key, val]) => (
           <span
             key={key}
-            className="rounded-lg bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-slate-300 ring-1 ring-slate-700/80"
+            className="indic-text rounded-lg bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-slate-300 ring-1 ring-slate-700/80"
           >
-            {LATENCY_LABELS[key] ?? key}: {formatLatency(val)}
+            {latencyLabels[key] ?? key}: {formatLatency(val)}
           </span>
         ))}
       </div>

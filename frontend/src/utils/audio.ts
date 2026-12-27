@@ -104,9 +104,16 @@ export function extractSplitCount(merchant: string | null | undefined): number |
 export function buildWhatsAppSplitMessage(
   merchant: string | null,
   perPersonShare: number | null,
-  splitCount: number
+  splitCount: number,
+  template?: string
 ): string {
   const cleanLabel = (merchant ?? "our bill").replace(/\s*\(Split\s+1\/\d+\)/i, "").trim() || "our bill";
   const shareText = perPersonShare !== null ? formatInr(perPersonShare) : "your share";
+  if (template) {
+    return template
+      .replace(/\{merchant\}/g, cleanLabel)
+      .replace(/\{count\}/g, String(splitCount))
+      .replace(/\{share\}/g, shareText);
+  }
   return `Hey! Reminder for ${cleanLabel} (split ${splitCount} ways). Please UPI your share of ${shareText} when you get a chance. Sent via Sarvam AI Financial Enforcer.`;
 }
