@@ -94,6 +94,7 @@ export default function App() {
 
   const [activeDemo, setActiveDemo] = useState<DemoAction | null>(null);
   const [submittingCapture, setSubmittingCapture] = useState<boolean>(false);
+  const [captureSource, setCaptureSource] = useState<"RECEIPT" | "VOICE" | null>(null);
   const [budgetSaving, setBudgetSaving] = useState<boolean>(false);
   const [slowRequestNotice, setSlowRequestNotice] = useState<boolean>(false);
 
@@ -313,6 +314,7 @@ export default function App() {
 
   const handleUploadReceipt = async (file: File) => {
     setSubmittingCapture(true);
+    setCaptureSource("RECEIPT");
     setErrorBanner(null);
     setDuplicateAlert(null);
     startSlowTimer();
@@ -325,11 +327,13 @@ export default function App() {
     } finally {
       clearSlowTimer();
       setSubmittingCapture(false);
+      setCaptureSource(null);
     }
   };
 
   const handleUploadVoice = async (file: File) => {
     setSubmittingCapture(true);
+    setCaptureSource("VOICE");
     setErrorBanner(null);
     setDuplicateAlert(null);
     startSlowTimer();
@@ -342,6 +346,7 @@ export default function App() {
     } finally {
       clearSlowTimer();
       setSubmittingCapture(false);
+      setCaptureSource(null);
     }
   };
 
@@ -364,9 +369,27 @@ export default function App() {
     }
   };
 
+  const loadingSource: "RECEIPT" | "VOICE" | null =
+    activeDemo === "receipt"
+      ? "RECEIPT"
+      : activeDemo === "voice"
+      ? "VOICE"
+      : submittingCapture
+      ? captureSource
+      : null;
+
+  const isOverBudget = budget ? budget.remainingBudgetInr < 0 : false;
+  const budgetRatio =
+    budget && budget.dailyLimitInr > 0
+      ? budget.spentTodayInr / budget.dailyLimitInr
+      : budget && budget.spentTodayInr > 0
+      ? 1
+      : 0;
+
   return (
-    <div className="min-h-screen px-3 py-4 sm:px-5 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-4">
+    <div className="relative min-h-screen overflow-x-hidden px-3 py-4 sm:px-5 sm:py-5 lg:px-8">
+      <div className="canvas-texture" aria-hidden="true" />
+      <div className="relative z-10 mx-auto max-w-7xl space-y-4">
         <CommandBar
           t={t}
           languages={languages}
@@ -390,7 +413,7 @@ export default function App() {
 
         {/* Toast / Status Feedback */}
         {statusToast && (
-          <div className="indic-text flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-200">
+          <div className="indic-text animate-enter flex items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/[0.11] px-4 py-2.5 text-xs font-medium text-emerald-100 shadow-[0_12px_32px_-16px_rgba(16,185,129,0.55)] backdrop-blur-md">
             <span className="inline-flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               {statusToast}
@@ -398,7 +421,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setStatusToast(null)}
-              className="shrink-0 rounded p-0.5 text-emerald-300/70 hover:text-white"
+              className="shrink-0 rounded-lg p-1 text-emerald-300/70 transition hover:bg-emerald-500/15 hover:text-white"
               aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
@@ -410,7 +433,7 @@ export default function App() {
         {errorBanner && (
           <div
             role="alert"
-            className="indic-text flex items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-200"
+            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-xl border border-rose-400/40 bg-rose-500/[0.12] px-4 py-2.5 text-xs font-medium text-rose-100 shadow-[0_12px_32px_-16px_rgba(244,63,94,0.55)] backdrop-blur-md"
           >
             <span className="inline-flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
@@ -419,7 +442,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setErrorBanner(null)}
-              className="shrink-0 rounded p-0.5 text-rose-300/70 hover:text-white"
+              className="shrink-0 rounded-lg p-1 text-rose-300/70 transition hover:bg-rose-500/15 hover:text-white"
               aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
@@ -451,7 +474,13 @@ export default function App() {
           </div>
 
           <div className="lg:col-span-7">
-            <EnforcementCard t={t} active={activeEnforcement} />
+            <EnforcementCard
+              t={t}
+              active={activeEnforcement}
+              loadingSource={loadingSource}
+              isOverBudget={isOverBudget}
+              budgetRatio={budgetRatio}
+            />
           </div>
         </main>
 
@@ -462,7 +491,7 @@ export default function App() {
           onSplitExpense={handleSplitExpense}
         />
 
-        <footer className="indic-text pb-4 pt-2 text-center text-[11px] text-slate-500">
+        <footer className="indic-text pb-4 pt-2 text-center text-[11px] tracking-wide text-slate-500">
           {t.footerText}
         </footer>
       </div>

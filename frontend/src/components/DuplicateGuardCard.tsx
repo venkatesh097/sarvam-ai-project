@@ -29,17 +29,19 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
   return (
     <div
       role="alert"
-      className="rounded-2xl border border-amber-500/45 bg-gradient-to-r from-amber-950/60 via-slate-900/90 to-rose-950/45 px-4 py-3.5 shadow-lg shadow-amber-950/30"
+      className="animate-enter rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-950/60 via-[#10141f]/90 to-rose-950/45 px-4 py-4 shadow-[0_22px_50px_-26px_rgba(245,158,11,0.45),inset_0_1px_0_rgba(253,230,138,0.18)] backdrop-blur-md"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/40">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/40 shadow-[0_0_24px_-6px_rgba(245,158,11,0.65)]">
             <ShieldBan className="h-5 w-5" />
           </div>
-          <div className="min-w-0 space-y-1.5">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="indic-text text-sm font-bold text-amber-200">{t.duplicateTitle}</h3>
-              <span className="indic-text rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-200 ring-1 ring-rose-500/35">
+              <h3 className="indic-text text-sm font-bold tracking-tight text-amber-100">
+                {t.duplicateTitle}
+              </h3>
+              <span className="indic-text tabular-nums rounded-full border border-rose-400/35 bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-rose-200">
                 {t.duplicateConflictBadge}
               </span>
             </div>
@@ -47,13 +49,13 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
               {t.duplicateDefaultMessage} {t.duplicateZeroQuota}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950/75 px-2.5 py-1 font-mono text-[11px] text-amber-200 ring-1 ring-slate-700/80">
+              <span className="tabular-nums inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/45 px-2.5 py-1 font-mono text-[11px] text-amber-200">
                 SHA-256: {shortHash}
                 {duplicate.imageSha256 && (
                   <button
                     type="button"
                     onClick={handleCopyHash}
-                    className="ml-0.5 text-slate-400 transition hover:text-white"
+                    className="rounded p-0.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
                     title={t.copyHashTitle}
                     aria-label={t.copyHashTitle}
                   >
@@ -66,7 +68,7 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
                 )}
               </span>
               {duplicate.existingExpenseId !== undefined && (
-                <span className="indic-text rounded-lg bg-slate-950/75 px-2.5 py-1 font-mono text-[11px] text-slate-300 ring-1 ring-slate-700/80">
+                <span className="indic-text tabular-nums rounded-lg border border-white/10 bg-black/45 px-2.5 py-1 font-mono text-[11px] text-slate-300">
                   {t.existingEntryLabel}: #{duplicate.existingExpenseId}
                 </span>
               )}
@@ -77,7 +79,7 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
         <button
           type="button"
           onClick={onDismiss}
-          className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+          className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
           aria-label={t.dismissAria}
         >
           <X className="h-4 w-4" />

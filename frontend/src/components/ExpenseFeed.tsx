@@ -83,12 +83,12 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
 
   return (
     <section className="glass-card rounded-2xl p-5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 pb-1">
         <div className="min-w-0">
-          <h2 className="indic-text text-sm font-bold tracking-wider text-slate-300">
+          <h2 className="indic-text text-xs font-bold uppercase tracking-wider text-slate-300">
             {t.expenseFeedTitle}
           </h2>
-          <p className="indic-text text-xs text-slate-500">
+          <p className="indic-text tabular-nums mt-0.5 text-xs text-slate-500">
             {expenses.length} {expenses.length === 1 ? t.entrySingular : t.entryPlural} •{" "}
             {t.expenseFeedSubtitle}
           </p>
@@ -97,11 +97,11 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
       </div>
 
       {expenses.length === 0 ? (
-        <div className="indic-text mt-4 rounded-xl border border-dashed border-slate-800 bg-slate-900/40 px-4 py-8 text-center text-xs text-slate-400">
+        <div className="indic-text mt-4 rounded-xl border border-dashed border-white/[0.1] bg-black/25 px-4 py-10 text-center text-xs text-slate-400">
           {t.noExpensesMessage}
         </div>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 space-y-2.5">
           {expenses.map((expense) => {
             const isExpanded = expandedId === expense.id;
             const isSplitting = splittingId === expense.id;
@@ -112,25 +112,25 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
 
             const catBadge =
               category === "essential"
-                ? "bg-emerald-500/15 text-emerald-200 ring-emerald-500/30"
+                ? "border-emerald-400/25 bg-emerald-500/12 text-emerald-200"
                 : category === "impulse"
-                ? "bg-rose-500/15 text-rose-200 ring-rose-500/35"
+                ? "border-rose-400/30 bg-rose-500/12 text-rose-200"
                 : category
-                ? "bg-amber-500/15 text-amber-200 ring-amber-500/30"
+                ? "border-amber-400/25 bg-amber-500/12 text-amber-200"
                 : null;
 
             return (
               <li
                 key={expense.id}
-                className="rounded-xl border border-slate-800 bg-slate-900/65 p-3.5 transition hover:border-slate-700"
+                className="group rounded-xl border border-white/[0.07] bg-white/[0.025] p-4 transition-all duration-200 hover:border-white/[0.14] hover:bg-white/[0.04]"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2.5">
-                  <div className="flex min-w-0 items-start gap-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     <div
-                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ${
+                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
                         isVoice
-                          ? "bg-sky-500/15 text-sky-300 ring-sky-500/30"
-                          : "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                          ? "bg-cyan-500/15 text-cyan-300 ring-cyan-400/30"
+                          : "bg-emerald-500/15 text-emerald-300 ring-emerald-400/30"
                       }`}
                     >
                       {isVoice ? (
@@ -144,34 +144,34 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                       <p className="truncate text-sm font-semibold text-white">
                         {expense.merchant || t.unknownMerchant}
                       </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`indic-text rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide ring-1 ${
+                          className={`indic-text rounded-md border px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${
                             isVoice
-                              ? "bg-sky-500/10 text-sky-300 ring-sky-500/30"
-                              : "bg-slate-800 text-slate-300 ring-slate-700"
+                              ? "border-cyan-400/25 bg-cyan-500/10 text-cyan-200"
+                              : "border-white/10 bg-white/[0.05] text-slate-300"
                           }`}
                         >
                           {isVoice ? t.sourceVoice : t.sourceReceipt}
                         </span>
                         {catBadge && (
                           <span
-                            className={`indic-text rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ${catBadge}`}
+                            className={`indic-text rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${catBadge}`}
                           >
                             {getCategoryLabel(category, t)}
                           </span>
                         )}
                         {expense.regretScore !== null && (
-                          <span className="indic-text rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                          <span className="indic-text tabular-nums rounded-md border border-white/[0.06] bg-black/35 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
                             {tFormat(t.regretChip, { score: expense.regretScore.toFixed(1) })}
                           </span>
                         )}
                         {expense.status === "PENDING_CONFIRMATION" && (
-                          <span className="indic-text rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200 ring-1 ring-amber-500/30">
+                          <span className="indic-text rounded-md border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
                             {t.reviewBadge}
                           </span>
                         )}
-                        <span className="text-[11px] text-slate-500">
+                        <span className="tabular-nums text-[11px] text-slate-500">
                           {new Date(expense.createdAt).toLocaleTimeString("en-IN", {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -182,15 +182,17 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                   </div>
 
                   <div className="text-right">
-                    <p className="text-base font-extrabold text-white">
+                    <p className="tabular-nums text-base font-extrabold tracking-tight text-white">
                       {formatInr(expense.amountInr)}
                     </p>
-                    <p className="text-[10px] text-slate-500">#{expense.id}</p>
+                    <p className="tabular-nums font-mono text-[10px] text-slate-500">
+                      #{expense.id}
+                    </p>
                   </div>
                 </div>
 
                 {/* Actions Row */}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-white/[0.05] pt-3">
                   {expense.amountInr !== null && expense.amountInr > 0 && (
                     <button
                       type="button"
@@ -202,7 +204,11 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                           setSplittingId(expense.id);
                         }
                       }}
-                      className="indic-text inline-flex items-center gap-1 rounded-lg bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-slate-700 transition hover:border-emerald-500/40 hover:bg-slate-800"
+                      className={`indic-text inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-200 ${
+                        isSplitting
+                          ? "border-emerald-400/45 bg-emerald-500/20 text-emerald-100"
+                          : "border-white/10 bg-white/[0.04] text-emerald-300 hover:border-emerald-400/35 hover:bg-emerald-500/[0.1]"
+                      }`}
                     >
                       <Users className="h-3.5 w-3.5 shrink-0" />
                       {splitCount ? tFormat(t.splitActive, { count: splitCount }) : t.splitBill}
@@ -213,7 +219,7 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                     <button
                       type="button"
                       onClick={() => handleCopyWhatsApp(expense, splitCount, "badge")}
-                      className="indic-text inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-200 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
+                      className="indic-text inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/[0.12] px-2.5 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20"
                     >
                       {copiedTarget === `${expense.id}:badge` ? (
                         <>
@@ -233,7 +239,7 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                     <button
                       type="button"
                       onClick={() => setExpandedId(isExpanded ? null : expense.id)}
-                      className="indic-text ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                      className="indic-text ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
                     >
                       {isExpanded ? (
                         <>
@@ -248,30 +254,30 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                   )}
                 </div>
 
-                {/* Inline Split Control */}
+                {/* Inline Group-Split Pill Selector */}
                 {isSplitting && expense.amountInr !== null && (
-                  <div className="mt-3 rounded-xl border border-emerald-500/30 bg-slate-950/80 p-3">
+                  <div className="animate-enter mt-3 rounded-xl border border-emerald-400/25 bg-black/45 p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="indic-text font-medium text-slate-200">
                         {t.splitQuestion}
                       </span>
-                      <span className="indic-text font-mono font-bold text-emerald-300">
+                      <span className="indic-text tabular-nums rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono font-bold text-emerald-300">
                         {tFormat(t.yourShare, {
                           amount: formatInr(expense.amountInr / selectedCount),
                         })}
                       </span>
                     </div>
 
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <div className="mt-3 flex flex-wrap gap-1.5">
                       {SPLIT_COUNTS.map((count) => (
                         <button
                           key={count}
                           type="button"
                           onClick={() => setSelectedCount(count)}
-                          className={`h-8 w-8 rounded-lg text-xs font-bold transition ${
+                          className={`tabular-nums h-8 min-w-[2.25rem] rounded-full px-2.5 text-xs font-bold transition-all duration-150 active:scale-95 ${
                             selectedCount === count
-                              ? "bg-emerald-500 text-slate-950"
-                              : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                              ? "bg-emerald-500 text-slate-950 shadow-[0_0_16px_-4px_rgba(16,185,129,0.85)]"
+                              : "border border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20 hover:bg-white/[0.09]"
                           }`}
                         >
                           {count}
@@ -279,12 +285,12 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                       ))}
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleConfirmSplit(expense.id)}
                         disabled={savingSplitId === expense.id}
-                        className="indic-text inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+                        className="indic-text inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 disabled:opacity-50"
                       >
                         {savingSplitId === expense.id ? (
                           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -303,7 +309,7 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                             "drawer"
                           )
                         }
-                        className="indic-text inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700"
+                        className="indic-text inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.1]"
                       >
                         {copiedTarget === `${expense.id}:drawer` ? (
                           <>
@@ -321,21 +327,23 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                   </div>
                 )}
 
-                {/* Expanded Roast / Transcript */}
+                {/* Expanded Roast / Transcript Drawer */}
                 {isExpanded && hasDetails && (
-                  <div className="mt-3 space-y-2 rounded-xl bg-slate-950/75 p-3 text-xs ring-1 ring-slate-800">
+                  <div className="animate-enter mt-3 space-y-2.5 rounded-xl border border-white/[0.07] bg-black/45 p-3.5 text-xs">
                     {expense.transcript && (
-                      <div className="indic-text">
-                        <span className="font-semibold text-sky-300">
+                      <div className="indic-text border-l-2 border-cyan-400/70 pl-3">
+                        <span className="font-semibold text-cyan-300">
                           {t.transcriptLabel}:{" "}
                         </span>
                         <span className="text-slate-200">{expense.transcript}</span>
                       </div>
                     )}
                     {expense.roastText && (
-                      <div className="indic-text">
+                      <div className="indic-text border-l-2 border-rose-400/70 pl-3">
                         <span className="font-semibold text-rose-300">{t.roastLabel}: </span>
-                        <span className="text-slate-100">{sanitizeRoastText(expense.roastText)}</span>
+                        <span className="text-slate-100">
+                          {sanitizeRoastText(expense.roastText)}
+                        </span>
                       </div>
                     )}
                   </div>
