@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,4 +30,21 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             @Param("startOfDay") Instant startOfDay,
             @Param("endOfDay") Instant endOfDay
     );
+
+    @Query(value = """
+            SELECT CAST(e.created_at AT TIME ZONE 'Asia/Kolkata' AS DATE) AS istDate,
+                   COALESCE(SUM(e.amount_inr), 0) AS totalSpent
+            FROM expenses e
+            WHERE e.user_id = :userId
+              AND e.amount_inr IS NOT NULL
+            GROUP BY CAST(e.created_at AT TIME ZONE 'Asia/Kolkata' AS DATE)
+            ORDER BY istDate DESC
+            """, nativeQuery = true)
+    List<DailySpendProjection> sumDailySpendByUserIdInIst(@Param("userId") String userId);
+
+    interface DailySpendProjection {
+        LocalDate getIstDate();
+
+        BigDecimal getTotalSpent();
+    }
 }

@@ -11,6 +11,7 @@ import com.sarvamenforcer.dto.ExpenseResponse;
 import com.sarvamenforcer.dto.ParseReceiptResponse;
 import com.sarvamenforcer.dto.ParseVoiceResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
+import com.sarvamenforcer.dto.StreakSummaryResponse;
 import com.sarvamenforcer.dto.VoiceExtractionSummary;
 import com.sarvamenforcer.dto.VoiceUploadResponse;
 import com.sarvamenforcer.entity.Budget;
@@ -36,6 +37,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -187,7 +189,9 @@ public class ExpenseService {
                 .stream()
                 .map(ExpenseResponse::from)
                 .toList();
-        return new ExpenseListResponse(expenses, buildBudgetSummary(normalizedUserId));
+        BudgetSummaryResponse budgetSummary = buildBudgetSummary(normalizedUserId);
+        StreakSummaryResponse streakSummary = buildStreakSummary(normalizedUserId, budgetSummary);
+        return new ExpenseListResponse(expenses, budgetSummary, streakSummary);
     }
 
     public BudgetSummaryResponse updateBudget(String userId, BigDecimal dailyLimitInr) {
@@ -271,6 +275,55 @@ public class ExpenseService {
         BigDecimal remaining = dailyLimit.subtract(spentToday).setScale(2, RoundingMode.HALF_UP);
 
         return new BudgetSummaryResponse(userId, dailyLimit, spentToday, remaining, todayIst);
+    }
+
+    private StreakSummaryResponse buildStreakSummary(String userId, BudgetSummaryResponse budgetSummary) {
+        BigDecimal dailyLimit = budgetSummary.dailyLimitInr();
+        BigDecimal spentToday = budgetSummary.spentTodayInr();
+        LocalDate todayIst = budgetSummary.asOfDate();
+
+        boolean underBudgetToday = spentToday.compareTo(dailyLimit) <= 0;
+        BigDecimal savedTodayInr = dailyLimit.subtract(spentToday)
+                .max(BigDecimal.ZERO)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        List<ExpenseRepository.DailySpendProjection> rows = expenseRepository.sumDailySpendByUserIdInIst(userId);
+        if (rows.isEmpty()) {
+            return new StreakSummaryResponse(underBudgetToday, savedTodayInr, 0, BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+        }
+
+        Map<LocalDate, BigDecimal> spendByDate = new LinkedHashMap<>();
+        LocalDate earliestDate = todayIst;
+        BigDecimal totalSaved = BigDecimal.ZERO;
+
+        for (ExpenseRepository.DailySpendProjection row : rows) {
+            LocalDate date = row.getIstDate();
+            BigDecimal daySpend = (row.getTotalSpent() != null ? row.getTotalSpent() : BigDecimal.ZERO)
+                    .setScale(2, RoundingMode.HALF_UP);
+            spendByDate.put(date, daySpend);
+            if (date.isBefore(earliestDate)) {
+                earliestDate = date;
+            }
+            totalSaved = totalSaved.add(dailyLimit.subtract(daySpend).max(BigDecimal.ZERO));
+        }
+
+        int streakDays = 0;
+        LocalDate cursor = underBudgetToday ? todayIst : todayIst.minusDays(1);
+        while (!cursor.isBefore(earliestDate)) {
+            BigDecimal daySpend = spendByDate.getOrDefault(cursor, BigDecimal.ZERO);
+            if (daySpend.compareTo(dailyLimit) > 0) {
+                break;
+            }
+            streakDays++;
+            cursor = cursor.minusDays(1);
+        }
+
+        return new StreakSummaryResponse(
+                underBudgetToday,
+                savedTodayInr,
+                streakDays,
+                totalSaved.setScale(2, RoundingMode.HALF_UP)
+        );
     }
 
     private String normalizeUserId(String userId) {
