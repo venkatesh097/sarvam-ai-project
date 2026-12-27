@@ -1,0 +1,417 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, X } from "lucide-react";
+import {
+  ApiError,
+  DEFAULT_LANGUAGE_CODE,
+  DEFAULT_USER_ID,
+  fetchExpenses,
+  fetchLanguages,
+  formatFriendlyError,
+  runDemoDuplicate,
+  runDemoReceipt,
+  runDemoReset,
+  runDemoVoice,
+  splitExpense,
+  updateBudget,
+  uploadReceipt,
+  uploadVoice,
+} from "./api/client";
+import { CapturePanel } from "./components/CapturePanel";
+import { CommandBar } from "./components/CommandBar";
+import { DuplicateGuardCard } from "./components/DuplicateGuardCard";
+import { EnforcementCard } from "./components/EnforcementCard";
+import { ExpenseFeed } from "./components/ExpenseFeed";
+import { HeroKpiStrip } from "./components/HeroKpiStrip";
+import { JudgeModeBanner, type DemoAction } from "./components/JudgeModeBanner";
+import type {
+  ActiveEnforcementView,
+  BudgetSummaryResponse,
+  DuplicateReceiptInfo,
+  ExpenseResponse,
+  LanguageOption,
+  ReceiptUploadResponse,
+  StreakSummaryResponse,
+  VoiceUploadResponse,
+} from "./types/api";
+
+const FALLBACK_LANGUAGES: LanguageOption[] = [
+  { code: "hi-IN", name: "Hindi", nativeName: "हिन्दी" },
+  { code: "ta-IN", name: "Tamil", nativeName: "தமிழ்" },
+  { code: "te-IN", name: "Telugu", nativeName: "తెలుగు" },
+  { code: "kn-IN", name: "Kannada", nativeName: "ಕನ್ನಡ" },
+  { code: "ml-IN", name: "Malayalam", nativeName: "മലയാളം" },
+  { code: "mr-IN", name: "Marathi", nativeName: "मराठी" },
+  { code: "bn-IN", name: "Bengali", nativeName: "বাংলা" },
+  { code: "gu-IN", name: "Gujarati", nativeName: "ગુજરાતી" },
+  { code: "pa-IN", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ" },
+  { code: "od-IN", name: "Odia", nativeName: "ଓଡ଼ିଆ" },
+  { code: "en-IN", name: "English", nativeName: "English" },
+];
+
+export default function App() {
+  const [languages, setLanguages] = useState<LanguageOption[]>(FALLBACK_LANGUAGES);
+  const [selectedLanguage, setSelectedLanguage] = useState<string>(DEFAULT_LANGUAGE_CODE);
+
+  const [expenses, setExpenses] = useState<ExpenseResponse[]>([]);
+  const [budget, setBudget] = useState<BudgetSummaryResponse | null>(null);
+  const [streak, setStreak] = useState<StreakSummaryResponse | null>(null);
+  const [loadingFeed, setLoadingFeed] = useState<boolean>(true);
+
+  const [activeDemo, setActiveDemo] = useState<DemoAction | null>(null);
+  const [submittingCapture, setSubmittingCapture] = useState<boolean>(false);
+  const [budgetSaving, setBudgetSaving] = useState<boolean>(false);
+  const [slowRequestNotice, setSlowRequestNotice] = useState<boolean>(false);
+
+  const [activeEnforcement, setActiveEnforcement] = useState<ActiveEnforcementView | null>(null);
+  const [duplicateAlert, setDuplicateAlert] = useState<DuplicateReceiptInfo | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [statusToast, setStatusToast] = useState<string | null>(null);
+
+  const slowTimerRef = useRef<number | null>(null);
+
+  const clearSlowTimer = () => {
+    if (slowTimerRef.current !== null) {
+      window.clearTimeout(slowTimerRef.current);
+      slowTimerRef.current = null;
+    }
+    setSlowRequestNotice(false);
+  };
+
+  const startSlowTimer = () => {
+    clearSlowTimer();
+    slowTimerRef.current = window.setTimeout(() => {
+      setSlowRequestNotice(true);
+    }, 4000);
+  };
+
+  const showToast = (message: string) => {
+    setStatusToast(message);
+    window.setTimeout(() => {
+      setStatusToast((curr) => (curr === message ? null : curr));
+    }, 3200);
+  };
+
+  const refreshExpenses = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setLoadingFeed(true);
+    try {
+      const data = await fetchExpenses(DEFAULT_USER_ID);
+      setExpenses(data.expenses);
+      setBudget(data.budget);
+      setStreak(data.streak);
+    } catch (err) {
+      setErrorBanner(formatFriendlyError(err));
+    } finally {
+      if (showSpinner) setLoadingFeed(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshExpenses(true);
+    void fetchLanguages()
+      .then((res) => {
+        if (res.languages?.length) {
+          setLanguages(res.languages);
+          setSelectedLanguage((curr) =>
+            res.languages.some((l) => l.code === curr) ? curr : DEFAULT_LANGUAGE_CODE
+          );
+        }
+      })
+      .catch(() => {
+        // Keep the 11-language fallback so the command bar remains usable offline.
+      });
+
+    return () => clearSlowTimer();
+  }, [refreshExpenses]);
+
+  const applyReceiptResult = (res: ReceiptUploadResponse, isDemo: boolean) => {
+    setBudget(res.budget);
+    setDuplicateAlert(null);
+    setErrorBanner(null);
+    setActiveEnforcement({
+      expense: res.expense,
+      enforcement: res.enforcement,
+      warning: res.warning,
+      sourceType: "RECEIPT",
+      transcript: null,
+      extractionLatencyMs: res.ai.latencyMs,
+      minConfidence: res.ai.minConfidence,
+      needsReview: res.ai.needsReview,
+      isDemo,
+      receivedAt: Date.now(),
+    });
+  };
+
+  const applyVoiceResult = (res: VoiceUploadResponse, isDemo: boolean) => {
+    setBudget(res.budget);
+    setDuplicateAlert(null);
+    setErrorBanner(null);
+    setActiveEnforcement({
+      expense: res.expense,
+      enforcement: res.enforcement,
+      warning: res.warning,
+      sourceType: "VOICE",
+      transcript: res.ai.transcript,
+      extractionLatencyMs: res.ai.latencyMs,
+      needsReview: res.ai.needsReview,
+      isDemo,
+      receivedAt: Date.now(),
+    });
+  };
+
+  const handleApiFailure = (err: unknown, duplicateSource: "demo" | "upload") => {
+    if (err instanceof ApiError && err.status === 409) {
+      setErrorBanner(null);
+      setDuplicateAlert({
+        message: err.message,
+        imageSha256: err.imageSha256 ?? "",
+        existingExpenseId: err.existingExpenseId,
+        source: duplicateSource,
+      });
+      return;
+    }
+    setErrorBanner(formatFriendlyError(err));
+  };
+
+  const handleUpdateBudget = async (newLimitInr: number): Promise<boolean> => {
+    setBudgetSaving(true);
+    setErrorBanner(null);
+    try {
+      const updated = await updateBudget({
+        userId: DEFAULT_USER_ID,
+        dailyLimitInr: newLimitInr,
+      });
+      setBudget(updated);
+      await refreshExpenses(false);
+      showToast(`Daily budget cap updated to ₹${updated.dailyLimitInr.toFixed(0)}.`);
+      return true;
+    } catch (err) {
+      setErrorBanner(formatFriendlyError(err));
+      return false;
+    } finally {
+      setBudgetSaving(false);
+    }
+  };
+
+  const handleDemoReceipt = async () => {
+    setActiveDemo("receipt");
+    setErrorBanner(null);
+    setDuplicateAlert(null);
+    startSlowTimer();
+    try {
+      const res = await runDemoReceipt(selectedLanguage, DEFAULT_USER_ID);
+      applyReceiptResult(res, true);
+      await refreshExpenses(false);
+    } catch (err) {
+      handleApiFailure(err, "demo");
+    } finally {
+      clearSlowTimer();
+      setActiveDemo(null);
+    }
+  };
+
+  const handleDemoVoice = async () => {
+    setActiveDemo("voice");
+    setErrorBanner(null);
+    setDuplicateAlert(null);
+    startSlowTimer();
+    try {
+      const res = await runDemoVoice(selectedLanguage, DEFAULT_USER_ID);
+      applyVoiceResult(res, true);
+      await refreshExpenses(false);
+    } catch (err) {
+      handleApiFailure(err, "demo");
+    } finally {
+      clearSlowTimer();
+      setActiveDemo(null);
+    }
+  };
+
+  const handleDemoDuplicate = async () => {
+    setActiveDemo("duplicate");
+    setErrorBanner(null);
+    setDuplicateAlert(null);
+    startSlowTimer();
+    try {
+      const res = await runDemoDuplicate(DEFAULT_USER_ID);
+      // Fallback in case the seed row was absent and upload succeeded instead of returning 409.
+      applyReceiptResult(res, true);
+      await refreshExpenses(false);
+      showToast("Demo receipt seeded. Click Test Duplicate again to trigger 409.");
+    } catch (err) {
+      handleApiFailure(err, "demo");
+    } finally {
+      clearSlowTimer();
+      setActiveDemo(null);
+    }
+  };
+
+  const handleDemoReset = async () => {
+    setActiveDemo("reset");
+    setErrorBanner(null);
+    setDuplicateAlert(null);
+    try {
+      const res = await runDemoReset(DEFAULT_USER_ID);
+      setBudget(res.budget);
+      setStreak(res.streak);
+      setExpenses([]);
+      setActiveEnforcement(null);
+      await refreshExpenses(false);
+      showToast("Demo account reset to clean ₹500 daily cap.");
+    } catch (err) {
+      setErrorBanner(formatFriendlyError(err));
+    } finally {
+      setActiveDemo(null);
+    }
+  };
+
+  const handleUploadReceipt = async (file: File) => {
+    setSubmittingCapture(true);
+    setErrorBanner(null);
+    setDuplicateAlert(null);
+    startSlowTimer();
+    try {
+      const res = await uploadReceipt(file, selectedLanguage, DEFAULT_USER_ID);
+      applyReceiptResult(res, false);
+      await refreshExpenses(false);
+    } catch (err) {
+      handleApiFailure(err, "upload");
+    } finally {
+      clearSlowTimer();
+      setSubmittingCapture(false);
+    }
+  };
+
+  const handleUploadVoice = async (file: File) => {
+    setSubmittingCapture(true);
+    setErrorBanner(null);
+    setDuplicateAlert(null);
+    startSlowTimer();
+    try {
+      const res = await uploadVoice(file, selectedLanguage, DEFAULT_USER_ID);
+      applyVoiceResult(res, false);
+      await refreshExpenses(false);
+    } catch (err) {
+      handleApiFailure(err, "upload");
+    } finally {
+      clearSlowTimer();
+      setSubmittingCapture(false);
+    }
+  };
+
+  const handleSplitExpense = async (id: number, splitCount: number): Promise<boolean> => {
+    setErrorBanner(null);
+    try {
+      // SplitExpenseRequest accepts exactly one of splitCount or myShareInr.
+      const res = await splitExpense(id, { splitCount });
+      setBudget(res.budget);
+      setStreak(res.streak);
+      setExpenses((curr) => curr.map((item) => (item.id === id ? res.expense : item)));
+      setActiveEnforcement((curr) =>
+        curr && curr.expense.id === id ? { ...curr, expense: res.expense } : curr
+      );
+      showToast(`Split updated to 1/${splitCount} share — budget & streak refreshed.`);
+      return true;
+    } catch (err) {
+      setErrorBanner(formatFriendlyError(err));
+      return false;
+    }
+  };
+
+  return (
+    <div className="min-h-screen px-3 py-4 sm:px-5 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-4">
+        <CommandBar
+          languages={languages}
+          selectedLanguage={selectedLanguage}
+          onLanguageChange={setSelectedLanguage}
+          budget={budget}
+          onUpdateBudget={handleUpdateBudget}
+          budgetSaving={budgetSaving}
+        />
+
+        <JudgeModeBanner
+          activeAction={activeDemo}
+          slowRequestNotice={slowRequestNotice}
+          onDemoReceipt={handleDemoReceipt}
+          onDemoVoice={handleDemoVoice}
+          onDemoDuplicate={handleDemoDuplicate}
+          onDemoReset={handleDemoReset}
+          disabled={submittingCapture}
+        />
+
+        {/* Toast / Status Feedback */}
+        {statusToast && (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-200">
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              {statusToast}
+            </span>
+            <button
+              type="button"
+              onClick={() => setStatusToast(null)}
+              className="rounded p-0.5 text-emerald-300/70 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* General Error / 429 Banner */}
+        {errorBanner && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-200"
+          >
+            <span className="inline-flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+              {errorBanner}
+            </span>
+            <button
+              type="button"
+              onClick={() => setErrorBanner(null)}
+              className="rounded p-0.5 text-rose-300/70 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* SHA-256 Duplicate Alert Card (HTTP 409) */}
+        {duplicateAlert && (
+          <DuplicateGuardCard
+            duplicate={duplicateAlert}
+            onDismiss={() => setDuplicateAlert(null)}
+          />
+        )}
+
+        <HeroKpiStrip budget={budget} streak={streak} loading={loadingFeed} />
+
+        {/* Main 2-column command grid */}
+        <main className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <CapturePanel
+              onSubmitReceipt={handleUploadReceipt}
+              onSubmitVoice={handleUploadVoice}
+              submitting={submittingCapture || activeDemo !== null}
+              onError={setErrorBanner}
+            />
+          </div>
+
+          <div className="lg:col-span-7">
+            <EnforcementCard active={activeEnforcement} />
+          </div>
+        </main>
+
+        <ExpenseFeed
+          expenses={expenses}
+          loading={loadingFeed}
+          onSplitExpense={handleSplitExpense}
+        />
+
+        <footer className="pb-4 pt-2 text-center text-[11px] text-slate-500">
+          Sarvam AI Year-End Hackathon • Save More Money • Powered by Document AI, Saaras v4, Prism, 105B &amp; Bulbul v4 Flash
+        </footer>
+      </div>
+    </div>
+  );
+}
