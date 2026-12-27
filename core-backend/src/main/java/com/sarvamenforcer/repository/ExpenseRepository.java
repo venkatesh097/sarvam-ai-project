@@ -4,6 +4,7 @@ import com.sarvamenforcer.entity.Expense;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -16,6 +17,12 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     Optional<Expense> findByImageSha256(String imageSha256);
 
     List<Expense> findByUserIdOrderByCreatedAtDesc(String userId);
+
+    @Transactional
+    void deleteByUserId(String userId);
+
+    @Transactional
+    void deleteByUserIdAndImageSha256(String userId, String imageSha256);
 
     // Filter by createdAt in IST day bounds so older demo bills still count against today's budget.
     @Query("""

@@ -3,6 +3,7 @@ package com.sarvamenforcer.service;
 import com.sarvamenforcer.config.BudgetSeeder;
 import com.sarvamenforcer.dto.AiExtractionSummary;
 import com.sarvamenforcer.dto.BudgetSummaryResponse;
+import com.sarvamenforcer.dto.DemoResetResponse;
 import com.sarvamenforcer.dto.EnforcementSummary;
 import com.sarvamenforcer.dto.EvaluateRoastRequest;
 import com.sarvamenforcer.dto.EvaluateRoastResponse;
@@ -245,6 +246,44 @@ public class ExpenseService {
         BudgetSummaryResponse budgetSummary = buildBudgetSummary(saved.getUserId());
         StreakSummaryResponse streakSummary = buildStreakSummary(saved.getUserId(), budgetSummary);
         return new SplitExpenseResponse(ExpenseResponse.from(saved), budgetSummary, streakSummary);
+    }
+
+    public void deleteReceiptByUserAndSha256(String userId, byte[] fileBytes) {
+        String normalizedUserId = normalizeUserId(userId);
+        String sha256 = sha256Hex(fileBytes);
+        expenseRepository.deleteByUserIdAndImageSha256(normalizedUserId, sha256);
+    }
+
+    public void ensureDuplicateSeedExists(String userId, byte[] fileBytes) {
+        String normalizedUserId = normalizeUserId(userId);
+        String sha256 = sha256Hex(fileBytes);
+        if (expenseRepository.findByImageSha256(sha256).isPresent()) {
+            return;
+        }
+        Expense seed = Expense.builder()
+                .userId(normalizedUserId)
+                .sourceType(ExpenseSourceType.RECEIPT)
+                .merchant("Demo Duplicate Receipt")
+                .amountInr(new BigDecimal("199.00"))
+                .expenseDate(LocalDate.now(IST_ZONE))
+                .paymentMode("upi")
+                .imageSha256(sha256)
+                .languageCode(DEFAULT_ROAST_LANGUAGE)
+                .status(ExpenseStatus.CONFIRMED)
+                .build();
+        try {
+            expenseRepository.save(seed);
+        } catch (DataIntegrityViolationException ignored) {
+            // Another concurrent request inserted the same SHA-256 seed first.
+        }
+    }
+
+    public DemoResetResponse resetDemoUser(String userId) {
+        String normalizedUserId = normalizeUserId(userId);
+        expenseRepository.deleteByUserId(normalizedUserId);
+        BudgetSummaryResponse budgetSummary = updateBudget(normalizedUserId, BudgetSeeder.DEFAULT_DAILY_LIMIT_INR);
+        StreakSummaryResponse streakSummary = buildStreakSummary(normalizedUserId, budgetSummary);
+        return new DemoResetResponse("reset", budgetSummary, streakSummary);
     }
 
     public BudgetSummaryResponse updateBudget(String userId, BigDecimal dailyLimitInr) {
