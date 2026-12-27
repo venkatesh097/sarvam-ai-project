@@ -4,9 +4,11 @@ import com.sarvamenforcer.entity.Expense;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +17,12 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     Optional<Expense> findByImageSha256(String imageSha256);
 
     List<Expense> findByUserIdOrderByCreatedAtDesc(String userId);
+
+    @Transactional
+    void deleteByUserId(String userId);
+
+    @Transactional
+    void deleteByUserIdAndImageSha256(String userId, String imageSha256);
 
     // Filter by createdAt in IST day bounds so older demo bills still count against today's budget.
     @Query("""
@@ -29,4 +37,21 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             @Param("startOfDay") Instant startOfDay,
             @Param("endOfDay") Instant endOfDay
     );
+
+    @Query(value = """
+            SELECT CAST(e.created_at AT TIME ZONE 'Asia/Kolkata' AS DATE) AS istDate,
+                   COALESCE(SUM(e.amount_inr), 0) AS totalSpent
+            FROM expenses e
+            WHERE e.user_id = :userId
+              AND e.amount_inr IS NOT NULL
+            GROUP BY CAST(e.created_at AT TIME ZONE 'Asia/Kolkata' AS DATE)
+            ORDER BY istDate DESC
+            """, nativeQuery = true)
+    List<DailySpendProjection> sumDailySpendByUserIdInIst(@Param("userId") String userId);
+
+    interface DailySpendProjection {
+        LocalDate getIstDate();
+
+        BigDecimal getTotalSpent();
+    }
 }

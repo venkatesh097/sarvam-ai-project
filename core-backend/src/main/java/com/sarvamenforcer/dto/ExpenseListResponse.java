@@ -4,6 +4,7 @@ import java.util.List;
 
 public record ExpenseListResponse(
         List<ExpenseResponse> expenses,
-        BudgetSummaryResponse budget
+        BudgetSummaryResponse budget,
+        StreakSummaryResponse streak
 ) {
 }

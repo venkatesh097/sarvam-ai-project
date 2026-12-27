@@ -3,6 +3,7 @@ package com.sarvamenforcer.service;
 import com.sarvamenforcer.config.BudgetSeeder;
 import com.sarvamenforcer.dto.AiExtractionSummary;
 import com.sarvamenforcer.dto.BudgetSummaryResponse;
+import com.sarvamenforcer.dto.DemoResetResponse;
 import com.sarvamenforcer.dto.EnforcementSummary;
 import com.sarvamenforcer.dto.EvaluateRoastRequest;
 import com.sarvamenforcer.dto.EvaluateRoastResponse;
@@ -11,6 +12,9 @@ import com.sarvamenforcer.dto.ExpenseResponse;
 import com.sarvamenforcer.dto.ParseReceiptResponse;
 import com.sarvamenforcer.dto.ParseVoiceResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
+import com.sarvamenforcer.dto.SplitExpenseRequest;
+import com.sarvamenforcer.dto.SplitExpenseResponse;
+import com.sarvamenforcer.dto.StreakSummaryResponse;
 import com.sarvamenforcer.dto.VoiceExtractionSummary;
 import com.sarvamenforcer.dto.VoiceUploadResponse;
 import com.sarvamenforcer.entity.Budget;
@@ -18,6 +22,7 @@ import com.sarvamenforcer.entity.Expense;
 import com.sarvamenforcer.entity.ExpenseSourceType;
 import com.sarvamenforcer.entity.ExpenseStatus;
 import com.sarvamenforcer.exception.DuplicateReceiptException;
+import com.sarvamenforcer.exception.ExpenseNotFoundException;
 import com.sarvamenforcer.repository.BudgetRepository;
 import com.sarvamenforcer.repository.ExpenseRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +41,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -187,7 +193,97 @@ public class ExpenseService {
                 .stream()
                 .map(ExpenseResponse::from)
                 .toList();
-        return new ExpenseListResponse(expenses, buildBudgetSummary(normalizedUserId));
+        BudgetSummaryResponse budgetSummary = buildBudgetSummary(normalizedUserId);
+        StreakSummaryResponse streakSummary = buildStreakSummary(normalizedUserId, budgetSummary);
+        return new ExpenseListResponse(expenses, budgetSummary, streakSummary);
+    }
+
+    public SplitExpenseResponse splitExpense(Long id, SplitExpenseRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Request body must not be empty.");
+        }
+        boolean hasSplitCount = request.splitCount() != null;
+        boolean hasMyShare = request.myShareInr() != null;
+        if (hasSplitCount == hasMyShare) {
+            throw new IllegalArgumentException("Provide exactly one of splitCount (2..20) or myShareInr (> 0).");
+        }
+
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ExpenseNotFoundException(id));
+
+        if (hasSplitCount) {
+            int splitCount = request.splitCount();
+            if (splitCount < 2 || splitCount > 20) {
+                throw new IllegalArgumentException("splitCount must be between 2 and 20.");
+            }
+            BigDecimal currentAmount = expense.getAmountInr();
+            if (currentAmount == null || currentAmount.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("Cannot split an expense without a positive amountInr.");
+            }
+            BigDecimal splitAmount = currentAmount.divide(
+                    BigDecimal.valueOf(splitCount),
+                    2,
+                    RoundingMode.HALF_UP
+            );
+            expense.setAmountInr(splitAmount);
+
+            String currentMerchant = expense.getMerchant();
+            String baseMerchant = (currentMerchant != null && !currentMerchant.isBlank())
+                    ? currentMerchant.trim()
+                    : UNKNOWN_MERCHANT;
+            if (!baseMerchant.contains("(Split 1/")) {
+                expense.setMerchant(baseMerchant + " (Split 1/" + splitCount + ")");
+            }
+        } else {
+            BigDecimal myShare = request.myShareInr();
+            if (myShare.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("myShareInr must be greater than 0.");
+            }
+            expense.setAmountInr(myShare.setScale(2, RoundingMode.HALF_UP));
+        }
+
+        Expense saved = expenseRepository.save(expense);
+        BudgetSummaryResponse budgetSummary = buildBudgetSummary(saved.getUserId());
+        StreakSummaryResponse streakSummary = buildStreakSummary(saved.getUserId(), budgetSummary);
+        return new SplitExpenseResponse(ExpenseResponse.from(saved), budgetSummary, streakSummary);
+    }
+
+    public void deleteReceiptByUserAndSha256(String userId, byte[] fileBytes) {
+        String normalizedUserId = normalizeUserId(userId);
+        String sha256 = sha256Hex(fileBytes);
+        expenseRepository.deleteByUserIdAndImageSha256(normalizedUserId, sha256);
+    }
+
+    public void ensureDuplicateSeedExists(String userId, byte[] fileBytes) {
+        String normalizedUserId = normalizeUserId(userId);
+        String sha256 = sha256Hex(fileBytes);
+        if (expenseRepository.findByImageSha256(sha256).isPresent()) {
+            return;
+        }
+        Expense seed = Expense.builder()
+                .userId(normalizedUserId)
+                .sourceType(ExpenseSourceType.RECEIPT)
+                .merchant("Demo Duplicate Receipt")
+                .amountInr(new BigDecimal("199.00"))
+                .expenseDate(LocalDate.now(IST_ZONE))
+                .paymentMode("upi")
+                .imageSha256(sha256)
+                .languageCode(DEFAULT_ROAST_LANGUAGE)
+                .status(ExpenseStatus.CONFIRMED)
+                .build();
+        try {
+            expenseRepository.save(seed);
+        } catch (DataIntegrityViolationException ignored) {
+            // Another concurrent request inserted the same SHA-256 seed first.
+        }
+    }
+
+    public DemoResetResponse resetDemoUser(String userId) {
+        String normalizedUserId = normalizeUserId(userId);
+        expenseRepository.deleteByUserId(normalizedUserId);
+        BudgetSummaryResponse budgetSummary = updateBudget(normalizedUserId, BudgetSeeder.DEFAULT_DAILY_LIMIT_INR);
+        StreakSummaryResponse streakSummary = buildStreakSummary(normalizedUserId, budgetSummary);
+        return new DemoResetResponse("reset", budgetSummary, streakSummary);
     }
 
     public BudgetSummaryResponse updateBudget(String userId, BigDecimal dailyLimitInr) {
@@ -271,6 +367,55 @@ public class ExpenseService {
         BigDecimal remaining = dailyLimit.subtract(spentToday).setScale(2, RoundingMode.HALF_UP);
 
         return new BudgetSummaryResponse(userId, dailyLimit, spentToday, remaining, todayIst);
+    }
+
+    private StreakSummaryResponse buildStreakSummary(String userId, BudgetSummaryResponse budgetSummary) {
+        BigDecimal dailyLimit = budgetSummary.dailyLimitInr();
+        BigDecimal spentToday = budgetSummary.spentTodayInr();
+        LocalDate todayIst = budgetSummary.asOfDate();
+
+        boolean underBudgetToday = spentToday.compareTo(dailyLimit) <= 0;
+        BigDecimal savedTodayInr = dailyLimit.subtract(spentToday)
+                .max(BigDecimal.ZERO)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        List<ExpenseRepository.DailySpendProjection> rows = expenseRepository.sumDailySpendByUserIdInIst(userId);
+        if (rows.isEmpty()) {
+            return new StreakSummaryResponse(underBudgetToday, savedTodayInr, 0, BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+        }
+
+        Map<LocalDate, BigDecimal> spendByDate = new LinkedHashMap<>();
+        LocalDate earliestDate = todayIst;
+        BigDecimal totalSaved = BigDecimal.ZERO;
+
+        for (ExpenseRepository.DailySpendProjection row : rows) {
+            LocalDate date = row.getIstDate();
+            BigDecimal daySpend = (row.getTotalSpent() != null ? row.getTotalSpent() : BigDecimal.ZERO)
+                    .setScale(2, RoundingMode.HALF_UP);
+            spendByDate.put(date, daySpend);
+            if (date.isBefore(earliestDate)) {
+                earliestDate = date;
+            }
+            totalSaved = totalSaved.add(dailyLimit.subtract(daySpend).max(BigDecimal.ZERO));
+        }
+
+        int streakDays = 0;
+        LocalDate cursor = underBudgetToday ? todayIst : todayIst.minusDays(1);
+        while (!cursor.isBefore(earliestDate)) {
+            BigDecimal daySpend = spendByDate.getOrDefault(cursor, BigDecimal.ZERO);
+            if (daySpend.compareTo(dailyLimit) > 0) {
+                break;
+            }
+            streakDays++;
+            cursor = cursor.minusDays(1);
+        }
+
+        return new StreakSummaryResponse(
+                underBudgetToday,
+                savedTodayInr,
+                streakDays,
+                totalSaved.setScale(2, RoundingMode.HALF_UP)
+        );
     }
 
     private String normalizeUserId(String userId) {

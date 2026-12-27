@@ -1,7 +1,10 @@
 package com.sarvamenforcer.service;
 
+import com.sarvamenforcer.dto.AiLanguagesResponse;
 import com.sarvamenforcer.dto.EvaluateRoastRequest;
 import com.sarvamenforcer.dto.EvaluateRoastResponse;
+import com.sarvamenforcer.dto.LanguageOption;
+import com.sarvamenforcer.dto.LanguagesResponse;
 import com.sarvamenforcer.dto.ParseReceiptResponse;
 import com.sarvamenforcer.dto.ParseVoiceResponse;
 import com.sarvamenforcer.exception.AiServiceException;
@@ -18,10 +21,14 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -32,7 +39,53 @@ public class AiClientService {
     private static final String DEFAULT_RECEIPT_FILENAME = "receipt.jpg";
     private static final String DEFAULT_VOICE_FILENAME = "voice.wav";
 
+    private static final List<LanguageOption> FALLBACK_LANGUAGES = List.of(
+            new LanguageOption("hi-IN", "Hindi", "हिन्दी"),
+            new LanguageOption("ta-IN", "Tamil", "தமிழ்"),
+            new LanguageOption("te-IN", "Telugu", "తెలుగు"),
+            new LanguageOption("kn-IN", "Kannada", "ಕನ್ನಡ"),
+            new LanguageOption("ml-IN", "Malayalam", "മലയാളം"),
+            new LanguageOption("mr-IN", "Marathi", "मराठी"),
+            new LanguageOption("bn-IN", "Bengali", "বাংলা"),
+            new LanguageOption("gu-IN", "Gujarati", "ગુજરાતી"),
+            new LanguageOption("pa-IN", "Punjabi", "ਪੰਜਾਬੀ"),
+            new LanguageOption("od-IN", "Odia", "ଓଡ଼ିଆ"),
+            new LanguageOption("en-IN", "English", "English")
+    );
+
+    private static final Map<String, LanguageOption> FALLBACK_BY_CODE = FALLBACK_LANGUAGES.stream()
+            .collect(Collectors.toMap(LanguageOption::code, lang -> lang));
+
     private final RestClient aiRestClient;
+
+    public LanguagesResponse getLanguages() {
+        try {
+            AiLanguagesResponse upstream = aiRestClient.get()
+                    .uri("/ai/languages")
+                    .retrieve()
+                    .body(AiLanguagesResponse.class);
+
+            if (upstream == null || upstream.languages() == null || upstream.languages().isEmpty()) {
+                log.warn("AI service returned empty language list; serving fallback languages.");
+                return new LanguagesResponse(FALLBACK_LANGUAGES);
+            }
+
+            List<LanguageOption> mapped = upstream.languages().stream()
+                    .map(item -> {
+                        LanguageOption fallback = FALLBACK_BY_CODE.get(item.code());
+                        String name = (item.displayName() != null && !item.displayName().isBlank())
+                                ? item.displayName()
+                                : (fallback != null ? fallback.name() : item.code());
+                        String nativeName = fallback != null ? fallback.nativeName() : name;
+                        return new LanguageOption(item.code(), name, nativeName);
+                    })
+                    .toList();
+            return new LanguagesResponse(mapped);
+        } catch (RestClientException ex) {
+            log.warn("Failed to fetch languages from AI service ({}); serving fallback languages.", ex.getMessage());
+            return new LanguagesResponse(FALLBACK_LANGUAGES);
+        }
+    }
 
     public ParseReceiptResponse parseReceipt(
             byte[] fileBytes,
