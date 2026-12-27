@@ -36,7 +36,8 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
         response.setHeader("Referrer-Policy", "no-referrer");
 
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        if ("POST".equalsIgnoreCase(request.getMethod()) && path.startsWith("/api/expenses/")) {
+        if ("POST".equalsIgnoreCase(request.getMethod())
+                && (path.startsWith("/api/expenses/") || path.startsWith("/api/demo/"))) {
             long retryAfterSeconds = checkRateLimit(request.getRemoteAddr());
             if (retryAfterSeconds > 0) {
                 response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
