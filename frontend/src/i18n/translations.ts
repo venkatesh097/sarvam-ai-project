@@ -225,6 +225,27 @@ export interface TranslationKeys {
   starterLanguagesHeading: string;
   starterNote: string;
 
+  // Theme toggle, Google Sign-In & 365-Day Discipline Heatmap
+  themeSwitchToDark: string;
+  themeSwitchToLight: string;
+  authSignInGoogle: string;
+  authSignOut: string;
+  authGuestHint: string;
+  authSignedInToast: string;
+  authSignedOutToast: string;
+  authFailedError: string;
+  heatmapTitle: string;
+  heatmapSubtitle: string;
+  heatmapHowWeCountBtn: string;
+  heatmapHowWeCountBody: string;
+  heatmapLess: string;
+  heatmapMore: string;
+  heatmapEmpty: string;
+  heatmapTooltipSpent: string;
+  heatmapTooltipSaved: string;
+  heatmapTooltipEntries: string;
+  heatmapTooltipOver: string;
+
   // Footer
   footerText: string;
 }
@@ -428,6 +449,26 @@ const enIN: TranslationKeys = {
   starterLanguagesHeading: "Available in 11 languages — tap to preview",
   starterNote: "Zero login · IST daily cap · Pre-OCR SHA-256 duplicate shield",
 
+  themeSwitchToDark: "Dark mode",
+  themeSwitchToLight: "Light mode",
+  authSignInGoogle: "Sign in with Google",
+  authSignOut: "Sign out",
+  authGuestHint: "Guest mode by default — optional Google Sign-In saves your daily ledger across visits.",
+  authSignedInToast: "Signed in as {name}.",
+  authSignedOutToast: "Signed out — returned to guest demo mode.",
+  authFailedError: "Google Sign-In could not be verified. Please try again.",
+  heatmapTitle: "365-Day Savings Discipline",
+  heatmapSubtitle: "{active} active days · {underCap} within cap · {saved} saved",
+  heatmapHowWeCountBtn: "How we count savings days",
+  heatmapHowWeCountBody: "0: no entries logged. 1: logged, over daily cap. 2: within cap (<25% saved). 3: strong discipline (25%–59% saved). 4: peak savings (≥60% saved). All days computed in IST (Asia/Kolkata).",
+  heatmapLess: "Less",
+  heatmapMore: "More",
+  heatmapEmpty: "No entries",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "Saved {saved}",
+  heatmapTooltipEntries: "{count} entries",
+  heatmapTooltipOver: "Over cap",
+
   footerText: "Sarvam AI Year-End Hackathon • Save More Money • Powered by Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -629,6 +670,26 @@ const hiIN: TranslationKeys = {
   starterCapVoiceAgents: "लाइव टू-वे कॉल लाइन",
   starterLanguagesHeading: "11 भाषाओं में उपलब्ध — बदलने के लिए दबाएँ",
   starterNote: "बिना लॉगिन · IST दैनिक सीमा · SHA-256 डुप्लीकेट शील्ड",
+
+  themeSwitchToDark: "डार्क मोड",
+  themeSwitchToLight: "लाइट मोड",
+  authSignInGoogle: "Google से साइन इन",
+  authSignOut: "साइन आउट",
+  authGuestHint: "गेस्ट मोड डिफ़ॉल्ट है — वैकल्पिक Google साइन इन से आपका दैनिक बहीखाता सहेजा जाता है।",
+  authSignedInToast: "{name} के रूप में साइन इन हुआ।",
+  authSignedOutToast: "साइन आउट हुआ — गेस्ट डेमो मोड सक्रिय।",
+  authFailedError: "Google साइन इन सत्यापित नहीं हो सका। कृपया पुनः प्रयास करें।",
+  heatmapTitle: "365-दिन की बचत अनुशासन",
+  heatmapSubtitle: "{active} सक्रिय दिन · {underCap} सीमा में · {saved} बचे",
+  heatmapHowWeCountBtn: "हम बचत के दिन कैसे गिनते हैं",
+  heatmapHowWeCountBody: "0: कोई एंट्री नहीं। 1: एंट्री है, दैनिक सीमा पार। 2: सीमा में (<25% बचत)। 3: अच्छा अनुशासन (25%–59% बचत)। 4: सर्वोत्तम बचत (≥60% बचत)। सभी दिन IST में गिने जाते हैं।",
+  heatmapLess: "कम",
+  heatmapMore: "ज़्यादा",
+  heatmapEmpty: "कोई एंट्री नहीं",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} बचाए",
+  heatmapTooltipEntries: "{count} एंट्री",
+  heatmapTooltipOver: "सीमा पार",
 
   footerText: "Sarvam AI ईयर-एंड हैकाथॉन • पैसे बचाएँ • Document AI, Saaras v4, Prism, 105B और Bulbul v4 Flash द्वारा संचालित",
 };
@@ -832,6 +893,26 @@ const taIN: TranslationKeys = {
   starterLanguagesHeading: "11 மொழிகளில் — மாற்றத் தட்டவும்",
   starterNote: "உள்நுழைவு இல்லை · IST தினசரி வரம்பு · SHA-256 நகல் பாதுகாப்பு",
 
+  themeSwitchToDark: "இருள் பயன்முறை",
+  themeSwitchToLight: "ஒளி பயன்முறை",
+  authSignInGoogle: "Google மூலம் உள்நுழை",
+  authSignOut: "வெளியேறு",
+  authGuestHint: "விருந்தினர் முறை இயல்பு — விருப்பமான Google உள்நுழைவு உங்கள் கணக்கைச் சேமிக்கும்.",
+  authSignedInToast: "{name} ஆக உள்நுழைந்துள்ளீர்கள்.",
+  authSignedOutToast: "வெளியேறினீர்கள் — விருந்தினர் டெமோ முறை.",
+  authFailedError: "Google உள்நுழைவைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயலவும்.",
+  heatmapTitle: "365-நாள் சேமிப்பு ஒழுக்கம்",
+  heatmapSubtitle: "{active} செயல் நாட்கள் · {underCap} வரம்பிற்குள் · {saved} சேமிப்பு",
+  heatmapHowWeCountBtn: "சேமிப்பு நாட்களை எவ்வாறு கணக்கிடுகிறோம்",
+  heatmapHowWeCountBody: "0: பதிவு இல்லை. 1: பதிவு உண்டு, வரம்பு மீறியது. 2: வரம்பிற்குள் (<25% சேமிப்பு). 3: சிறந்த ஒழுக்கம் (25%–59%). 4: உயர்ந்த சேமிப்பு (≥60%). அனைத்தும் IST நேரத்தில்.",
+  heatmapLess: "குறைவு",
+  heatmapMore: "அதிகம்",
+  heatmapEmpty: "பதிவுகள் இல்லை",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "சேமிப்பு {saved}",
+  heatmapTooltipEntries: "{count} பதிவுகள்",
+  heatmapTooltipOver: "வரம்பு மீறியது",
+
   footerText: "Sarvam AI ஹேக்கத்தான் • பணத்தைச் சேமியுங்கள் • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -1033,6 +1114,26 @@ const teIN: TranslationKeys = {
   starterCapVoiceAgents: "లైవ్ టూ-వే హాట్‌లైన్",
   starterLanguagesHeading: "11 భాషల్లో అందుబాటులో ఉంది — ఎంచుకోవడానికి నొక్కండి",
   starterNote: "లాగిన్ లేదు · IST రోజువారీ పరిమితి · SHA-256 డూప్లికేట్ కవచం",
+
+  themeSwitchToDark: "డార్క్ మోడ్",
+  themeSwitchToLight: "లైట్ మోడ్",
+  authSignInGoogle: "Google తో సైన్ ఇన్",
+  authSignOut: "సైన్ అవుట్",
+  authGuestHint: "డిఫాల్ట్‌గా గెస్ట్ మోడ్ — ఐచ్ఛిక Google సైన్ ఇన్ మీ రోజువారీ ఖాతాను సేవ్ చేస్తుంది.",
+  authSignedInToast: "{name} గా సైన్ ఇన్ అయ్యారు.",
+  authSignedOutToast: "సైన్ అవుట్ అయ్యారు — గెస్ట్ డెమో మోడ్.",
+  authFailedError: "Google సైన్ ఇన్ నిర్ధారించబడలేదు. మళ్లీ ప్రయత్నించండి.",
+  heatmapTitle: "365-రోజుల పొదుపు క్రమశిక్షణ",
+  heatmapSubtitle: "{active} చురుకైన రోజులు · {underCap} పరిమితిలో · {saved} ఆదా",
+  heatmapHowWeCountBtn: "పొదుపు రోజులను ఎలా లెక్కిస్తాము",
+  heatmapHowWeCountBody: "0: నమోదులు లేవు. 1: నమోదు ఉంది, పరిమితి మించింది. 2: పరిమితిలో (<25% ఆదా). 3: బలమైన క్రమశిక్షణ (25%–59%). 4: అత్యధిక ఆదా (≥60%). అన్నీ IST లో.",
+  heatmapLess: "తక్కువ",
+  heatmapMore: "ఎక్కువ",
+  heatmapEmpty: "నమోదులు లేవు",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} ఆదా",
+  heatmapTooltipEntries: "{count} నమోదులు",
+  heatmapTooltipOver: "పరిమితి మించింది",
 
   footerText: "Sarvam AI హ్యాకథాన్ • డబ్బు ఆదా చేయండి • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -1236,6 +1337,26 @@ const knIN: TranslationKeys = {
   starterLanguagesHeading: "11 ಭಾಷೆಗಳಲ್ಲಿ ಲಭ್ಯ — ಬದಲಿಸಲು ಒತ್ತಿರಿ",
   starterNote: "ಲಾಗಿನ್ ಇಲ್ಲ · IST ದೈನಂದಿನ ಮಿತಿ · SHA-256 ನಕಲಿ ರಕ್ಷಣೆ",
 
+  themeSwitchToDark: "ಡಾರ್ಕ್ ಮೋಡ್",
+  themeSwitchToLight: "ಲೈಟ್ ಮೋಡ್",
+  authSignInGoogle: "Google ಸೈನ್ ಇನ್",
+  authSignOut: "ಸೈನ್ ಔಟ್",
+  authGuestHint: "ಡೀಫಾಲ್ಟ್ ಅತಿಥಿ ಮೋಡ್ — ಐಚ್ಛಿಕ Google ಸೈನ್ ಇನ್ ನಿಮ್ಮ ದೈನಂದಿನ ಲೆಕ್ಕ ಉಳಿಸುತ್ತದೆ.",
+  authSignedInToast: "{name} ಆಗಿ ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ.",
+  authSignedOutToast: "ಸೈನ್ ಔಟ್ ಆಗಿದೆ — ಅತಿಥಿ ಡೆಮೊ ಮೋಡ್.",
+  authFailedError: "Google ಸೈನ್ ಇನ್ ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  heatmapTitle: "365-ದಿನದ ಉಳಿತಾಯ ಶಿಸ್ತು",
+  heatmapSubtitle: "{active} ಸಕ್ರಿಯ ದಿನಗಳು · {underCap} ಮಿತಿಯೊಳಗೆ · {saved} ಉಳಿತಾಯ",
+  heatmapHowWeCountBtn: "ಉಳಿತಾಯ ದಿನಗಳನ್ನು ಹೇಗೆ ಎಣಿಸುತ್ತೇವೆ",
+  heatmapHowWeCountBody: "0: ದಾಖಲೆ ಇಲ್ಲ. 1: ದಾಖಲೆ ಇದೆ, ಮಿತಿ ಮೀರಿದೆ. 2: ಮಿತಿಯೊಳಗೆ (<25% ಉಳಿತಾಯ). 3: ಉತ್ತಮ ಶಿಸ್ತು (25%–59%). 4: ಗರಿಷ್ಠ ಉಳಿತಾಯ (≥60%). ಎಲ್ಲಾ ದಿನಗಳು IST ನಲ್ಲಿ.",
+  heatmapLess: "ಕಡಿಮೆ",
+  heatmapMore: "ಹೆಚ್ಚು",
+  heatmapEmpty: "ದಾಖಲೆಗಳಿಲ್ಲ",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} ಉಳಿತಾಯ",
+  heatmapTooltipEntries: "{count} ದಾಖಲೆಗಳು",
+  heatmapTooltipOver: "ಮಿತಿ ಮೀರಿದೆ",
+
   footerText: "Sarvam AI ಹ್ಯಾಕಥಾನ್ • ಹಣ ಉಳಿಸಿ • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -1437,6 +1558,26 @@ const mlIN: TranslationKeys = {
   starterCapVoiceAgents: "ലൈവ് ടു-വേ ഹോട്ട്‌ലൈൻ",
   starterLanguagesHeading: "11 ഭാഷകളിൽ ലഭ്യം — മാറ്റാൻ ടാപ്പ് ചെയ്യുക",
   starterNote: "ലോഗിൻ ഇല്ല · IST ദൈനംദിന പരിധി · SHA-256 തനിപ്പകർപ്പ് കവചം",
+
+  themeSwitchToDark: "ഡാർക്ക് മോഡ്",
+  themeSwitchToLight: "ലൈറ്റ് മോഡ്",
+  authSignInGoogle: "Google സൈൻ ഇൻ",
+  authSignOut: "സൈൻ ഔട്ട്",
+  authGuestHint: "ഡിഫോൾട്ടായി ഗെസ്റ്റ് മോഡ് — ഐച്ഛിക Google സൈൻ ഇൻ നിങ്ങളുടെ ലെഡ്ജർ സൂക്ഷിക്കും.",
+  authSignedInToast: "{name} ആയി സൈൻ ഇൻ ചെയ്തു.",
+  authSignedOutToast: "സൈൻ ഔട്ട് ചെയ്തു — ഗെസ്റ്റ് ഡെമോ മോഡ്.",
+  authFailedError: "Google സൈൻ ഇൻ സ്ഥിരീകരിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  heatmapTitle: "365-ദിവസത്തെ സമ്പാദ്യ അച്ചടക്കം",
+  heatmapSubtitle: "{active} സജീവ ദിവസങ്ങൾ · {underCap} പരിധിയിൽ · {saved} ലാഭം",
+  heatmapHowWeCountBtn: "സമ്പാദ്യ ദിവസങ്ങൾ എങ്ങനെ എണ്ണുന്നു",
+  heatmapHowWeCountBody: "0: എൻട്രികളില്ല. 1: പരിധി കടന്നു. 2: പരിധിയിൽ (<25% ലാഭം). 3: മികച്ച അച്ചടക്കം (25%–59%). 4: ഉയർന്ന ലാഭം (≥60%). എല്ലാം IST സമയത്ത്.",
+  heatmapLess: "കുറവ്",
+  heatmapMore: "കൂടുതൽ",
+  heatmapEmpty: "എൻട്രികളില്ല",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} ലാഭിച്ചു",
+  heatmapTooltipEntries: "{count} എൻട്രികൾ",
+  heatmapTooltipOver: "പരിധി കടന്നു",
 
   footerText: "Sarvam AI ഹാക്കത്തോൺ • പണം ലാഭിക്കുക • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -1640,6 +1781,26 @@ const mrIN: TranslationKeys = {
   starterLanguagesHeading: "11 भाषांमध्ये उपलब्ध — बदलण्यासाठी दाबा",
   starterNote: "लॉगिन नाही · IST दैनिक मर्यादा · SHA-256 डुप्लिकेट सुरक्षा",
 
+  themeSwitchToDark: "डार्क मोड",
+  themeSwitchToLight: "लाइट मोड",
+  authSignInGoogle: "Google ने साइन इन",
+  authSignOut: "साइन आउट",
+  authGuestHint: "डिफॉल्ट गेस्ट मोड — ऐच्छिक Google साइन इनने तुमची दैनंदिन वही जतन राहते.",
+  authSignedInToast: "{name} म्हणून साइन इन झाले.",
+  authSignedOutToast: "साइन आउट झाले — गेस्ट डेमो मोड सक्रिय.",
+  authFailedError: "Google साइन इन तपासता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+  heatmapTitle: "365-दिवसांची बचत शिस्त",
+  heatmapSubtitle: "{active} सक्रिय दिवस · {underCap} मर्यादेत · {saved} बचत",
+  heatmapHowWeCountBtn: "आम्ही बचतीचे दिवस कसे मोजतो",
+  heatmapHowWeCountBody: "0: नोंद नाही. 1: नोंद आहे, मर्यादा ओलांडली. 2: मर्यादेत (<25% बचत). 3: उत्तम शिस्त (25%–59%). 4: सर्वोच्च बचत (≥60%). सर्व गणना IST नुसार.",
+  heatmapLess: "कमी",
+  heatmapMore: "जास्त",
+  heatmapEmpty: "नोंदी नाहीत",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} वाचले",
+  heatmapTooltipEntries: "{count} नोंदी",
+  heatmapTooltipOver: "मर्यादेबाहेर",
+
   footerText: "Sarvam AI हॅकाथॉन • पैसे वाचवा • Document AI, Saaras v4, Prism, 105B आणि Bulbul v4 Flash",
 };
 
@@ -1841,6 +2002,26 @@ const bnIN: TranslationKeys = {
   starterCapVoiceAgents: "লাইভ দ্বিমুখী হটলাইন",
   starterLanguagesHeading: "১১টি ভাষায় উপলব্ধ — বদলাতে ট্যাপ করুন",
   starterNote: "লগইন নেই · IST দৈনিক সীমা · SHA-256 ডুপ্লিকেট সুরক্ষা",
+
+  themeSwitchToDark: "ডার্ক মোড",
+  themeSwitchToLight: "লাইট মোড",
+  authSignInGoogle: "Google দিয়ে সাইন ইন",
+  authSignOut: "সাইন আউট",
+  authGuestHint: "ডিফল্ট গেস্ট মোড — ঐচ্ছিক Google সাইন ইনে আপনার দৈনিক খাতা সংরক্ষিত থাকে।",
+  authSignedInToast: "{name} হিসেবে সাইন ইন হয়েছে।",
+  authSignedOutToast: "সাইন আউট হয়েছে — গেস্ট ডেমো মোড চালু।",
+  authFailedError: "Google সাইন ইন যাচাই করা যায়নি। আবার চেষ্টা করুন।",
+  heatmapTitle: "৩৬৫-দিনের সঞ্চয় শৃঙ্খলা",
+  heatmapSubtitle: "{active} সক্রিয় দিন · {underCap} সীমার মধ্যে · {saved} সঞ্চয়",
+  heatmapHowWeCountBtn: "সঞ্চয়ের দিন কীভাবে গণনা করি",
+  heatmapHowWeCountBody: "0: কোনো এন্ট্রি নেই। 1: সীমা অতিক্রম। 2: সীমার মধ্যে (<25% সঞ্চয়)। 3: ভালো শৃঙ্খলা (25%–59%)। 4: সর্বোচ্চ সঞ্চয় (≥60%)। সব IST অনুযায়ী।",
+  heatmapLess: "কম",
+  heatmapMore: "বেশি",
+  heatmapEmpty: "কোনো এন্ট্রি নেই",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} সঞ্চিত",
+  heatmapTooltipEntries: "{count} এন্ট্রি",
+  heatmapTooltipOver: "সীমার বাইরে",
 
   footerText: "Sarvam AI হ্যাকাথন • টাকা বাঁচান • Document AI, Saaras v4, Prism, 105B ও Bulbul v4 Flash",
 };
@@ -2044,6 +2225,26 @@ const guIN: TranslationKeys = {
   starterLanguagesHeading: "11 ભાષાઓમાં ઉપલબ્ધ — બદલવા ટૅપ કરો",
   starterNote: "લોગિન વગર · IST દૈનિક મર્યાદા · SHA-256 ડુપ્લિકેટ રક્ષણ",
 
+  themeSwitchToDark: "ડાર્ક મોડ",
+  themeSwitchToLight: "લાઇટ મોડ",
+  authSignInGoogle: "Google થી સાઇન ઇન",
+  authSignOut: "સાઇન આઉટ",
+  authGuestHint: "ડિફોલ્ટ ગેસ્ટ મોડ — વૈકલ્પિક Google સાઇન ઇન તમારી દૈનિક ખાતાવહી સાચવે છે.",
+  authSignedInToast: "{name} તરીકે સાઇન ઇન થયું.",
+  authSignedOutToast: "સાઇન આઉટ થયું — ગેસ્ટ ડેમો મોડ.",
+  authFailedError: "Google સાઇન ઇન ચકાસી શકાયું નથી. ફરી પ્રયાસ કરો.",
+  heatmapTitle: "365-દિવસની બચત શિસ્ત",
+  heatmapSubtitle: "{active} સક્રિય દિવસ · {underCap} મર્યાદામાં · {saved} બચત",
+  heatmapHowWeCountBtn: "બચતના દિવસો કેવી રીતે ગણીએ છીએ",
+  heatmapHowWeCountBody: "0: કોઈ નોંધ નથી. 1: મર્યાદા પાર. 2: મર્યાદામાં (<25% બચત). 3: સારી શિસ્ત (25%–59%). 4: શ્રેષ્ઠ બચત (≥60%). બધું IST પ્રમાણે.",
+  heatmapLess: "ઓછું",
+  heatmapMore: "વધુ",
+  heatmapEmpty: "કોઈ નોંધ નથી",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} બચ્યા",
+  heatmapTooltipEntries: "{count} નોંધો",
+  heatmapTooltipOver: "મર્યાદા બહાર",
+
   footerText: "Sarvam AI હેકાથોન • પૈસા બચાવો • Document AI, Saaras v4, Prism, 105B અને Bulbul v4 Flash",
 };
 
@@ -2246,6 +2447,26 @@ const paIN: TranslationKeys = {
   starterLanguagesHeading: "11 ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਉਪਲਬਧ — ਬਦਲਣ ਲਈ ਦਬਾਓ",
   starterNote: "ਬਿਨਾਂ ਲੌਗਇਨ · IST ਰੋਜ਼ਾਨਾ ਹੱਦ · SHA-256 ਡੁਪਲੀਕੇਟ ਸੁਰੱਖਿਆ",
 
+  themeSwitchToDark: "ਡਾਰਕ ਮੋਡ",
+  themeSwitchToLight: "ਲਾਈਟ ਮੋਡ",
+  authSignInGoogle: "Google ਨਾਲ ਸਾਈਨ ਇਨ",
+  authSignOut: "ਸਾਈਨ ਆਊਟ",
+  authGuestHint: "ਡਿਫਾਲਟ ਗੈਸਟ ਮੋਡ — ਵਿਕਲਪਿਕ Google ਸਾਈਨ ਇਨ ਤੁਹਾਡਾ ਰੋਜ਼ਾਨਾ ਖਾਤਾ ਸੰਭਾਲਦਾ ਹੈ।",
+  authSignedInToast: "{name} ਵਜੋਂ ਸਾਈਨ ਇਨ ਹੋਇਆ।",
+  authSignedOutToast: "ਸਾਈਨ ਆਊਟ ਹੋਇਆ — ਗੈਸਟ ਡੈਮੋ ਮੋਡ।",
+  authFailedError: "Google ਸਾਈਨ ਇਨ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  heatmapTitle: "365-ਦਿਨ ਬੱਚਤ ਅਨੁਸ਼ਾਸਨ",
+  heatmapSubtitle: "{active} ਸਰਗਰਮ ਦਿਨ · {underCap} ਹੱਦ ਅੰਦਰ · {saved} ਬੱਚਤ",
+  heatmapHowWeCountBtn: "ਬੱਚਤ ਦੇ ਦਿਨ ਕਿਵੇਂ ਗਿਣੇ ਜਾਂਦੇ ਹਨ",
+  heatmapHowWeCountBody: "0: ਕੋਈ ਐਂਟਰੀ ਨਹੀਂ। 1: ਰੋਜ਼ਾਨਾ ਹੱਦ ਪਾਰ। 2: ਹੱਦ ਅੰਦਰ (<25% ਬੱਚਤ)। 3: ਚੰਗਾ ਅਨੁਸ਼ਾਸਨ (25%–59%)। 4: ਸਿਖਰ ਬੱਚਤ (≥60%)। ਸਭ IST ਅਨੁਸਾਰ।",
+  heatmapLess: "ਘੱਟ",
+  heatmapMore: "ਵੱਧ",
+  heatmapEmpty: "ਕੋਈ ਐਂਟਰੀ ਨਹੀਂ",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} ਬਚੇ",
+  heatmapTooltipEntries: "{count} ਐਂਟਰੀਆਂ",
+  heatmapTooltipOver: "ਹੱਦ ਤੋਂ ਵੱਧ",
+
   footerText: "Sarvam AI ਹੈਕਾਥੌਨ • ਪੈਸੇ ਬਚਾਓ • Document AI, Saaras v4, Prism, 105B ਅਤੇ Bulbul v4 Flash",
 };
 
@@ -2447,6 +2668,26 @@ const odIN: TranslationKeys = {
   starterCapVoiceAgents: "ଲାଇଭ୍ ଟୁ-ୱେ ହଟଲାଇନ୍",
   starterLanguagesHeading: "11ଟି ଭାଷାରେ ଉପଲବ୍ଧ — ବଦଳାଇବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ",
   starterNote: "ଲଗଇନ୍ ନାହିଁ · IST ଦୈନିକ ସୀମା · SHA-256 ନକଲ ସୁରକ୍ଷା",
+
+  themeSwitchToDark: "ଡାର୍କ ମୋଡ୍",
+  themeSwitchToLight: "ଲାଇଟ୍ ମୋଡ୍",
+  authSignInGoogle: "Google ସହିତ ସାଇନ୍ ଇନ୍",
+  authSignOut: "ସାଇନ୍ ଆଉଟ୍",
+  authGuestHint: "ଡିଫଲ୍ଟ ଗେଷ୍ଟ ମୋଡ୍ — ଇଚ୍ଛାଧୀନ Google ସାଇନ୍ ଇନ୍ ଆପଣଙ୍କ ଦୈନିକ ଖାତା ସାଇତି ରଖେ।",
+  authSignedInToast: "{name} ଭାବରେ ସାଇନ୍ ଇନ୍ ହେଲା।",
+  authSignedOutToast: "ସାଇନ୍ ଆଉଟ୍ ହେଲା — ଗେଷ୍ଟ ଡେମୋ ମୋଡ୍।",
+  authFailedError: "Google ସାଇନ୍ ଇନ୍ ଯାଞ୍ଚ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  heatmapTitle: "365-ଦିନ ସଞ୍ଚୟ ଶୃଙ୍ଖଳା",
+  heatmapSubtitle: "{active} ସକ୍ରିୟ ଦିନ · {underCap} ସୀମା ମଧ୍ୟରେ · {saved} ସଞ୍ଚୟ",
+  heatmapHowWeCountBtn: "ସଞ୍ଚୟ ଦିନ କିପରି ଗଣୁ",
+  heatmapHowWeCountBody: "0: କୌଣସି ଏଣ୍ଟ୍ରି ନାହିଁ। 1: ଦୈନିକ ସୀମା ପାର। 2: ସୀମା ମଧ୍ୟରେ (<25% ସଞ୍ଚୟ)। 3: ଉତ୍ତମ ଶୃଙ୍ଖଳା (25%–59%)। 4: ସର୍ବାଧିକ ସଞ୍ଚୟ (≥60%)। ସମସ୍ତ IST ଅନୁସାରେ।",
+  heatmapLess: "କମ୍",
+  heatmapMore: "ଅଧିକ",
+  heatmapEmpty: "କୌଣସି ଏଣ୍ଟ୍ରି ନାହିଁ",
+  heatmapTooltipSpent: "{spent} / {cap}",
+  heatmapTooltipSaved: "{saved} ସଞ୍ଚୟ",
+  heatmapTooltipEntries: "{count} ଏଣ୍ଟ୍ରି",
+  heatmapTooltipOver: "ସୀମା ପାର",
 
   footerText: "Sarvam AI ହ୍ୟାକାଥନ୍ • ଟଙ୍କା ସଞ୍ଚୟ କରନ୍ତୁ • Document AI, Saaras v4, Prism, 105B ଓ Bulbul v4 Flash",
 };

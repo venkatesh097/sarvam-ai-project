@@ -65,9 +65,35 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             """, nativeQuery = true)
     List<DailySpendProjection> sumDailySpendByUserIdInIst(@Param("userId") String userId);
 
+    @Query(value = """
+            SELECT CAST(e.created_at AT TIME ZONE 'Asia/Kolkata' AS DATE) AS istDate,
+                   COALESCE(SUM(e.amount_inr), 0) AS totalSpent,
+                   COUNT(*) AS expenseCount,
+                   SUM(CASE WHEN LOWER(COALESCE(e.category, '')) = 'impulse' THEN 1 ELSE 0 END) AS impulseCount
+            FROM expenses e
+            WHERE e.user_id = :userId
+              AND e.created_at >= :since
+            GROUP BY CAST(e.created_at AT TIME ZONE 'Asia/Kolkata' AS DATE)
+            ORDER BY istDate ASC
+            """, nativeQuery = true)
+    List<DailyHeatmapProjection> summarizeDailyActivityInIst(
+            @Param("userId") String userId,
+            @Param("since") Instant since
+    );
+
     interface DailySpendProjection {
         LocalDate getIstDate();
 
         BigDecimal getTotalSpent();
+    }
+
+    interface DailyHeatmapProjection {
+        LocalDate getIstDate();
+
+        BigDecimal getTotalSpent();
+
+        long getExpenseCount();
+
+        long getImpulseCount();
     }
 }

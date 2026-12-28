@@ -119,30 +119,30 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
 
   const btnClasses =
     accent === "rose"
-      ? "bg-[#B91C1C] text-white hover:bg-[#991B1B]"
+      ? "bg-[var(--vermilion)] text-white hover:bg-[var(--vermilion-hover)]"
       : accent === "amber"
-      ? "bg-[#B45309] text-white hover:bg-[#92400E]"
+      ? "bg-[var(--brass)] text-white hover:bg-[var(--brass-hover)]"
       : accent === "cyan"
-      ? "bg-[#0E7490] text-white hover:bg-[#0B5C73]"
-      : "bg-[#0F5132] text-white hover:bg-[#0A3D25]";
+      ? "bg-[var(--teal)] text-white hover:bg-[var(--teal-hover)]"
+      : "bg-[var(--green)] text-white hover:bg-[var(--green-hover)]";
 
   const activeBarColor =
     accent === "rose"
-      ? "bg-[#B91C1C]"
+      ? "bg-[var(--vermilion-ink)]"
       : accent === "amber"
-      ? "bg-[#B45309]"
+      ? "bg-[var(--brass-ink)]"
       : accent === "cyan"
-      ? "bg-[#0E7490]"
-      : "bg-[#0F5132]";
+      ? "bg-[var(--teal-ink)]"
+      : "bg-[var(--green-ink)]";
 
   const iconActiveColor =
     accent === "rose"
-      ? "text-[#B91C1C]"
+      ? "text-[var(--vermilion-ink)]"
       : accent === "amber"
-      ? "text-[#B45309]"
+      ? "text-[var(--brass-ink)]"
       : accent === "cyan"
-      ? "text-[#0E7490]"
-      : "text-[#0F5132]";
+      ? "text-[var(--teal-ink)]"
+      : "text-[var(--green-ink)]";
 
   const primaryAriaLabel = isPlaying
     ? t.pauseAudio
@@ -209,7 +209,7 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
                   key={idx}
                   className={`waveform-bar flex-1 rounded-full ${
                     isPlaying ? "waveform-bar-active" : ""
-                  } ${isPlayed ? activeBarColor : "bg-[#141413]/16"}`}
+                  } ${isPlayed ? activeBarColor : "bg-[var(--bar-track-muted)]"}`}
                   style={{
                     height: `${heightPct}%`,
                     animationDelay: isPlaying ? `${delayMs}ms` : undefined,
@@ -227,18 +227,18 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
               value={Math.min(currentTime, duration > 0 ? duration : 1)}
               onChange={(e) => seekToRatio(Number(e.target.value) / (duration > 0 ? duration : 1))}
               aria-label={t.seekAudioAria}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F5132]"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--green-ink)]"
             />
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#141413]/12">
+            <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[var(--bar-track-muted)]">
               <div
                 className={`h-full rounded-full transition-[width] duration-100 ${activeBarColor}`}
                 style={{ width: `${progress * 100}%` }}
               />
             </div>
-            <span className="font-tabular-mono shrink-0 text-[11px] font-semibold text-[#44403C]">
+            <span className="font-tabular-mono shrink-0 text-[11px] font-semibold text-[var(--ink-secondary)]">
               {formatAudioTime(currentTime)} / {formatAudioTime(duration)}
             </span>
           </div>
@@ -249,21 +249,21 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
           onClick={handleReplay}
           aria-label={t.replay}
           title={t.replay}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#141413]/14 bg-white text-[#44403C] transition-colors hover:border-[#141413]/30 hover:text-[#141413] active:scale-95"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-95"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-[#57534E]">
-          <Volume2 className={`h-3.5 w-3.5 shrink-0 ${isPlaying ? iconActiveColor : "text-[#57534E]"}`} />
+        <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-muted)]">
+          <Volume2 className={`h-3.5 w-3.5 shrink-0 ${isPlaying ? iconActiveColor : "text-[var(--ink-muted)]"}`} />
           Bulbul v4
         </span>
 
         {autoplayBlocked && (
-          <span className="indic-text inline-flex items-center gap-1 rounded-full border border-[#B45309]/40 bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-semibold text-[#92400E]">
-            <VolumeX className="h-3 w-3 shrink-0 text-[#B45309]" />
+          <span className="indic-text inline-flex items-center gap-1 rounded-full border border-[var(--brass-border)] bg-[var(--brass-wash)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--brass-ink)]">
+            <VolumeX className="h-3 w-3 shrink-0" />
             {t.autoplayBlocked}
           </span>
         )}
