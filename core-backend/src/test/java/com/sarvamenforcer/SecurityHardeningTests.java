@@ -41,6 +41,7 @@ class SecurityHardeningTests {
         assertEquals("nosniff", apiRes.getHeader("X-Content-Type-Options"));
         assertEquals("DENY", apiRes.getHeader("X-Frame-Options"));
         assertEquals("strict-origin-when-cross-origin", apiRes.getHeader("Referrer-Policy"));
+        assertEquals("same-origin-allow-popups", apiRes.getHeader("Cross-Origin-Opener-Policy"));
         assertEquals(EXPECTED_PERMISSIONS_POLICY, apiRes.getHeader("Permissions-Policy"));
         assertEquals("no-store", apiRes.getHeader("Cache-Control"));
         assertNull(apiRes.getHeader("Strict-Transport-Security"));
@@ -52,6 +53,10 @@ class SecurityHardeningTests {
         assertTrue(csp.contains("https://*.sarvam.ai"));
         assertTrue(csp.contains("wss://*.livekit.cloud"));
         assertTrue(csp.contains("media-src 'self' data: blob:"));
+        assertTrue(csp.contains("https://accounts.google.com/gsi/client"));
+        assertTrue(csp.contains("https://accounts.google.com/gsi/style"));
+        assertTrue(csp.contains("https://accounts.google.com/gsi/"));
+        assertTrue(csp.contains("https://*.googleusercontent.com"));
 
         MockHttpServletRequest staticReq = new MockHttpServletRequest("GET", "/assets/index-test.js");
         MockHttpServletResponse staticRes = new MockHttpServletResponse();

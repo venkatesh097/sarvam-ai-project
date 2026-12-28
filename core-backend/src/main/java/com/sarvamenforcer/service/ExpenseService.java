@@ -11,6 +11,8 @@ import com.sarvamenforcer.dto.EvaluateRoastRequest;
 import com.sarvamenforcer.dto.EvaluateRoastResponse;
 import com.sarvamenforcer.dto.ExpenseListResponse;
 import com.sarvamenforcer.dto.ExpenseResponse;
+import com.sarvamenforcer.dto.HeatmapDayResponse;
+import com.sarvamenforcer.dto.HeatmapResponse;
 import com.sarvamenforcer.dto.ParseReceiptResponse;
 import com.sarvamenforcer.dto.ParseVoiceResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
@@ -42,6 +44,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -62,7 +65,9 @@ public class ExpenseService {
 
     private static final HexFormat HEX_FORMAT = HexFormat.of();
     private static final String UNKNOWN_MERCHANT = "Unknown Merchant";
-    private static final Pattern USER_ID_PATTERN = Pattern.compile("^[a-zA-Z0-9_-]{1,64}$");
+    private static final Pattern USER_ID_PATTERN = Pattern.compile("^(?:google:)?[a-zA-Z0-9_-]{1,80}$");
+    private static final BigDecimal HEATMAP_LEVEL_3_RATIO = new BigDecimal("0.25");
+    private static final BigDecimal HEATMAP_LEVEL_4_RATIO = new BigDecimal("0.60");
     private static final Pattern CONTROL_CHARS_PATTERN = Pattern.compile("[\\x00-\\x1f\\x7f]");
     private static final Set<String> SUPPORTED_PERSONAS = Set.of(
             "strict_ca", "indian_parent", "sarcastic_friend"
@@ -228,6 +233,10 @@ public class ExpenseService {
     }
 
     public SplitExpenseResponse splitExpense(Long id, SplitExpenseRequest request) {
+        return splitExpense(id, request, null);
+    }
+
+    public SplitExpenseResponse splitExpense(Long id, SplitExpenseRequest request, String requesterUserId) {
         if (request == null) {
             throw new IllegalArgumentException("Request body must not be empty.");
         }
@@ -239,6 +248,7 @@ public class ExpenseService {
 
         Expense expense = expenseRepository.findById(id)
                 .orElseThrow(() -> new ExpenseNotFoundException(id));
+        enforceOwnership(expense, requesterUserId, id);
 
         if (hasSplitCount) {
             int splitCount = request.splitCount();
@@ -278,6 +288,10 @@ public class ExpenseService {
     }
 
     public ConfirmExpenseResponse confirmExpense(Long id, ConfirmExpenseRequest request) {
+        return confirmExpense(id, request, null);
+    }
+
+    public ConfirmExpenseResponse confirmExpense(Long id, ConfirmExpenseRequest request, String requesterUserId) {
         if (request == null || request.amountInr() == null
                 || request.amountInr().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("amountInr must be greater than 0.");
@@ -285,6 +299,7 @@ public class ExpenseService {
 
         Expense expense = expenseRepository.findById(id)
                 .orElseThrow(() -> new ExpenseNotFoundException(id));
+        enforceOwnership(expense, requesterUserId, id);
 
         if (request.merchant() != null && !request.merchant().isBlank()) {
             String sanitized = sanitizeMerchant(request.merchant());
@@ -534,6 +549,111 @@ public class ExpenseService {
         );
     }
 
+    public HeatmapResponse buildHeatmap(String userId, int requestedDays) {
+        String normalizedUserId = normalizeUserId(userId);
+        int days = Math.max(1, Math.min(365, requestedDays));
+        LocalDate todayIst = LocalDate.now(IST_ZONE);
+        LocalDate startDate = todayIst.minusDays(days - 1L);
+        Instant since = startDate.atStartOfDay(IST_ZONE).toInstant();
+
+        BigDecimal dailyCap = budgetRepository.findByUserId(normalizedUserId)
+                .map(Budget::getDailyLimitInr)
+                .orElse(BudgetSeeder.DEFAULT_DAILY_LIMIT_INR)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        List<ExpenseRepository.DailyHeatmapProjection> projections =
+                expenseRepository.summarizeDailyActivityInIst(normalizedUserId, since);
+        Map<LocalDate, ExpenseRepository.DailyHeatmapProjection> byDate = new LinkedHashMap<>();
+        for (ExpenseRepository.DailyHeatmapProjection row : projections) {
+            if (row.getIstDate() != null) {
+                byDate.put(row.getIstDate(), row);
+            }
+        }
+
+        List<HeatmapDayResponse> entries = new ArrayList<>(days);
+        int activeDays = 0;
+        int underCapDays = 0;
+        BigDecimal totalSaved = BigDecimal.ZERO;
+
+        for (int i = 0; i < days; i++) {
+            LocalDate date = startDate.plusDays(i);
+            ExpenseRepository.DailyHeatmapProjection row = byDate.get(date);
+            BigDecimal spent = (row != null && row.getTotalSpent() != null
+                    ? row.getTotalSpent()
+                    : BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+            long expenseCount = row != null ? row.getExpenseCount() : 0L;
+            long impulseCount = row != null ? row.getImpulseCount() : 0L;
+            BigDecimal saved = expenseCount > 0
+                    ? dailyCap.subtract(spent).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            int level = computeHeatmapLevel(spent, dailyCap, expenseCount);
+
+            if (expenseCount > 0) {
+                activeDays++;
+                if (spent.compareTo(dailyCap) <= 0) {
+                    underCapDays++;
+                }
+                totalSaved = totalSaved.add(saved);
+            }
+
+            entries.add(new HeatmapDayResponse(
+                    date, spent, dailyCap, saved, expenseCount, impulseCount, level
+            ));
+        }
+
+        return new HeatmapResponse(
+                normalizedUserId,
+                days,
+                dailyCap,
+                activeDays,
+                underCapDays,
+                totalSaved.setScale(2, RoundingMode.HALF_UP),
+                entries
+        );
+    }
+
+    /**
+     * Pure GitHub-style savings discipline bucketing:
+     * 0: no entries logged that day
+     * 1: logged entries, over daily cap (spentInr > capInr)
+     * 2: stayed within cap (0 <= savedInr < capInr * 0.25)
+     * 3: strong discipline (capInr * 0.25 <= savedInr < capInr * 0.60)
+     * 4: peak savings day (savedInr >= capInr * 0.60)
+     */
+    public static int computeHeatmapLevel(BigDecimal spentInr, BigDecimal capInr, long expenseCount) {
+        if (expenseCount <= 0) {
+            return 0;
+        }
+        BigDecimal spent = spentInr != null ? spentInr : BigDecimal.ZERO;
+        BigDecimal cap = capInr != null ? capInr : BigDecimal.ZERO;
+        if (spent.compareTo(cap) > 0) {
+            return 1;
+        }
+        if (cap.compareTo(BigDecimal.ZERO) <= 0) {
+            return 2;
+        }
+        BigDecimal saved = cap.subtract(spent).max(BigDecimal.ZERO);
+        BigDecimal tier3Threshold = cap.multiply(HEATMAP_LEVEL_3_RATIO);
+        BigDecimal tier4Threshold = cap.multiply(HEATMAP_LEVEL_4_RATIO);
+        if (saved.compareTo(tier4Threshold) >= 0) {
+            return 4;
+        }
+        if (saved.compareTo(tier3Threshold) >= 0) {
+            return 3;
+        }
+        return 2;
+    }
+
+    private void enforceOwnership(Expense expense, String requesterUserId, Long id) {
+        if (requesterUserId == null || requesterUserId.isBlank()) {
+            return;
+        }
+        String normalizedRequester = normalizeUserId(requesterUserId);
+        if (!normalizedRequester.equals(expense.getUserId())) {
+            throw new ExpenseNotFoundException(id);
+        }
+    }
+
     public String normalizeUserId(String userId) {
         if (userId == null || userId.isBlank()) {
             return BudgetSeeder.DEMO_USER_ID;
@@ -541,7 +661,7 @@ public class ExpenseService {
         String trimmed = userId.trim();
         if (!USER_ID_PATTERN.matcher(trimmed).matches()) {
             throw new IllegalArgumentException(
-                    "Invalid userId. Allowed: 1-64 alphanumeric, underscore, or hyphen characters."
+                    "Invalid userId. Allowed: optional 'google:' prefix followed by 1-80 alphanumeric, underscore, or hyphen characters."
             );
         }
         return trimmed;

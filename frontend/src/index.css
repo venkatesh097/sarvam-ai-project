@@ -11,38 +11,177 @@
     "Noto Sans Oriya", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Inter", "Noto Sans", ui-monospace, SFMono-Regular,
     Menlo, Monaco, Consolas, monospace;
+}
 
-  /* Warm Indian Financial Ledger Palette Tokens */
-  --color-paper: #f6f3ec;
-  --color-paper-well: #f0ece3;
-  --color-surface: #ffffff;
-  --color-ink: #141413;
-  --color-ink-secondary: #44403c;
-  --color-ink-muted: #57534e;
-  --color-forest: #0f5132;
-  --color-forest-hover: #0a3d25;
-  --color-forest-wash: #e8f3ed;
-  --color-teal-ink: #0e7490;
-  --color-teal-wash: #e6f4f7;
-  --color-brass: #b45309;
-  --color-brass-ink: #92400e;
-  --color-brass-wash: #fef3c7;
-  --color-vermilion: #b91c1c;
-  --color-vermilion-wash: #fee2e2;
-  --color-indigo-ink: #3730a3;
-  --color-indigo-wash: #e0e7ff;
+/* =====================================================================
+   Theme 1: Warm Indian Financial Ledger (Light Default)
+   ===================================================================== */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f6f3ec;
+  --card: #ffffff;
+  --card-caution: #fffdf7;
+  --card-danger: #fffaf9;
+  --well: #f0ece3;
+  --well-hover: #e7e1d4;
+  --ink: #141413;
+  --ink-secondary: #44403c;
+  --ink-muted: #57534e;
+  --border: rgba(20, 20, 19, 0.14);
+  --border-subtle: rgba(20, 20, 19, 0.09);
+  --border-strong: rgba(20, 20, 19, 0.24);
+  --card-shadow: 0 1px 2px rgba(20, 20, 19, 0.06);
+  --grid-h: rgba(20, 20, 19, 0.036);
+  --grid-v: rgba(20, 20, 19, 0.022);
+
+  /* Semantic accents */
+  --green: #0f5132;
+  --green-hover: #0a3d25;
+  --green-ink: #0f5132;
+  --green-wash: #e8f3ed;
+  --green-border: rgba(15, 81, 50, 0.32);
+
+  --teal: #0e7490;
+  --teal-hover: #0b5c73;
+  --teal-ink: #0e7490;
+  --teal-wash: #e6f4f7;
+  --teal-border: rgba(14, 116, 144, 0.32);
+
+  --brass: #b45309;
+  --brass-hover: #92400e;
+  --brass-ink: #92400e;
+  --brass-wash: #fef3c7;
+  --brass-border: rgba(180, 83, 9, 0.42);
+
+  --vermilion: #b91c1c;
+  --vermilion-hover: #991b1b;
+  --vermilion-ink: #b91c1c;
+  --vermilion-wash: #fee2e2;
+  --vermilion-border: rgba(185, 28, 28, 0.36);
+
+  --indigo: #3730a3;
+  --indigo-hover: #2e278a;
+  --indigo-ink: #3730a3;
+  --indigo-wash: #e0e7ff;
+  --indigo-border: rgba(55, 48, 163, 0.34);
+
+  /* GitHub-style Heatmap ramp (Warm stone -> Banknote Forest Green) */
+  --heat-0: #eae5d9;
+  --heat-0-border: rgba(20, 20, 19, 0.08);
+  --heat-1: #d1fae5;
+  --heat-1-border: rgba(15, 81, 50, 0.16);
+  --heat-2: #6ee7b7;
+  --heat-2-border: rgba(15, 81, 50, 0.2);
+  --heat-3: #198754;
+  --heat-3-border: rgba(15, 81, 50, 0.3);
+  --heat-4: #0f5132;
+  --heat-4-border: rgba(10, 61, 37, 0.5);
+
+  --watermark-ink: rgba(20, 20, 19, 0.04);
+  --watermark-accent: rgba(15, 81, 50, 0.06);
+  --scrollbar-track: #f0ece3;
+  --scrollbar-thumb: rgba(20, 20, 19, 0.22);
+  --scrollbar-thumb-hover: rgba(20, 20, 19, 0.38);
+  --selection-bg: rgba(15, 81, 50, 0.16);
+  --selection-fg: #0f5132;
+  --bar-track-muted: rgba(20, 20, 19, 0.16);
+  --drawer-shadow: 0 12px 32px rgba(20, 20, 19, 0.16);
+  --fab-shadow: 0 6px 18px rgba(20, 20, 19, 0.22);
+}
+
+/* =====================================================================
+   Theme 2: Matte Obsidian Ledger (Dark — zero neon glows, zero blur)
+   ===================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d1117;
+  --card: #161b22;
+  --card-caution: #1a1812;
+  --card-danger: #1d1416;
+  --well: #0f141b;
+  --well-hover: #1c222b;
+  --ink: #f0f6fc;
+  --ink-secondary: #c9d1d9;
+  --ink-muted: #8b949e;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --grid-h: rgba(255, 255, 255, 0.024);
+  --grid-v: rgba(255, 255, 255, 0.016);
+
+  /* Semantic accents (WCAG 2.1 AA+ on #161B22 and white text on solid fills) */
+  --green: #238636;
+  --green-hover: #2ea043;
+  --green-ink: #3fb950;
+  --green-wash: rgba(46, 160, 67, 0.14);
+  --green-border: rgba(63, 185, 80, 0.38);
+
+  --teal: #0e7490;
+  --teal-hover: #1287a8;
+  --teal-ink: #56d4dd;
+  --teal-wash: rgba(57, 197, 207, 0.14);
+  --teal-border: rgba(86, 212, 221, 0.35);
+
+  --brass: #b45309;
+  --brass-hover: #92400e;
+  --brass-ink: #e3b341;
+  --brass-wash: rgba(210, 153, 34, 0.15);
+  --brass-border: rgba(227, 179, 65, 0.38);
+
+  --vermilion: #da3633;
+  --vermilion-hover: #b91c1c;
+  --vermilion-ink: #f85149;
+  --vermilion-wash: rgba(248, 81, 73, 0.14);
+  --vermilion-border: rgba(248, 81, 73, 0.4);
+
+  --indigo: #4f46e5;
+  --indigo-hover: #4338ca;
+  --indigo-ink: #a5b4fc;
+  --indigo-wash: rgba(129, 140, 248, 0.15);
+  --indigo-border: rgba(165, 180, 252, 0.35);
+
+  /* GitHub Dark Green Contribution Heatmap ramp */
+  --heat-0: #161b22;
+  --heat-0-border: rgba(255, 255, 255, 0.08);
+  --heat-1: #0e4429;
+  --heat-1-border: rgba(57, 211, 83, 0.14);
+  --heat-2: #006d32;
+  --heat-2-border: rgba(57, 211, 83, 0.22);
+  --heat-3: #26a641;
+  --heat-3-border: rgba(57, 211, 83, 0.32);
+  --heat-4: #39d353;
+  --heat-4-border: rgba(57, 211, 83, 0.5);
+
+  --watermark-ink: rgba(240, 246, 252, 0.032);
+  --watermark-accent: rgba(57, 211, 83, 0.05);
+  --scrollbar-track: #0d1117;
+  --scrollbar-thumb: rgba(240, 246, 252, 0.2);
+  --scrollbar-thumb-hover: rgba(240, 246, 252, 0.36);
+  --selection-bg: rgba(46, 160, 67, 0.28);
+  --selection-fg: #f0f6fc;
+  --bar-track-muted: rgba(240, 246, 252, 0.16);
+  --drawer-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+  --fab-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
 @layer base {
   html,
   body {
-    background-color: #f6f3ec;
-    color: #141413;
+    background-color: var(--paper);
+    color: var(--ink);
     font-family: var(--font-sans);
     line-height: 1.5;
     min-height: 100%;
     overflow-x: hidden;
-    caret-color: #0f5132;
+    caret-color: var(--green-ink);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
   }
 
   button,
@@ -56,7 +195,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0f5132;
+    outline: 2px solid var(--green-ink);
     outline-offset: 2px;
   }
 
@@ -65,91 +204,87 @@
   }
 }
 
-/* Archival ruled ledger paper ground — whisper-quiet horizontal & column hairlines */
+/* Archival ruled ledger paper ground */
 .ledger-grid {
   pointer-events: none;
   position: fixed;
   inset: 0;
   z-index: 0;
   background-image:
-    linear-gradient(to bottom, rgba(20, 20, 19, 0.036) 1px, transparent 1px),
-    linear-gradient(to right, rgba(20, 20, 19, 0.022) 1px, transparent 1px);
+    linear-gradient(to bottom, var(--grid-h) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-v) 1px, transparent 1px);
   background-size: 48px 32px;
 }
 
-/* Editorial warm-tinted edge whisper only on active over-budget/caution state */
 [data-budget-state="caution"] .ledger-grid {
   background-image:
-    linear-gradient(to bottom, rgba(180, 83, 9, 0.055) 1px, transparent 1px),
-    linear-gradient(to right, rgba(20, 20, 19, 0.022) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(180, 83, 9, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-v) 1px, transparent 1px);
 }
 
 [data-budget-state="danger"] .ledger-grid {
   background-image:
-    linear-gradient(to bottom, rgba(185, 28, 28, 0.06) 1px, transparent 1px),
-    linear-gradient(to right, rgba(20, 20, 19, 0.022) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(185, 28, 28, 0.065) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-v) 1px, transparent 1px);
 }
 
-/* Crisp editorial top command bar */
+/* Crisp editorial top bar */
 .ledger-bar {
   position: relative;
-  background-color: #ffffff;
-  border: 1px solid rgba(20, 20, 19, 0.14);
-  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
 }
 
-/* Primary white archival ledger card — zero blur, razor hairline, tactile 1px shadow */
+/* Primary archival ledger card — zero blur, razor hairline */
 .ledger-card {
   position: relative;
   overflow: hidden;
-  background-color: #ffffff;
-  border: 1px solid rgba(20, 20, 19, 0.14);
-  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06);
-  transition: border-color 200ms ease, background-color 200ms ease;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+  transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .ledger-card-safe {
-  border-color: rgba(15, 81, 50, 0.28);
-  border-top: 3px solid #0f5132;
+  border-color: var(--green-border);
+  border-top: 3px solid var(--green-ink);
 }
 
 .ledger-card-caution {
-  border-color: rgba(180, 83, 9, 0.36);
-  border-top: 3px solid #b45309;
-  background-color: #fffdf7;
+  border-color: var(--brass-border);
+  border-top: 3px solid var(--brass-ink);
+  background-color: var(--card-caution);
 }
 
 .ledger-card-danger {
-  border-color: rgba(185, 28, 28, 0.36);
-  border-top: 3px solid #b91c1c;
-  background-color: #fffaf9;
+  border-color: var(--vermilion-border);
+  border-top: 3px solid var(--vermilion-ink);
+  background-color: var(--card-danger);
 }
 
 .ledger-card-teal {
-  border-color: rgba(14, 116, 144, 0.3);
-  border-top: 3px solid #0e7490;
+  border-color: var(--teal-border);
+  border-top: 3px solid var(--teal-ink);
 }
 
-/* Recessed warm stone wells, inputs, transcript beds */
+/* Recessed wells, inputs, transcript beds */
 .ledger-well {
-  background-color: #f0ece3;
-  border: 1px solid rgba(20, 20, 19, 0.1);
+  background-color: var(--well);
+  border: 1px solid var(--border-subtle);
 }
 
-/* Display editorial serif (falls back straight to Noto Sans Indic scripts outside Latin) */
 .font-display {
   font-family: var(--font-display);
   font-optical-sizing: auto;
   text-wrap: balance;
 }
 
-/* Tabular monospace numerals for ₹ amounts, hashes, scores, latencies */
 .font-tabular-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Indic-safe text wrapper (mandatory across all 11 languages for 390px mobile clarity) */
 .indic-text {
   font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
     "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
@@ -159,7 +294,6 @@
   overflow-wrap: anywhere;
 }
 
-/* When non-English locale is active, ensure display serif headings use crisp Indic shaping */
 :root:not(:lang(en)):not(:lang(en-IN)) .font-display {
   font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
     "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
@@ -169,7 +303,7 @@
   letter-spacing: -0.01em;
 }
 
-/* Courtroom ink stamp for Impulse Court APPROVED / DENIED verdict */
+/* Courtroom ink stamp for Impulse Court APPROVED / DENIED */
 .court-stamp {
   display: inline-flex;
   align-items: center;
@@ -196,12 +330,147 @@
   transform: rotate(-1deg);
 }
 
-/* Subtle double-rule passbook footer / masthead border */
 .passbook-double-rule {
-  border-top: 3px double rgba(20, 20, 19, 0.22);
+  border-top: 3px double var(--border-strong);
 }
 
-/* Restrained editorial entrance */
+/* =====================================================================
+   CSS Scroll-Driven Animations & Parallax Editorial Layer
+   Gracefully degrades cleanly on browsers without scroll-timeline support.
+   ===================================================================== */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  background-color: var(--green-ink);
+  transform-origin: 0% 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.parallax-layer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.parallax-rupee {
+  position: absolute;
+  right: -2.5rem;
+  top: 22vh;
+  font-family: var(--font-display);
+  font-size: clamp(14rem, 26vw, 24rem);
+  line-height: 1;
+  color: var(--watermark-ink);
+  user-select: none;
+  will-change: transform;
+}
+
+.parallax-corner-seal {
+  position: absolute;
+  left: -3.5rem;
+  bottom: 8vh;
+  width: clamp(9rem, 18vw, 15rem);
+  height: clamp(9rem, 18vw, 15rem);
+  color: var(--watermark-accent);
+  will-change: transform;
+}
+
+.parallax-margin-ticks {
+  position: absolute;
+  left: 1rem;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--watermark-ink) 0,
+    var(--watermark-ink) 1px,
+    transparent 1px,
+    transparent 24px
+  );
+  will-change: transform;
+}
+
+@keyframes scroll-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes parallax-drift-up {
+  from {
+    transform: translate3d(0, 32px, 0);
+  }
+  to {
+    transform: translate3d(0, -84px, 0);
+  }
+}
+
+@keyframes parallax-rotate-seal {
+  from {
+    transform: translate3d(0, 20px, 0) rotate(-14deg);
+  }
+  to {
+    transform: translate3d(0, -48px, 0) rotate(22deg);
+  }
+}
+
+@keyframes parallax-ticks-shift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -48px, 0);
+  }
+}
+
+@keyframes ledger-scroll-reveal {
+  from {
+    opacity: 0.78;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@supports (animation-timeline: scroll(root)) {
+  .scroll-progress-bar {
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+  .parallax-rupee {
+    animation: parallax-drift-up linear both;
+    animation-timeline: scroll(root block);
+  }
+  .parallax-corner-seal {
+    animation: parallax-rotate-seal linear both;
+    animation-timeline: scroll(root block);
+  }
+  .parallax-margin-ticks {
+    animation: parallax-ticks-shift linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .scroll-reveal {
+    animation: ledger-scroll-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 24%;
+  }
+}
+
 @keyframes ledger-enter {
   from {
     opacity: 0;
@@ -214,10 +483,9 @@
 }
 
 .animate-enter {
-  animation: ledger-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ledger-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Functional active recording pulse in Courtroom Vermilion */
 @keyframes pulse-ring {
   0% {
     box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.48);
@@ -234,7 +502,6 @@
   animation: pulse-ring 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Bulbul v4 equalizer waveform bars */
 @keyframes waveform-bounce {
   0%,
   100% {
@@ -254,7 +521,6 @@
   animation: waveform-bounce 0.9s ease-in-out infinite;
 }
 
-/* Live pipeline ink sweep while executing */
 @keyframes pipeline-sweep {
   0% {
     background-position: -180% 0;
@@ -267,19 +533,26 @@
 .pipeline-shimmer {
   background: linear-gradient(
     90deg,
-    #e8f3ed 0%,
-    #0f5132 50%,
-    #e6f4f7 100%
+    var(--green-wash) 0%,
+    var(--green-ink) 50%,
+    var(--teal-wash) 100%
   );
   background-size: 200% 100%;
   animation: pipeline-sweep 1.5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
+  body,
   .ledger-card,
   .ledger-bar {
     transition: none !important;
   }
+  .scroll-progress-bar,
+  .parallax-rupee,
+  .parallax-corner-seal,
+  .parallax-margin-ticks,
+  .scroll-reveal,
   .animate-enter,
   .recording-pulse,
   .waveform-bar-active,
@@ -287,28 +560,28 @@
   .animate-ping,
   .animate-pulse {
     animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .scroll-progress-bar {
+    display: none;
   }
   .court-stamp {
     transform: none !important;
   }
 }
 
-audio {
-  color-scheme: light;
-}
-
-/* Warm archival scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f0ece3;
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(20, 20, 19, 0.22);
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(20, 20, 19, 0.38);
+  background: var(--scrollbar-thumb-hover);
 }

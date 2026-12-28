@@ -30,13 +30,11 @@ export function CapturePanel({
 }: CapturePanelProps) {
   const [tab, setTab] = useState<"receipt" | "voice">("receipt");
 
-  // Receipt state
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [receiptPreviewUrl, setReceiptPreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const receiptInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Voice recording state
   const [isRecording, setIsRecording] = useState(false);
   const [convertingWav, setConvertingWav] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -188,12 +186,11 @@ export function CapturePanel({
 
   return (
     <section className="ledger-card flex h-full flex-col rounded-xl p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#141413]/12 pb-3.5">
-        <h2 className="font-display text-base font-semibold tracking-tight text-[#141413]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-3.5">
+        <h2 className="font-display text-base font-semibold tracking-tight text-[var(--ink)]">
           {t.liveCapture}
         </h2>
 
-        {/* Segmented control */}
         <div
           role="tablist"
           aria-label={t.liveCapture}
@@ -206,8 +203,8 @@ export function CapturePanel({
             onClick={() => setTab("receipt")}
             className={`indic-text inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
               tab === "receipt"
-                ? "bg-[#0F5132] text-white"
-                : "text-[#44403C] hover:text-[#141413]"
+                ? "bg-[var(--green)] text-white"
+                : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
             <ReceiptText className="h-3.5 w-3.5 shrink-0" />
@@ -220,8 +217,8 @@ export function CapturePanel({
             onClick={() => setTab("voice")}
             className={`indic-text inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
               tab === "voice"
-                ? "bg-[#0E7490] text-white"
-                : "text-[#44403C] hover:text-[#141413]"
+                ? "bg-[var(--teal)] text-white"
+                : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
             <Mic className="h-3.5 w-3.5 shrink-0" />
@@ -252,8 +249,8 @@ export function CapturePanel({
               }}
               className={`group flex flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 text-center transition-colors duration-150 ${
                 isDragging
-                  ? "border-[#0F5132] bg-[#E8F3ED]"
-                  : "border-[#141413]/22 bg-[#F6F3EC] hover:border-[#0F5132]/60 hover:bg-[#E8F3ED]/60"
+                  ? "border-[var(--green-ink)] bg-[var(--green-wash)]"
+                  : "border-[var(--border-strong)] bg-[var(--paper)] hover:border-[var(--green-border)] hover:bg-[var(--green-wash)]"
               }`}
             >
               <input
@@ -270,34 +267,34 @@ export function CapturePanel({
                     <img
                       src={receiptPreviewUrl}
                       alt={t.receiptPreviewAlt}
-                      className="max-h-44 rounded-lg border border-[#141413]/14 bg-white object-contain p-1"
+                      className="max-h-44 rounded-lg border border-[var(--border)] bg-[var(--card)] object-contain p-1"
                     />
                   ) : (
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#0F5132]/30 bg-[#E8F3ED] text-[#0F5132]">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--green-border)] bg-[var(--green-wash)] text-[var(--green-ink)]">
                       <FileText className="h-7 w-7" />
                     </span>
                   )}
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2.5 py-5">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#0F5132]/30 bg-white text-[#0F5132] transition-transform duration-150 group-hover:-translate-y-0.5">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--green-border)] bg-[var(--card)] text-[var(--green-ink)] transition-transform duration-150 group-hover:-translate-y-0.5">
                     <UploadCloud className="h-5 w-5" />
                   </span>
-                  <p className="indic-text text-sm font-semibold text-[#141413]">
+                  <p className="indic-text text-sm font-semibold text-[var(--ink)]">
                     {t.dropReceiptPrompt}
                   </p>
-                  <p className="indic-text text-xs text-[#57534E]">{t.receiptFormatsHint}</p>
+                  <p className="indic-text text-xs text-[var(--ink-muted)]">{t.receiptFormatsHint}</p>
                 </div>
               )}
             </div>
 
             {receiptFile && (
-              <div className="animate-enter flex items-center justify-between gap-2 rounded-lg border border-[#141413]/12 bg-[#F0ECE3] px-3 py-1.5 text-xs text-[#44403C]">
+              <div className="animate-enter flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--well)] px-3 py-1.5 text-xs text-[var(--ink-secondary)]">
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-semibold text-[#141413]">
+                  <span className="truncate font-semibold text-[var(--ink)]">
                     {receiptFile.name}
                   </span>
-                  <span className="font-tabular-mono shrink-0 text-[#57534E]">
+                  <span className="font-tabular-mono shrink-0 text-[var(--ink-muted)]">
                     ({(receiptFile.size / 1024).toFixed(0)} KB)
                   </span>
                 </div>
@@ -307,7 +304,7 @@ export function CapturePanel({
                     selectReceipt(null);
                     if (receiptInputRef.current) receiptInputRef.current.value = "";
                   }}
-                  className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 text-[#57534E] transition hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
+                  className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 text-[var(--ink-muted)] transition hover:bg-[var(--vermilion-wash)] hover:text-[var(--vermilion-ink)]"
                   title={t.removeFileTitle}
                   aria-label={t.removeFileTitle}
                 >
@@ -321,7 +318,7 @@ export function CapturePanel({
             type="button"
             onClick={handleSendReceipt}
             disabled={!receiptFile || submitting}
-            className="indic-text inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0F5132] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#0A3D25] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+            className="indic-text inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--green)] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? (
               <>
@@ -338,16 +335,15 @@ export function CapturePanel({
         </div>
       ) : (
         <div className="mt-4 flex flex-1 flex-col justify-between gap-3.5">
-          {/* Mic Recorder Box */}
-          <div className="flex flex-1 flex-col items-center justify-center gap-3.5 rounded-xl border border-[#141413]/14 bg-[#F6F3EC] px-4 py-6 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3.5 rounded-xl border border-[var(--border)] bg-[var(--paper)] px-4 py-6 text-center">
             <button
               type="button"
               onClick={isRecording ? stopRecording : startRecording}
               disabled={submitting || convertingWav}
               className={`relative flex h-16 w-16 items-center justify-center rounded-full transition-colors duration-150 active:scale-95 disabled:opacity-50 ${
                 isRecording
-                  ? "recording-pulse bg-[#B91C1C] text-white"
-                  : "bg-[#0E7490] text-white hover:bg-[#0B5C73]"
+                  ? "recording-pulse bg-[var(--vermilion)] text-white"
+                  : "bg-[var(--teal)] text-white hover:bg-[var(--teal-hover)]"
               }`}
               aria-label={isRecording ? t.stopRecordingAria : t.startRecordingAria}
             >
@@ -363,7 +359,7 @@ export function CapturePanel({
             <div>
               {isRecording ? (
                 <div className="space-y-1.5">
-                  <p className="indic-text font-tabular-mono text-sm font-bold text-[#B91C1C]">
+                  <p className="indic-text font-tabular-mono text-sm font-bold text-[var(--vermilion-ink)]">
                     {tFormat(t.recordingTimer, {
                       time: formatTimer(recordSeconds),
                       max: MAX_RECORD_SECONDS,
@@ -373,7 +369,7 @@ export function CapturePanel({
                     {[0, 1, 2, 3, 4, 5, 6].map((i) => (
                       <span
                         key={i}
-                        className="waveform-bar waveform-bar-active w-1 rounded-full bg-[#B91C1C]"
+                        className="waveform-bar waveform-bar-active w-1 rounded-full bg-[var(--vermilion-ink)]"
                         style={{
                           height: `${45 + ((i * 23) % 55)}%`,
                           animationDelay: `${i * 80}ms`,
@@ -383,23 +379,23 @@ export function CapturePanel({
                   </div>
                 </div>
               ) : convertingWav ? (
-                <p className="indic-text text-sm font-medium text-[#0E7490]">
+                <p className="indic-text text-sm font-medium text-[var(--teal-ink)]">
                   {t.convertingWav}
                 </p>
               ) : (
-                <p className="indic-text text-sm font-semibold text-[#141413]">
+                <p className="indic-text text-sm font-semibold text-[var(--ink)]">
                   {t.tapMicPrompt}
                 </p>
               )}
-              <p className="indic-text mt-1 text-xs text-[#57534E]">
+              <p className="indic-text mt-1 text-xs text-[var(--ink-muted)]">
                 {t.voiceExampleHint}
               </p>
             </div>
 
             {voiceFile && voicePreviewUrl && (
-              <div className="animate-enter w-full space-y-2 rounded-lg border border-[#141413]/12 bg-white p-3">
+              <div className="animate-enter w-full space-y-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-tabular-mono truncate font-semibold text-[#0E7490]">
+                  <span className="font-tabular-mono truncate font-semibold text-[var(--teal-ink)]">
                     {voiceFile.name} ({(voiceFile.size / 1024).toFixed(0)} KB)
                   </span>
                   <button
@@ -408,7 +404,7 @@ export function CapturePanel({
                       selectVoiceFile(null);
                       if (voiceInputRef.current) voiceInputRef.current.value = "";
                     }}
-                    className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 text-[#57534E] transition hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
+                    className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 text-[var(--ink-muted)] transition hover:bg-[var(--vermilion-wash)] hover:text-[var(--vermilion-ink)]"
                     title={t.clearAudioTitle}
                     aria-label={t.clearAudioTitle}
                   >
@@ -420,7 +416,6 @@ export function CapturePanel({
             )}
           </div>
 
-          {/* Audio Upload Fallback + Submit */}
           <div className="flex flex-wrap items-center gap-2">
             <input
               ref={voiceInputRef}
@@ -433,9 +428,9 @@ export function CapturePanel({
               type="button"
               onClick={() => voiceInputRef.current?.click()}
               disabled={submitting || isRecording}
-              className="indic-text inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#141413]/18 bg-[#F6F3EC] px-3 py-2 text-xs font-semibold text-[#141413] transition-colors hover:border-[#0E7490]/50 hover:bg-[#E6F4F7] hover:text-[#0E7490] disabled:opacity-45"
+              className="indic-text inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--well)] px-3 py-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--teal-border)] hover:bg-[var(--teal-wash)] hover:text-[var(--teal-ink)] disabled:opacity-45"
             >
-              <UploadCloud className="h-3.5 w-3.5 shrink-0 text-[#0E7490]" />
+              <UploadCloud className="h-3.5 w-3.5 shrink-0 text-[var(--teal-ink)]" />
               {t.uploadAudioFallback}
             </button>
 
@@ -443,7 +438,7 @@ export function CapturePanel({
               type="button"
               onClick={handleSendVoice}
               disabled={!voiceFile || submitting || isRecording || convertingWav}
-              className="indic-text inline-flex min-h-[44px] min-w-[160px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#0E7490] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#0B5C73] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+              className="indic-text inline-flex min-h-[44px] min-w-[160px] flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--teal)] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[var(--teal-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {submitting ? (
                 <>

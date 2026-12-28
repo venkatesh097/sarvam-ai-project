@@ -1,12 +1,14 @@
 import {
   ArrowRight,
   Brain,
+  Mic,
+  Moon,
   Phone,
   ScanText,
   ShieldCheck,
   Sparkles,
+  Sun,
   Volume2,
-  Mic,
 } from "lucide-react";
 import type { TranslationKeys } from "../i18n/translations";
 import type { LanguageOption } from "../types/api";
@@ -16,6 +18,8 @@ interface StarterScreenProps {
   languages: LanguageOption[];
   selectedLanguage: string;
   onLanguageChange: (code: string) => void;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
   onEnterWorkspace: () => void;
   onJumpToJudgeMode: () => void;
 }
@@ -25,54 +29,83 @@ export function StarterScreen({
   languages,
   selectedLanguage,
   onLanguageChange,
+  theme,
+  onToggleTheme,
   onEnterWorkspace,
   onJumpToJudgeMode,
 }: StarterScreenProps) {
   const capabilities = [
-    { name: "Document AI", desc: t.starterCapDocAi, icon: ScanText, color: "text-[#0F5132]" },
-    { name: "Saaras v4", desc: t.starterCapSaaras, icon: Mic, color: "text-[#0E7490]" },
-    { name: "Prism", desc: t.starterCapPrism, icon: ShieldCheck, color: "text-[#B45309]" },
-    { name: "105B", desc: t.starterCapChat, icon: Brain, color: "text-[#B91C1C]" },
-    { name: "Bulbul v4", desc: t.starterCapBulbul, icon: Volume2, color: "text-[#0F5132]" },
-    { name: "Voice Agents", desc: t.starterCapVoiceAgents, icon: Phone, color: "text-[#3730A3]" },
+    { name: "Document AI", desc: t.starterCapDocAi, icon: ScanText, color: "text-[var(--green-ink)]" },
+    { name: "Saaras v4", desc: t.starterCapSaaras, icon: Mic, color: "text-[var(--teal-ink)]" },
+    { name: "Prism", desc: t.starterCapPrism, icon: ShieldCheck, color: "text-[var(--brass-ink)]" },
+    { name: "105B", desc: t.starterCapChat, icon: Brain, color: "text-[var(--vermilion-ink)]" },
+    { name: "Bulbul v4", desc: t.starterCapBulbul, icon: Volume2, color: "text-[var(--green-ink)]" },
+    { name: "Voice Agents", desc: t.starterCapVoiceAgents, icon: Phone, color: "text-[var(--indigo-ink)]" },
   ];
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center px-3 py-8 sm:px-6 sm:py-12">
       <div className="ledger-grid" aria-hidden="true" />
+      <div className="parallax-layer" aria-hidden="true">
+        <span className="parallax-rupee">₹</span>
+        <svg className="parallax-corner-seal" viewBox="0 0 120 120" fill="none">
+          <polygon
+            points="38,8 82,8 112,38 112,82 82,112 38,112 8,82 8,38"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          />
+          <polygon
+            points="44,20 76,20 100,44 100,76 76,100 44,100 20,76 20,44"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeOpacity="0.6"
+          />
+        </svg>
+      </div>
 
       <main className="animate-enter relative z-10 w-full max-w-4xl">
-        <article className="ledger-card rounded-xl border-t-[4px] border-t-[#0F5132] p-6 sm:p-10 lg:p-12">
+        <article className="ledger-card rounded-xl border-t-[4px] border-t-[var(--green-ink)] p-6 sm:p-10 lg:p-12">
           {/* Editorial masthead rule */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#141413]/14 pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-5">
             <div className="flex items-center gap-3">
-              <span
+              <img
+                src="/icon.svg"
+                alt=""
                 aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#0F5132] bg-[#E8F3ED] font-display text-lg font-semibold leading-none text-[#0F5132]"
-              >
-                ₹
-              </span>
-              <span className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#57534E]">
+                className="h-10 w-10 shrink-0"
+              />
+              <span className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 IST · INR
               </span>
             </div>
 
-            <span className="indic-text rounded-full border border-[#0F5132]/25 bg-[#E8F3ED] px-3 py-1 text-[11px] font-semibold text-[#0F5132]">
-              {t.noMicBadge}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="indic-text rounded-full border border-[var(--green-border)] bg-[var(--green-wash)] px-3 py-1 text-[11px] font-semibold text-[var(--green-ink)]">
+                {t.noMicBadge}
+              </span>
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={theme === "dark" ? t.themeSwitchToLight : t.themeSwitchToDark}
+                title={theme === "dark" ? t.themeSwitchToLight : t.themeSwitchToDark}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--well)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--green-border)] hover:text-[var(--green-ink)]"
+              >
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           {/* Display Headline & Clear Resolution Purpose */}
           <div className="mt-7 sm:mt-8">
-            <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-[#141413] sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-[var(--ink)] sm:text-5xl lg:text-[3.5rem]">
               {t.starterHeadline}
             </h1>
 
-            <p className="indic-text mt-3 text-base font-semibold text-[#0F5132] sm:text-lg">
+            <p className="indic-text mt-3 text-base font-semibold text-[var(--green-ink)] sm:text-lg">
               {t.starterResolutionLine}
             </p>
 
-            <p className="indic-text mt-4 max-w-[65ch] text-sm leading-relaxed text-[#44403C] sm:text-base">
+            <p className="indic-text mt-4 max-w-[65ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
               {t.starterSubtitle}
             </p>
           </div>
@@ -82,7 +115,7 @@ export function StarterScreen({
             <button
               type="button"
               onClick={onEnterWorkspace}
-              className="indic-text inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-[#0F5132] px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A3D25] active:scale-[0.99] sm:text-[15px]"
+              className="indic-text inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-[var(--green)] px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[var(--green-hover)] active:scale-[0.99] sm:text-[15px]"
             >
               <span>{t.starterPrimaryCta}</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
@@ -91,40 +124,45 @@ export function StarterScreen({
             <button
               type="button"
               onClick={onJumpToJudgeMode}
-              className="indic-text group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-[#0F5132] underline decoration-[#0F5132]/40 decoration-1 transition-colors hover:text-[#0A3D25] hover:decoration-[#0A3D25] sm:justify-start"
+              className="indic-text group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--green-ink)] underline decoration-[var(--green-border)] decoration-1 transition-colors hover:opacity-85 sm:justify-start"
             >
               <Sparkles className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105" />
               <span>{t.starterSecondaryCta}</span>
             </button>
           </div>
 
+          {/* Subtle Guest + Optional Google Sign-In note */}
+          <p className="indic-text mt-4 text-xs text-[var(--ink-muted)]">
+            {t.authGuestHint}
+          </p>
+
           {/* Ruled 6-Sarvam-Product Capability Index */}
           <section
             aria-labelledby="starter-capabilities-heading"
-            className="mt-9 border-t border-[#141413]/14 pt-6 sm:mt-10"
+            className="mt-8 border-t border-[var(--border)] pt-6"
           >
             <h2
               id="starter-capabilities-heading"
-              className="indic-text text-xs font-semibold uppercase tracking-[0.08em] text-[#57534E]"
+              className="indic-text text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]"
             >
               {t.starterCapabilitiesHeading}
             </h2>
 
-            <dl className="mt-3 grid grid-cols-2 divide-y divide-[#141413]/10 border-y border-[#141413]/10 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+            <dl className="mt-3 grid grid-cols-2 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
               {capabilities.map(({ name, desc, icon: Icon, color }, idx) => (
                 <div
                   key={name}
                   className={`flex min-w-0 flex-col justify-between gap-1 py-3 ${
-                    idx % 2 === 1 ? "border-l border-[#141413]/10 pl-3" : "pr-3"
+                    idx % 2 === 1 ? "border-l border-[var(--border-subtle)] pl-3" : "pr-3"
                   } sm:border-l-0 sm:px-3 ${
-                    idx % 3 === 0 ? "sm:pl-0" : "sm:border-l sm:border-[#141413]/10"
+                    idx % 3 === 0 ? "sm:pl-0" : "sm:border-l sm:border-[var(--border-subtle)]"
                   } lg:px-3 lg:first:pl-0 lg:last:pr-0`}
                 >
-                  <dt className="flex items-center gap-1.5 text-xs font-bold text-[#141413]">
+                  <dt className="flex items-center gap-1.5 text-xs font-bold text-[var(--ink)]">
                     <Icon className={`h-3.5 w-3.5 shrink-0 ${color}`} aria-hidden="true" />
                     <span className="truncate">{name}</span>
                   </dt>
-                  <dd className="indic-text text-[11px] leading-snug text-[#57534E]">
+                  <dd className="indic-text text-[11px] leading-snug text-[var(--ink-muted)]">
                     {desc}
                   </dd>
                 </div>
@@ -133,13 +171,10 @@ export function StarterScreen({
           </section>
 
           {/* Interactive 11-Language Pill Strip */}
-          <section
-            aria-labelledby="starter-languages-heading"
-            className="mt-6"
-          >
+          <section aria-labelledby="starter-languages-heading" className="mt-6">
             <h2
               id="starter-languages-heading"
-              className="indic-text text-xs font-semibold uppercase tracking-[0.08em] text-[#57534E]"
+              className="indic-text text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]"
             >
               {t.starterLanguagesHeading}
             </h2>
@@ -158,8 +193,8 @@ export function StarterScreen({
                     aria-pressed={active}
                     className={`indic-text min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
                       active
-                        ? "border-[#0F5132] bg-[#0F5132] text-white"
-                        : "border-[#141413]/14 bg-[#F0ECE3] text-[#141413] hover:border-[#0F5132]/45 hover:bg-[#E8F3ED] hover:text-[#0F5132]"
+                        ? "border-[var(--green)] bg-[var(--green)] text-white"
+                        : "border-[var(--border)] bg-[var(--well)] text-[var(--ink)] hover:border-[var(--green-border)] hover:bg-[var(--green-wash)] hover:text-[var(--green-ink)]"
                     }`}
                   >
                     {lang.nativeName}
@@ -170,9 +205,9 @@ export function StarterScreen({
           </section>
 
           {/* Double-ruled passbook footer */}
-          <footer className="passbook-double-rule indic-text mt-8 flex flex-wrap items-center justify-between gap-2 pt-4 text-[11px] font-medium text-[#57534E]">
+          <footer className="passbook-double-rule indic-text mt-8 flex flex-wrap items-center justify-between gap-2 pt-4 text-[11px] font-medium text-[var(--ink-muted)]">
             <span>{t.starterNote}</span>
-            <span className="font-tabular-mono text-[#57534E]">11 LOCALES · 6 APIS</span>
+            <span className="font-tabular-mono">11 LOCALES · 6 APIS</span>
           </footer>
         </article>
       </main>

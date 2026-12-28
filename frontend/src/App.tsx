@@ -5,8 +5,11 @@ import {
   DEFAULT_PERSONA,
   DEFAULT_USER_ID,
   confirmExpense,
+  fetchAuthStatus,
   fetchExpenses,
+  fetchHeatmap,
   fetchLanguages,
+  logoutSession,
   runDemoAskLedger,
   runDemoCourt,
   runDemoDuplicate,
@@ -16,6 +19,7 @@ import {
   runDemoVoice,
   runNightlyAudit,
   sendAssistantQuery,
+  signInWithGoogleCredential,
   splitExpense,
   updateBudget,
   uploadReceipt,
@@ -23,6 +27,7 @@ import {
 } from "./api/client";
 import { CapturePanel } from "./components/CapturePanel";
 import { CommandBar } from "./components/CommandBar";
+import { DisciplineHeatmap } from "./components/DisciplineHeatmap";
 import { DuplicateGuardCard } from "./components/DuplicateGuardCard";
 import { EnforcementCard } from "./components/EnforcementCard";
 import { ExpenseFeed } from "./components/ExpenseFeed";
@@ -45,10 +50,12 @@ import {
 import type {
   ActiveEnforcementView,
   AssistantResponse,
+  AuthStatusResponse,
   BudgetSummaryResponse,
   ConfirmExpenseRequest,
   DuplicateReceiptInfo,
   ExpenseResponse,
+  HeatmapResponse,
   LanguageOption,
   PersonaId,
   ReceiptUploadResponse,
@@ -73,6 +80,22 @@ const FALLBACK_LANGUAGES: LanguageOption[] = [
 
 const PERSONA_STORAGE_KEY = "sarvam-enforcer-persona";
 const ENTERED_WORKSPACE_KEY = "sarvam_entered_workspace";
+const THEME_STORAGE_KEY = "sarvam_theme";
+
+function loadInitialTheme(): "light" | "dark" {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "light" || stored === "dark") {
+      return stored;
+    }
+    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+      return "dark";
+    }
+  } catch {
+    // Ignore storage / matchMedia errors.
+  }
+  return "light";
+}
 
 function loadInitialEnteredWorkspace(): boolean {
   try {
@@ -129,6 +152,14 @@ export default function App() {
   const [selectedPersona, setSelectedPersona] = useState<PersonaId>(loadInitialPersona);
   const [autoDetectLanguage, setAutoDetectLanguage] = useState<boolean>(false);
   const [showStarter, setShowStarter] = useState<boolean>(() => !loadInitialEnteredWorkspace());
+  const [theme, setTheme] = useState<"light" | "dark">(loadInitialTheme);
+  const [authStatus, setAuthStatus] = useState<AuthStatusResponse | null>(null);
+  const [authBusy, setAuthBusy] = useState<boolean>(false);
+  const [heatmap, setHeatmap] = useState<HeatmapResponse | null>(null);
+  const [loadingHeatmap, setLoadingHeatmap] = useState<boolean>(false);
+
+  const effectiveUserId =
+    authStatus?.authenticated && authStatus.user ? authStatus.user.userId : DEFAULT_USER_ID;
 
   const t = useMemo(() => getTranslations(selectedLanguage), [selectedLanguage]);
 
@@ -177,6 +208,23 @@ export default function App() {
     }
   }, [selectedPersona]);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", theme === "dark" ? "#0D1117" : "#0F5132");
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage write issues.
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((curr) => (curr === "dark" ? "light" : "dark"));
+  };
+
   const clearSlowTimer = () => {
     if (slowTimerRef.current !== null) {
       window.clearTimeout(slowTimerRef.current);
@@ -199,22 +247,49 @@ export default function App() {
     }, 3200);
   };
 
-  const refreshExpenses = useCallback(async (showSpinner = false) => {
-    if (showSpinner) setLoadingFeed(true);
+  const refreshHeatmap = useCallback(async (userId = DEFAULT_USER_ID) => {
+    setLoadingHeatmap(true);
     try {
-      const data = await fetchExpenses(DEFAULT_USER_ID);
-      setExpenses(data.expenses);
-      setBudget(data.budget);
-      setStreak(data.streak);
-    } catch (err) {
-      setErrorBanner(localizedError(err, getTranslations(languageRef.current)));
+      const data = await fetchHeatmap(userId, 365);
+      setHeatmap(data);
+    } catch {
+      // Non-fatal; keep existing heatmap visible.
     } finally {
-      if (showSpinner) setLoadingFeed(false);
+      setLoadingHeatmap(false);
     }
   }, []);
 
+  const refreshExpenses = useCallback(
+    async (showSpinner = false, userId = effectiveUserId) => {
+      if (showSpinner) setLoadingFeed(true);
+      try {
+        const data = await fetchExpenses(userId);
+        setExpenses(data.expenses);
+        setBudget(data.budget);
+        setStreak(data.streak);
+      } catch (err) {
+        setErrorBanner(localizedError(err, getTranslations(languageRef.current)));
+      } finally {
+        if (showSpinner) setLoadingFeed(false);
+      }
+      void refreshHeatmap(userId);
+    },
+    [effectiveUserId, refreshHeatmap]
+  );
+
   useEffect(() => {
-    void refreshExpenses(true);
+    void fetchAuthStatus()
+      .then((status) => {
+        setAuthStatus(status);
+        const uid =
+          status.authenticated && status.user ? status.user.userId : DEFAULT_USER_ID;
+        void refreshExpenses(true, uid);
+      })
+      .catch(() => {
+        setAuthStatus({ authEnabled: false, authenticated: false, clientId: null, user: null });
+        void refreshExpenses(true, DEFAULT_USER_ID);
+      });
+
     void fetchLanguages()
       .then((res) => {
         if (res.languages?.length) {
@@ -229,7 +304,49 @@ export default function App() {
       });
 
     return () => clearSlowTimer();
-  }, [refreshExpenses]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleGoogleCredential = async (credential: string) => {
+    setAuthBusy(true);
+    setErrorBanner(null);
+    try {
+      const status = await signInWithGoogleCredential(credential);
+      setAuthStatus(status);
+      setActiveEnforcement(null);
+      setAssistantResult(null);
+      setDuplicateAlert(null);
+      const uid = status.authenticated && status.user ? status.user.userId : DEFAULT_USER_ID;
+      await refreshExpenses(true, uid);
+      showToast(
+        tFormat(t.authSignedInToast, {
+          name: status.user?.displayName || status.user?.email || "Google",
+        })
+      );
+    } catch {
+      setErrorBanner(t.authFailedError);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    setAuthBusy(true);
+    setErrorBanner(null);
+    try {
+      const status = await logoutSession();
+      setAuthStatus(status);
+      setActiveEnforcement(null);
+      setAssistantResult(null);
+      setDuplicateAlert(null);
+      await refreshExpenses(true, DEFAULT_USER_ID);
+      showToast(t.authSignedOutToast);
+    } catch (err) {
+      setErrorBanner(localizedError(err, t));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const applyReceiptResult = (res: ReceiptUploadResponse, isDemo: boolean) => {
     setBudget(res.budget);
@@ -505,6 +622,7 @@ export default function App() {
       setActiveEnforcement((curr) =>
         curr && curr.expense.id === id ? { ...curr, expense: res.expense } : curr
       );
+      void refreshHeatmap(effectiveUserId);
       showToast(tFormat(t.splitUpdatedToast, { count: splitCount }));
       return true;
     } catch (err) {
@@ -526,6 +644,7 @@ export default function App() {
       setActiveEnforcement((curr) =>
         curr && curr.expense.id === id ? { ...curr, expense: res.expense } : curr
       );
+      void refreshHeatmap(effectiveUserId);
       showToast(tFormat(t.expenseConfirmedToast, { amount: formatInr(res.expense.amountInr) }));
       return true;
     } catch (err) {
@@ -599,6 +718,8 @@ export default function App() {
         languages={languages}
         selectedLanguage={selectedLanguage}
         onLanguageChange={setSelectedLanguage}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onEnterWorkspace={() => enterWorkspace(false)}
         onJumpToJudgeMode={() => enterWorkspace(true)}
       />
@@ -607,11 +728,29 @@ export default function App() {
 
   return (
     <>
+    <div className="scroll-progress-bar" aria-hidden="true" />
     <div
       data-budget-state={budgetState}
       className="relative min-h-screen overflow-x-hidden px-3 py-4 sm:px-5 sm:py-6 lg:px-8"
     >
       <div className="ledger-grid" aria-hidden="true" />
+      <div className="parallax-layer" aria-hidden="true">
+        <div className="parallax-margin-ticks hidden sm:block" />
+        <span className="parallax-rupee">₹</span>
+        <svg className="parallax-corner-seal" viewBox="0 0 120 120" fill="none">
+          <polygon
+            points="38,8 82,8 112,38 112,82 82,112 38,112 8,82 8,38"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          />
+          <polygon
+            points="44,20 76,20 100,44 100,76 76,100 44,100 20,76 20,44"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeOpacity="0.6"
+          />
+        </svg>
+      </div>
       <div className="relative z-10 mx-auto max-w-7xl space-y-5 sm:space-y-6">
         <CommandBar
           t={t}
@@ -624,6 +763,12 @@ export default function App() {
           onUpdateBudget={handleUpdateBudget}
           budgetSaving={budgetSaving}
           onOpenOverview={() => setShowStarter(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          authStatus={authStatus}
+          authBusy={authBusy}
+          onGoogleCredential={handleGoogleCredential}
+          onLogout={handleLogout}
         />
 
         {/* Toast / Status Feedback */}
@@ -631,16 +776,16 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-lg border border-[#0F5132]/30 bg-[#E8F3ED] px-4 py-2.5 text-xs font-medium text-[#0F5132]"
+            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-lg border border-[var(--green-border)] bg-[var(--green-wash)] px-4 py-2.5 text-xs font-medium text-[var(--green-ink)]"
           >
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F5132]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
               {statusToast}
             </span>
             <button
               type="button"
               onClick={() => setStatusToast(null)}
-              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 text-[#0F5132] transition hover:bg-[#0F5132]/10"
+              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 transition hover:opacity-80"
               aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
@@ -652,16 +797,16 @@ export default function App() {
         {errorBanner && (
           <div
             role="alert"
-            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-lg border border-[#B91C1C]/35 bg-[#FEE2E2] px-4 py-2.5 text-xs font-medium text-[#B91C1C]"
+            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-lg border border-[var(--vermilion-border)] bg-[var(--vermilion-wash)] px-4 py-2.5 text-xs font-medium text-[var(--vermilion-ink)]"
           >
             <span className="inline-flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-[#B91C1C]" />
+              <AlertTriangle className="h-4 w-4 shrink-0" />
               {errorBanner}
             </span>
             <button
               type="button"
               onClick={() => setErrorBanner(null)}
-              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 text-[#B91C1C] transition hover:bg-[#B91C1C]/10"
+              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 transition hover:opacity-80"
               aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
@@ -691,24 +836,26 @@ export default function App() {
           disabled={submittingCapture || assistantBusy}
         />
 
-        <VoiceAssistantPanel
-          t={t}
-          languages={languages}
-          selectedPersona={selectedPersona}
-          autoDetectLanguage={autoDetectLanguage}
-          onAutoDetectChange={setAutoDetectLanguage}
-          activeResult={assistantResult}
-          submitting={assistantBusy}
-          activeDemo={assistantDemo}
-          onSubmitVoiceOrText={handleAssistantSubmit}
-          onDemoCourt={handleDemoCourt}
-          onDemoAskLedger={handleDemoAskLedger}
-          onNightlyAudit={handleNightlyAudit}
-          onError={setErrorBanner}
-        />
+        <div className="scroll-reveal">
+          <VoiceAssistantPanel
+            t={t}
+            languages={languages}
+            selectedPersona={selectedPersona}
+            autoDetectLanguage={autoDetectLanguage}
+            onAutoDetectChange={setAutoDetectLanguage}
+            activeResult={assistantResult}
+            submitting={assistantBusy}
+            activeDemo={assistantDemo}
+            onSubmitVoiceOrText={handleAssistantSubmit}
+            onDemoCourt={handleDemoCourt}
+            onDemoAskLedger={handleDemoAskLedger}
+            onNightlyAudit={handleNightlyAudit}
+            onError={setErrorBanner}
+          />
+        </div>
 
         {/* Main 2-column command grid */}
-        <main className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <main className="scroll-reveal grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <CapturePanel
               t={t}
@@ -730,18 +877,30 @@ export default function App() {
           </div>
         </main>
 
-        <ExpenseFeed
-          t={t}
-          selectedLanguage={selectedLanguage}
-          expenses={expenses}
-          loading={loadingFeed}
-          testingLowConfidence={testingLowConfidence}
-          onSplitExpense={handleSplitExpense}
-          onConfirmExpense={handleConfirmExpense}
-          onTestLowConfidence={handleTestLowConfidence}
-        />
+        {/* GitHub-style 365-Day Discipline / Savings Heatmap Calendar */}
+        <div className="scroll-reveal">
+          <DisciplineHeatmap
+            t={t}
+            heatmap={heatmap}
+            loading={loadingHeatmap}
+            selectedLanguage={selectedLanguage}
+          />
+        </div>
 
-        <footer className="passbook-double-rule indic-text pb-24 pt-4 text-center text-[11px] font-medium tracking-wide text-[#57534E] sm:pb-20">
+        <div className="scroll-reveal">
+          <ExpenseFeed
+            t={t}
+            selectedLanguage={selectedLanguage}
+            expenses={expenses}
+            loading={loadingFeed}
+            testingLowConfidence={testingLowConfidence}
+            onSplitExpense={handleSplitExpense}
+            onConfirmExpense={handleConfirmExpense}
+            onTestLowConfidence={handleTestLowConfidence}
+          />
+        </div>
+
+        <footer className="passbook-double-rule indic-text pb-24 pt-4 text-center text-[11px] font-medium tracking-wide text-[var(--ink-muted)] sm:pb-20">
           {t.footerText}
         </footer>
       </div>
