@@ -3,7 +3,9 @@ package com.sarvamenforcer.controller;
 import com.sarvamenforcer.config.BudgetSeeder;
 import com.sarvamenforcer.dto.AssistantResponse;
 import com.sarvamenforcer.service.AssistantService;
+import com.sarvamenforcer.service.AuthService;
 import com.sarvamenforcer.service.ExpenseService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class AssistantController {
 
     private final AssistantService assistantService;
+    private final AuthService authService;
 
     @PostMapping(path = "/voice", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public AssistantResponse handleVoice(
@@ -26,10 +29,12 @@ public class AssistantController {
             @RequestParam(value = "userId", defaultValue = BudgetSeeder.DEMO_USER_ID) String userId,
             @RequestParam(value = "languageCode", defaultValue = ExpenseService.DEFAULT_ROAST_LANGUAGE) String languageCode,
             @RequestParam(value = "persona", defaultValue = ExpenseService.DEFAULT_PERSONA) String persona,
-            @RequestParam(value = "autoDetectLanguage", defaultValue = "false") boolean autoDetectLanguage
+            @RequestParam(value = "autoDetectLanguage", defaultValue = "false") boolean autoDetectLanguage,
+            HttpServletRequest httpRequest
     ) {
+        String effectiveUserId = authService.resolveUserId(httpRequest, userId);
         return assistantService.handleVoiceAssistant(
-                file, textQuery, userId, languageCode, persona, autoDetectLanguage
+                file, textQuery, effectiveUserId, languageCode, persona, autoDetectLanguage
         );
     }
 }

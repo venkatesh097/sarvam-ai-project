@@ -1,10 +1,12 @@
 import type {
   AssistantResponse,
+  AuthStatusResponse,
   BudgetSummaryResponse,
   ConfirmExpenseRequest,
   ConfirmExpenseResponse,
   DemoResetResponse,
   ExpenseListResponse,
+  HeatmapResponse,
   LanguagesResponse,
   PersonaId,
   ReceiptUploadResponse,
@@ -75,7 +77,7 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url, init);
+    response = await fetch(url, { credentials: "same-origin", ...init });
   } catch {
     throw new ApiError(0, "", { code: "network_error" });
   }
@@ -94,6 +96,29 @@ export function fetchLanguages(): Promise<LanguagesResponse> {
 export function fetchExpenses(userId = DEFAULT_USER_ID): Promise<ExpenseListResponse> {
   const params = new URLSearchParams({ userId });
   return requestJson<ExpenseListResponse>(`/api/expenses?${params.toString()}`);
+}
+
+export function fetchHeatmap(userId = DEFAULT_USER_ID, days = 365): Promise<HeatmapResponse> {
+  const params = new URLSearchParams({ userId, days: String(days) });
+  return requestJson<HeatmapResponse>(`/api/expenses/heatmap?${params.toString()}`);
+}
+
+export function fetchAuthStatus(): Promise<AuthStatusResponse> {
+  return requestJson<AuthStatusResponse>("/api/auth/me");
+}
+
+export function signInWithGoogleCredential(credential: string): Promise<AuthStatusResponse> {
+  return requestJson<AuthStatusResponse>("/api/auth/google", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ credential }),
+  });
+}
+
+export function logoutSession(): Promise<AuthStatusResponse> {
+  return requestJson<AuthStatusResponse>("/api/auth/logout", {
+    method: "POST",
+  });
 }
 
 export function updateBudget(payload: UpdateBudgetRequest): Promise<BudgetSummaryResponse> {

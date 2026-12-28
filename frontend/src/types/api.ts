@@ -165,3 +165,37 @@ export interface AssistantResponse {
   createdExpense: ExpenseResponse | null;
   latencyMs: Record<string, number> | null;
 }
+
+export interface AuthUser {
+  userId: string;
+  email: string | null;
+  displayName: string | null;
+  pictureUrl: string | null;
+}
+
+export interface AuthStatusResponse {
+  authEnabled: boolean;
+  authenticated: boolean;
+  clientId: string | null;
+  user: AuthUser | null;
+}
+
+export interface HeatmapDay {
+  date: string;
+  spentInr: number;
+  capInr: number;
+  savedInr: number;
+  expenseCount: number;
+  impulseCount: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface HeatmapResponse {
+  userId: string;
+  days: number;
+  currentDailyCapInr: number;
+  activeDays: number;
+  underCapDays: number;
+  totalSavedInr: number;
+  entries: HeatmapDay[];
+}

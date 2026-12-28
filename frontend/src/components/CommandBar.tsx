@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Check, Edit3, Globe2, Loader2, X } from "lucide-react";
+import { BookOpen, Check, Edit3, Globe2, Loader2, Moon, Sun, X } from "lucide-react";
 import type { TranslationKeys } from "../i18n/translations";
-import type { BudgetSummaryResponse, LanguageOption, PersonaId } from "../types/api";
+import type {
+  AuthStatusResponse,
+  BudgetSummaryResponse,
+  LanguageOption,
+  PersonaId,
+} from "../types/api";
 import { formatInr } from "../utils/audio";
+import { GoogleAuthControl } from "./GoogleAuthControl";
 
 interface CommandBarProps {
   t: TranslationKeys;
@@ -15,6 +21,12 @@ interface CommandBarProps {
   onUpdateBudget: (newLimitInr: number) => Promise<boolean>;
   budgetSaving: boolean;
   onOpenOverview: () => void;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
+  authStatus: AuthStatusResponse | null;
+  authBusy: boolean;
+  onGoogleCredential: (credential: string) => void;
+  onLogout: () => void;
 }
 
 export function CommandBar({
@@ -28,6 +40,12 @@ export function CommandBar({
   onUpdateBudget,
   budgetSaving,
   onOpenOverview,
+  theme,
+  onToggleTheme,
+  authStatus,
+  authBusy,
+  onGoogleCredential,
+  onLogout,
 }: CommandBarProps) {
   const personaOptions: { id: PersonaId; label: string }[] = [
     { id: "strict_ca", label: t.personaStrictCa },
@@ -55,119 +73,129 @@ export function CommandBar({
 
   return (
     <header className="ledger-bar rounded-xl px-3.5 py-3 sm:px-5">
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        {/* Editorial Passbook Seal & Wordmark */}
-        <div className="flex min-w-0 items-center justify-between gap-3">
+      <div className="flex flex-col gap-3">
+        {/* Top masthead row: Seal + Wordmark + Overview / Theme / Google Auth */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span
+            <img
+              src="/icon.svg"
+              alt=""
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#0F5132] bg-[#E8F3ED] font-display text-lg font-semibold leading-none text-[#0F5132]"
-            >
-              ₹
-            </span>
+              className="h-10 w-10 shrink-0"
+            />
             <div className="min-w-0">
-              <h1 className="font-display text-base font-semibold leading-tight tracking-tight text-[#141413] sm:text-lg">
+              <h1 className="font-display text-base font-semibold leading-tight tracking-tight text-[var(--ink)] sm:text-lg">
                 {t.appTitle}
               </h1>
-              <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] font-medium tracking-wide text-[#57534E] sm:text-[11px]">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F5132]" aria-hidden="true" />
+              <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] font-medium tracking-wide text-[var(--ink-muted)] sm:text-[11px]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--green-ink)]" aria-hidden="true" />
                 <span>Document AI</span>
-                <span className="text-[#141413]/25" aria-hidden="true">·</span>
+                <span className="opacity-40" aria-hidden="true">·</span>
                 <span>Saaras v4</span>
-                <span className="text-[#141413]/25" aria-hidden="true">·</span>
+                <span className="opacity-40" aria-hidden="true">·</span>
                 <span>Prism</span>
-                <span className="text-[#141413]/25" aria-hidden="true">·</span>
+                <span className="opacity-40" aria-hidden="true">·</span>
                 <span>105B</span>
-                <span className="text-[#141413]/25" aria-hidden="true">·</span>
+                <span className="opacity-40" aria-hidden="true">·</span>
                 <span>Bulbul v4</span>
-                <span className="text-[#141413]/25" aria-hidden="true">·</span>
+                <span className="opacity-40" aria-hidden="true">·</span>
                 <span>Voice Agents</span>
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenOverview}
-            className="indic-text inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[#141413]/14 bg-[#F6F3EC] px-2.5 py-1.5 text-xs font-medium text-[#44403C] transition-colors hover:border-[#0F5132]/40 hover:bg-[#E8F3ED] hover:text-[#0F5132] xl:hidden"
-          >
-            <BookOpen className="h-3.5 w-3.5 shrink-0" />
-            <span>{t.overviewBtn}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenOverview}
+              className="indic-text inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--well)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--green-border)] hover:bg-[var(--green-wash)] hover:text-[var(--green-ink)]"
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0" />
+              <span>{t.overviewBtn}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === "dark" ? t.themeSwitchToLight : t.themeSwitchToDark}
+              title={theme === "dark" ? t.themeSwitchToLight : t.themeSwitchToDark}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--well)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--green-border)] hover:bg-[var(--green-wash)] hover:text-[var(--green-ink)]"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <GoogleAuthControl
+              t={t}
+              authStatus={authStatus}
+              theme={theme}
+              busy={authBusy}
+              onCredential={onGoogleCredential}
+              onLogout={onLogout}
+            />
+          </div>
         </div>
 
         {/* Ledger Control Dock */}
-        <div className="ledger-well flex flex-wrap items-center gap-1.5 rounded-lg p-1.5">
-          <button
-            type="button"
-            onClick={onOpenOverview}
-            className="indic-text hidden min-h-[36px] shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-[#44403C] transition-colors hover:bg-[#FFFFFF] hover:text-[#0F5132] xl:inline-flex"
-          >
-            <BookOpen className="h-3.5 w-3.5 shrink-0" />
-            <span>{t.overviewBtn}</span>
-          </button>
+        <div className="ledger-well flex flex-wrap items-center justify-between gap-2 rounded-lg p-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* 11-Language Selector */}
+            <label className="flex min-h-[36px] items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[var(--ink-secondary)] transition-colors hover:bg-[var(--card)] focus-within:bg-[var(--card)]">
+              <Globe2 className="h-4 w-4 shrink-0 text-[var(--green-ink)]" />
+              <span className="sr-only">{t.languageSelectorAria}</span>
+              <select
+                value={selectedLanguage}
+                onChange={(e) => onLanguageChange(e.target.value)}
+                aria-label={t.languageSelectorAria}
+                className="indic-text max-w-[185px] cursor-pointer rounded bg-transparent pr-1 text-xs font-semibold text-[var(--ink)] outline-none sm:max-w-[220px]"
+              >
+                {languages.map((lang) => (
+                  <option
+                    key={lang.code}
+                    value={lang.code}
+                    className="bg-[var(--card)] text-[var(--ink)]"
+                  >
+                    {lang.nativeName} — {lang.name}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <span className="hidden h-5 w-px bg-[#141413]/14 xl:block" aria-hidden="true" />
+            <span className="hidden h-5 w-px bg-[var(--border)] sm:block" aria-hidden="true" />
 
-          {/* 11-Language Selector */}
-          <label className="flex min-h-[36px] items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[#44403C] transition-colors hover:bg-white focus-within:bg-white">
-            <Globe2 className="h-4 w-4 shrink-0 text-[#0F5132]" />
-            <span className="sr-only">{t.languageSelectorAria}</span>
-            <select
-              value={selectedLanguage}
-              onChange={(e) => onLanguageChange(e.target.value)}
-              aria-label={t.languageSelectorAria}
-              className="indic-text max-w-[185px] cursor-pointer rounded bg-transparent pr-1 text-xs font-semibold text-[#141413] outline-none sm:max-w-[220px]"
+            {/* 3-Persona Segmented Switch */}
+            <div
+              role="group"
+              aria-label={t.personaSelectorAria}
+              className="inline-flex flex-wrap items-center gap-0.5 rounded-md bg-[var(--card)] p-0.5 ring-1 ring-[var(--border-subtle)]"
             >
-              {languages.map((lang) => (
-                <option
-                  key={lang.code}
-                  value={lang.code}
-                  className="bg-white text-[#141413]"
-                >
-                  {lang.nativeName} — {lang.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <span className="hidden h-5 w-px bg-[#141413]/14 sm:block" aria-hidden="true" />
-
-          {/* 3-Persona Segmented Switch */}
-          <div
-            role="group"
-            aria-label={t.personaSelectorAria}
-            className="inline-flex flex-wrap items-center gap-0.5 rounded-md bg-white/70 p-0.5 ring-1 ring-[#141413]/10"
-          >
-            {personaOptions.map((option) => {
-              const active = selectedPersona === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => onPersonaChange(option.id)}
-                  aria-pressed={active}
-                  className={`indic-text min-h-[34px] rounded-[5px] px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 ${
-                    active
-                      ? "bg-[#0F5132] text-white"
-                      : "text-[#44403C] hover:bg-[#F0ECE3] hover:text-[#141413]"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
+              {personaOptions.map((option) => {
+                const active = selectedPersona === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => onPersonaChange(option.id)}
+                    aria-pressed={active}
+                    className={`indic-text min-h-[34px] rounded-[5px] px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 ${
+                      active
+                        ? "bg-[var(--green)] text-white"
+                        : "text-[var(--ink-secondary)] hover:bg-[var(--well)] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-
-          <span className="hidden h-5 w-px bg-[#141413]/14 sm:block" aria-hidden="true" />
 
           {/* Inline Daily Budget Cap Editor */}
           {editingBudget ? (
             <form
               onSubmit={handleSave}
-              className="animate-enter flex items-center gap-1 rounded-md border border-[#0F5132] bg-white px-2 py-0.5"
+              className="animate-enter flex items-center gap-1 rounded-md border border-[var(--green)] bg-[var(--card)] px-2 py-0.5"
             >
-              <span className="font-tabular-mono text-xs font-bold text-[#0F5132]">₹</span>
+              <span className="font-tabular-mono text-xs font-bold text-[var(--green-ink)]">₹</span>
               <input
                 type="number"
                 min="0"
@@ -175,13 +203,13 @@ export function CommandBar({
                 value={draftLimit}
                 onChange={(e) => setDraftLimit(e.target.value)}
                 aria-label={t.dailyCapInputAria}
-                className="font-tabular-mono w-20 rounded bg-transparent px-1 text-sm font-bold text-[#141413] outline-none"
+                className="font-tabular-mono w-20 rounded bg-transparent px-1 text-sm font-bold text-[var(--ink)] outline-none"
                 autoFocus
               />
               <button
                 type="submit"
                 disabled={budgetSaving}
-                className="inline-flex h-8 w-8 items-center justify-center rounded bg-[#0F5132] text-white transition hover:bg-[#0A3D25] disabled:opacity-50"
+                className="inline-flex h-8 w-8 items-center justify-center rounded bg-[var(--green)] text-white transition hover:bg-[var(--green-hover)] disabled:opacity-50"
                 title={t.save}
                 aria-label={t.save}
               >
@@ -198,7 +226,7 @@ export function CommandBar({
                   if (budget) setDraftLimit(String(budget.dailyLimitInr));
                 }}
                 disabled={budgetSaving}
-                className="inline-flex h-8 w-8 items-center justify-center rounded bg-[#F0ECE3] text-[#44403C] transition hover:bg-[#141413]/10 hover:text-[#141413]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded bg-[var(--well)] text-[var(--ink-secondary)] transition hover:bg-[var(--well-hover)] hover:text-[var(--ink)]"
                 title={t.cancel}
                 aria-label={t.cancel}
               >
@@ -209,14 +237,14 @@ export function CommandBar({
             <button
               type="button"
               onClick={() => setEditingBudget(true)}
-              className="group inline-flex min-h-[36px] items-center gap-2 rounded-md border border-[#141413]/12 bg-white px-3 py-1 text-xs transition-colors hover:border-[#0F5132]/45 hover:bg-[#E8F3ED]"
+              className="group inline-flex min-h-[36px] items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-xs transition-colors hover:border-[var(--green-border)] hover:bg-[var(--green-wash)]"
               title={t.dailyCapEditTitle}
             >
-              <span className="indic-text text-[#57534E]">{t.dailyCap}</span>
-              <span className="font-tabular-mono font-bold text-[#141413]">
+              <span className="indic-text text-[var(--ink-muted)]">{t.dailyCap}</span>
+              <span className="font-tabular-mono font-bold text-[var(--ink)]">
                 {budget ? formatInr(budget.dailyLimitInr) : "₹500"}
               </span>
-              <Edit3 className="h-3.5 w-3.5 shrink-0 text-[#57534E] transition group-hover:text-[#0F5132]" />
+              <Edit3 className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition group-hover:text-[var(--green-ink)]" />
             </button>
           )}
         </div>

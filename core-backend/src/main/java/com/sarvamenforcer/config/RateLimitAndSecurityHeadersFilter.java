@@ -28,13 +28,13 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
     private static final String HSTS_VALUE = "max-age=31536000; includeSubDomains";
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
-            "script-src 'self' blob:",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "script-src 'self' blob: https://accounts.google.com/gsi/client",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
             "font-src 'self' https://fonts.gstatic.com data:",
-            "img-src 'self' data: blob: https://*.sarvam.ai",
+            "img-src 'self' data: blob: https://*.sarvam.ai https://*.googleusercontent.com",
             "media-src 'self' data: blob: https://*.sarvam.ai",
-            "connect-src 'self' https://apps.sarvam.ai https://*.sarvam.ai wss://*.sarvam.ai https://*.livekit.cloud wss://*.livekit.cloud",
-            "frame-src 'self' https://apps.sarvam.ai https://*.sarvam.ai",
+            "connect-src 'self' https://apps.sarvam.ai https://*.sarvam.ai wss://*.sarvam.ai https://*.livekit.cloud wss://*.livekit.cloud https://accounts.google.com/gsi/",
+            "frame-src 'self' https://apps.sarvam.ai https://*.sarvam.ai https://accounts.google.com/gsi/",
             "worker-src 'self' blob: data:"
     );
 
@@ -49,6 +49,7 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("X-Frame-Options", "DENY");
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+        response.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
         response.setHeader("Permissions-Policy", PERMISSIONS_POLICY);
         response.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
 
@@ -68,7 +69,8 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
                 && (path.startsWith("/api/expenses/")
                 || path.startsWith("/api/demo/")
                 || path.startsWith("/api/assistant/")
-                || path.startsWith("/api/audit/"));
+                || path.startsWith("/api/audit/")
+                || path.startsWith("/api/auth/"));
 
         long retryAfterSeconds = 0L;
         if (isStandardMutatingApi || (isSarvamProxy && ("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method)))) {
@@ -88,7 +90,7 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private boolean isHttpsRequest(HttpServletRequest request) {
+    public static boolean isHttpsRequest(HttpServletRequest request) {
         if (request.isSecure()) {
             return true;
         }

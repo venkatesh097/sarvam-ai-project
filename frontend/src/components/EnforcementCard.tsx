@@ -72,12 +72,12 @@ function PipelineStepper({
   return (
     <div className="ledger-well rounded-lg p-3">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
-        <span className="indic-text inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#57534E]">
-          <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#0F5132]" />
+        <span className="indic-text inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          <Clock3 className="h-3.5 w-3.5 shrink-0 text-[var(--green-ink)]" />
           {pipelineTitle}
         </span>
         {totalMs !== null && !isLoading && (
-          <span className="indic-text font-tabular-mono rounded-full border border-[#0F5132]/30 bg-[#E8F3ED] px-2.5 py-0.5 text-[10px] font-semibold text-[#0F5132]">
+          <span className="indic-text font-tabular-mono rounded-full border border-[var(--green-border)] bg-[var(--green-wash)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--green-ink)]">
             {totalLabel}: {formatLatency(totalMs)}
           </span>
         )}
@@ -94,10 +94,10 @@ function PipelineStepper({
               <div
                 className={`relative flex min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-md border px-2.5 py-2 transition-colors duration-200 ${
                   isDone
-                    ? "border-[#0F5132]/30 bg-[#E8F3ED]"
+                    ? "border-[var(--green-border)] bg-[var(--green-wash)]"
                     : isRunning
-                    ? "border-[#0E7490]/35 bg-[#E6F4F7]"
-                    : "border-[#141413]/12 bg-white"
+                    ? "border-[var(--teal-border)] bg-[var(--teal-wash)]"
+                    : "border-[var(--border)] bg-[var(--card)]"
                 }`}
               >
                 {isRunning && (
@@ -109,10 +109,10 @@ function PipelineStepper({
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                     isDone
-                      ? "bg-[#0F5132] text-white"
+                      ? "bg-[var(--green)] text-white"
                       : isRunning
-                      ? "text-[#0E7490]"
-                      : "text-[#57534E]"
+                      ? "text-[var(--teal-ink)]"
+                      : "text-[var(--ink-muted)]"
                   }`}
                 >
                   {isRunning ? (
@@ -125,10 +125,10 @@ function PipelineStepper({
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-bold leading-tight text-[#141413]">
+                  <p className="truncate text-[11px] font-bold leading-tight text-[var(--ink)]">
                     {stage.label}
                   </p>
-                  <p className="font-tabular-mono truncate text-[10px] leading-tight text-[#57534E]">
+                  <p className="font-tabular-mono truncate text-[10px] leading-tight text-[var(--ink-muted)]">
                     {isRunning ? "…" : stage.ms !== null ? formatLatency(stage.ms) : "—"}
                     {stage.extra ? ` · ${stage.extra}` : ""}
                   </p>
@@ -138,7 +138,7 @@ function PipelineStepper({
               {idx < stages.length - 1 && (
                 <ArrowRight
                   className={`hidden h-3.5 w-3.5 shrink-0 sm:block ${
-                    isDone ? "text-[#0F5132]" : "text-[#141413]/25"
+                    isDone ? "text-[var(--green-ink)]" : "text-[var(--border-strong)]"
                   }`}
                   aria-hidden="true"
                 />
@@ -206,8 +206,8 @@ export function EnforcementCard({
           <span
             className={`flex h-12 w-12 items-center justify-center rounded-full border transition-colors ${
               isRunning
-                ? "border-[#0E7490]/40 bg-[#E6F4F7] text-[#0E7490]"
-                : "border-[#141413]/14 bg-[#F6F3EC] text-[#57534E]"
+                ? "border-[var(--teal-border)] bg-[var(--teal-wash)] text-[var(--teal-ink)]"
+                : "border-[var(--border)] bg-[var(--paper)] text-[var(--ink-muted)]"
             }`}
           >
             {isRunning ? (
@@ -216,10 +216,10 @@ export function EnforcementCard({
               <Volume2 className="h-5 w-5" />
             )}
           </span>
-          <h2 className="font-display mt-4 text-base font-semibold text-[#141413]">
+          <h2 className="font-display mt-4 text-base font-semibold text-[var(--ink)]">
             {t.emptyEnforcementTitle}
           </h2>
-          <p className="indic-text mt-1.5 max-w-md text-xs text-[#57534E]">
+          <p className="indic-text mt-1.5 max-w-md text-xs text-[var(--ink-muted)]">
             {t.emptyEnforcementHint}
           </p>
         </div>
@@ -262,23 +262,23 @@ export function EnforcementCard({
 
   const quoteBorderTint =
     quoteAccent === "rose"
-      ? "border-[#B91C1C]/30 bg-white"
+      ? "border-[var(--vermilion-border)] bg-[var(--card)]"
       : quoteAccent === "amber"
-      ? "border-[#B45309]/35 bg-white"
-      : "border-[#0F5132]/28 bg-white";
+      ? "border-[var(--brass-border)] bg-[var(--card)]"
+      : "border-[var(--green-border)] bg-[var(--card)]";
 
   const categoryClasses = isEssential
-    ? "border-[#0F5132]/30 bg-[#E8F3ED] text-[#0F5132]"
+    ? "border-[var(--green-border)] bg-[var(--green-wash)] text-[var(--green-ink)]"
     : isImpulse
-    ? "border-[#B91C1C]/35 bg-[#FEE2E2] text-[#B91C1C]"
-    : "border-[#B45309]/35 bg-[#FEF3C7] text-[#92400E]";
+    ? "border-[var(--vermilion-border)] bg-[var(--vermilion-wash)] text-[var(--vermilion-ink)]"
+    : "border-[var(--brass-border)] bg-[var(--brass-wash)] text-[var(--brass-ink)]";
 
   const regretColor =
     regretScore !== null && regretScore >= 3.5
-      ? "bg-[#B91C1C]"
+      ? "bg-[var(--vermilion)]"
       : regretScore !== null && regretScore >= 2.2
-      ? "bg-[#B45309]"
-      : "bg-[#0F5132]";
+      ? "bg-[var(--brass)]"
+      : "bg-[var(--green)]";
 
   const latencyMap = enforcement?.latencyMs ?? {};
   const endToEndTotalMs =
@@ -328,44 +328,42 @@ export function EnforcementCard({
       aria-live="polite"
       className={`${cardSurfaceClass} animate-enter space-y-4 rounded-xl p-5`}
     >
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#141413]/12 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <Sparkles
             className={`h-4 w-4 shrink-0 ${
               quoteAccent === "rose"
-                ? "text-[#B91C1C]"
+                ? "text-[var(--vermilion-ink)]"
                 : quoteAccent === "amber"
-                ? "text-[#B45309]"
-                : "text-[#0F5132]"
+                ? "text-[var(--brass-ink)]"
+                : "text-[var(--green-ink)]"
             }`}
             aria-hidden="true"
           />
-          <h2 className="font-display text-base font-semibold tracking-tight text-[#141413]">
+          <h2 className="font-display text-base font-semibold tracking-tight text-[var(--ink)]">
             {t.activeEnforcementTitle}
           </h2>
-          <span className="indic-text rounded-full border border-[#141413]/14 bg-[#F0ECE3] px-2 py-0.5 text-[10px] font-semibold text-[#44403C]">
+          <span className="indic-text rounded-full border border-[var(--border)] bg-[var(--well)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)]">
             {sourceType === "VOICE" ? t.sourceVoice : t.sourceReceipt}
           </span>
           {active.isDemo && (
-            <span className="indic-text rounded-full border border-[#0F5132]/30 bg-[#E8F3ED] px-2 py-0.5 text-[10px] font-semibold text-[#0F5132]">
+            <span className="indic-text rounded-full border border-[var(--green-border)] bg-[var(--green-wash)] px-2 py-0.5 text-[10px] font-semibold text-[var(--green-ink)]">
               {t.judgeDemoBadge}
             </span>
           )}
         </div>
 
         <div className="inline-flex flex-wrap items-baseline gap-1.5">
-          <span className="text-xs font-medium text-[#57534E]">
+          <span className="text-xs font-medium text-[var(--ink-muted)]">
             {expense.merchant || t.unknownMerchant}
           </span>
-          <span className="text-[#141413]/25">·</span>
-          <span className="font-tabular-mono text-base font-bold tracking-tight text-[#141413]">
+          <span className="opacity-40">·</span>
+          <span className="font-tabular-mono text-base font-bold tracking-tight text-[var(--ink)]">
             {formatInr(expense.amountInr)}
           </span>
         </div>
       </div>
 
-      {/* 4-Stage Pipeline Stepper */}
       <PipelineStepper
         stages={pipelineStages}
         pipelineTitle={t.pipelineTitle}
@@ -374,17 +372,16 @@ export function EnforcementCard({
         isLoading={false}
       />
 
-      {/* Voice Transcript & Group-Split Highlight */}
       {(transcript || splitCount !== null) && (
         <div className="flex flex-wrap items-center gap-2">
           {transcript && (
-            <div className="indic-text inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-[#0E7490]/30 bg-[#E6F4F7] px-3 py-1.5 text-xs text-[#141413]">
-              <span className="shrink-0 font-semibold text-[#0E7490]">Saaras v4:</span>
+            <div className="indic-text inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-[var(--teal-border)] bg-[var(--teal-wash)] px-3 py-1.5 text-xs text-[var(--ink)]">
+              <span className="shrink-0 font-semibold text-[var(--teal-ink)]">Saaras v4:</span>
               <span>&ldquo;{transcript}&rdquo;</span>
             </div>
           )}
           {splitCount !== null && (
-            <span className="indic-text inline-flex items-center gap-1.5 rounded-lg border border-[#0F5132]/30 bg-[#E8F3ED] px-3 py-1.5 text-xs font-semibold text-[#0F5132]">
+            <span className="indic-text inline-flex items-center gap-1.5 rounded-lg border border-[var(--green-border)] bg-[var(--green-wash)] px-3 py-1.5 text-xs font-semibold text-[var(--green-ink)]">
               <Users className="h-3.5 w-3.5 shrink-0" />
               {tFormat(t.groupSplitDetected, { count: splitCount })}
             </span>
@@ -392,7 +389,6 @@ export function EnforcementCard({
         </div>
       )}
 
-      {/* Editorial Native-Script Quote + 32-Bar Bulbul v4 Waveform Player */}
       {enforcement ? (
         <div className={`rounded-xl border p-4 sm:p-5 ${quoteBorderTint}`}>
           <div className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
@@ -400,13 +396,13 @@ export function EnforcementCard({
               <MessageSquareQuote
                 className={`mt-1 h-5 w-5 shrink-0 ${
                   quoteAccent === "rose"
-                    ? "text-[#B91C1C]"
+                    ? "text-[var(--vermilion-ink)]"
                     : quoteAccent === "amber"
-                    ? "text-[#B45309]"
-                    : "text-[#0F5132]"
+                    ? "text-[var(--brass-ink)]"
+                    : "text-[var(--green-ink)]"
                 }`}
               />
-              <p className="indic-text text-lg font-semibold leading-[1.72] tracking-tight text-[#141413] sm:text-[1.25rem]">
+              <p className="indic-text text-lg font-semibold leading-[1.72] tracking-tight text-[var(--ink)] sm:text-[1.25rem]">
                 {sanitizeRoastText(enforcement.roastText)}
               </p>
             </div>
@@ -419,11 +415,11 @@ export function EnforcementCard({
                   window.setTimeout(() => setCopiedRoast(false), 2000);
                 }
               }}
-              className="indic-text inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md border border-[#141413]/14 bg-[#F6F3EC] px-3 py-1.5 text-[11px] font-semibold text-[#141413] transition-colors hover:border-[#0F5132]/45 hover:bg-[#E8F3ED] hover:text-[#0F5132] active:scale-[0.98]"
+              className="indic-text inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--well)] px-3 py-1.5 text-[11px] font-semibold text-[var(--ink)] transition-colors hover:border-[var(--green-border)] hover:bg-[var(--green-wash)] hover:text-[var(--green-ink)] active:scale-[0.98]"
             >
               {copiedRoast ? (
                 <>
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#0F5132]" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[var(--green-ink)]" />
                   {t.copied}
                 </>
               ) : (
@@ -445,17 +441,16 @@ export function EnforcementCard({
           )}
         </div>
       ) : (
-        <div className="indic-text flex items-start gap-2.5 rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] p-3 text-xs font-medium text-[#92400E]">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
+        <div className="indic-text flex items-start gap-2.5 rounded-lg border border-[var(--brass-border)] bg-[var(--brass-wash)] p-3 text-xs font-medium text-[var(--brass-ink)]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{warning || t.enforcementUnavailable}</span>
         </div>
       )}
 
-      {/* Sarvam Prism Classification & Regret Score */}
       {(category || regretScore !== null) && (
-        <div className="grid grid-cols-1 gap-4 border-t border-[#141413]/12 pt-4 sm:grid-cols-2 sm:divide-x sm:divide-[#141413]/12">
+        <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-subtle)] pt-4 sm:grid-cols-2 sm:divide-x sm:divide-[var(--border-subtle)]">
           <div className="sm:pr-4">
-            <p className="indic-text text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]">
+            <p className="indic-text text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               {t.prismClassification}
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -468,7 +463,7 @@ export function EnforcementCard({
                 </span>
               )}
               {confidencePct !== null && (
-                <span className="indic-text font-tabular-mono rounded-full border border-[#141413]/12 bg-[#F0ECE3] px-3 py-1 text-xs font-semibold text-[#141413]">
+                <span className="indic-text font-tabular-mono rounded-full border border-[var(--border)] bg-[var(--well)] px-3 py-1 text-xs font-semibold text-[var(--ink)]">
                   {tFormat(t.confidenceLabel, { pct: confidencePct })}
                 </span>
               )}
@@ -477,10 +472,10 @@ export function EnforcementCard({
 
           <div className="sm:pl-5">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="indic-text text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]">
+              <span className="indic-text text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 {t.regretScore}
               </span>
-              <span className="font-tabular-mono text-base font-bold text-[#141413]">
+              <span className="font-tabular-mono text-base font-bold text-[var(--ink)]">
                 {regretScore !== null ? `${regretScore.toFixed(2)} / 5` : "—"}
               </span>
             </div>
@@ -490,7 +485,7 @@ export function EnforcementCard({
                 style={{ width: `${regretPct}%` }}
               />
             </div>
-            <div className="font-tabular-mono mt-1.5 flex justify-between text-[10px] font-medium text-[#57534E]">
+            <div className="font-tabular-mono mt-1.5 flex justify-between text-[10px] font-medium text-[var(--ink-muted)]">
               <span>0</span>
               <span>1</span>
               <span>2</span>
