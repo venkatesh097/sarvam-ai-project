@@ -2,6 +2,7 @@ package com.sarvamenforcer.controller;
 
 import com.sarvamenforcer.config.BudgetSeeder;
 import com.sarvamenforcer.dto.AssistantResponse;
+import com.sarvamenforcer.dto.ConfirmExpenseResponse;
 import com.sarvamenforcer.dto.DemoResetResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
 import com.sarvamenforcer.dto.VoiceUploadResponse;
@@ -92,6 +93,14 @@ public class DemoController {
         ReceiptUploadResponse response = expenseService.ingestReceipt(
                 file, userId, ExpenseService.DEFAULT_OCR_LANGUAGE, ExpenseService.DEFAULT_ROAST_LANGUAGE, persona
         );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/low-confidence")
+    public ResponseEntity<ConfirmExpenseResponse> demoLowConfidence(
+            @RequestParam(value = "userId", defaultValue = BudgetSeeder.DEMO_USER_ID) String userId
+    ) {
+        ConfirmExpenseResponse response = expenseService.createLowConfidenceDemoExpense(userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

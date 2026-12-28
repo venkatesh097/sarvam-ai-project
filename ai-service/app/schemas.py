@@ -101,6 +101,9 @@ class EvaluateAndRoastResponse(BaseModel):
 
 
 AssistantIntent = Literal["log_expense", "ask_ledger", "judge_impulse", "update_budget"]
+AssistantRespondIntent = Literal[
+    "log_expense", "ask_ledger", "judge_impulse", "update_budget", "nightly_audit"
+]
 
 
 class AssistantExtractedFields(BaseModel):
@@ -129,7 +132,7 @@ class AssistantTranscribeAndRouteResponse(BaseModel):
 
 
 class AssistantRespondRequest(BaseModel):
-    intent: AssistantIntent
+    intent: AssistantRespondIntent
     transcript: str = Field(..., min_length=1, max_length=500)
     language_code: str = "hi-IN"
     persona: str = "strict_ca"

@@ -1,7 +1,12 @@
 export type ExpenseStatus = "CONFIRMED" | "PENDING_CONFIRMATION";
 export type ExpenseSourceType = "RECEIPT" | "VOICE";
 export type PersonaId = "strict_ca" | "indian_parent" | "sarcastic_friend";
-export type AssistantIntent = "log_expense" | "ask_ledger" | "judge_impulse" | "update_budget";
+export type AssistantIntent =
+  | "log_expense"
+  | "ask_ledger"
+  | "judge_impulse"
+  | "update_budget"
+  | "nightly_audit";
 export type CourtVerdict = "approved" | "denied";
 
 export interface LanguageOption {
@@ -97,6 +102,17 @@ export interface SplitExpenseRequest {
 }
 
 export interface SplitExpenseResponse {
+  expense: ExpenseResponse;
+  budget: BudgetSummaryResponse;
+  streak: StreakSummaryResponse;
+}
+
+export interface ConfirmExpenseRequest {
+  merchant?: string;
+  amountInr: number;
+}
+
+export interface ConfirmExpenseResponse {
   expense: ExpenseResponse;
   budget: BudgetSummaryResponse;
   streak: StreakSummaryResponse;

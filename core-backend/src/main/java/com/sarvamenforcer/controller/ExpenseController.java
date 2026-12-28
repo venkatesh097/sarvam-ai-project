@@ -1,6 +1,8 @@
 package com.sarvamenforcer.controller;
 
 import com.sarvamenforcer.config.BudgetSeeder;
+import com.sarvamenforcer.dto.ConfirmExpenseRequest;
+import com.sarvamenforcer.dto.ConfirmExpenseResponse;
 import com.sarvamenforcer.dto.ExpenseListResponse;
 import com.sarvamenforcer.dto.ReceiptUploadResponse;
 import com.sarvamenforcer.dto.SplitExpenseRequest;
@@ -65,5 +67,13 @@ public class ExpenseController {
             @Valid @RequestBody SplitExpenseRequest request
     ) {
         return expenseService.splitExpense(id, request);
+    }
+
+    @PatchMapping(path = "/{id}/confirm", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ConfirmExpenseResponse confirmExpense(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody ConfirmExpenseRequest request
+    ) {
+        return expenseService.confirmExpense(id, request);
     }
 }

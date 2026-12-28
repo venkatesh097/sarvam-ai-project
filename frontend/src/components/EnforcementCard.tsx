@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
   Brain,
   Check,
   Clock3,
+  Copy,
   Loader2,
   MessageSquareQuote,
   Mic,
@@ -17,6 +18,7 @@ import {
 import { tFormat, type TranslationKeys } from "../i18n/translations";
 import type { ActiveEnforcementView, ExpenseSourceType } from "../types/api";
 import {
+  copyTextToClipboard,
   extractSplitCount,
   formatInr,
   formatLatency,
@@ -155,6 +157,8 @@ export function EnforcementCard({
   isOverBudget = false,
   budgetRatio = 0,
 }: EnforcementCardProps) {
+  const [copiedRoast, setCopiedRoast] = useState(false);
+
   const audioSrc = useMemo(() => {
     const b64 = active?.enforcement?.audioBase64;
     if (!b64) return null;
@@ -401,19 +405,44 @@ export function EnforcementCard({
             aria-hidden="true"
             className={`absolute inset-y-3 left-0 w-1 rounded-r-full ${quoteAccentBar}`}
           />
-          <div className="flex items-start gap-3">
-            <MessageSquareQuote
-              className={`mt-1 h-5 w-5 shrink-0 ${
-                quoteAccent === "rose"
-                  ? "text-rose-400"
-                  : quoteAccent === "amber"
-                  ? "text-amber-400"
-                  : "text-emerald-400"
-              }`}
-            />
-            <p className="indic-text text-base font-semibold tracking-tight text-white sm:text-lg">
-              {sanitizeRoastText(enforcement.roastText)}
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-3">
+              <MessageSquareQuote
+                className={`mt-1 h-5 w-5 shrink-0 ${
+                  quoteAccent === "rose"
+                    ? "text-rose-400"
+                    : quoteAccent === "amber"
+                    ? "text-amber-400"
+                    : "text-emerald-400"
+                }`}
+              />
+              <p className="indic-text text-base font-semibold tracking-tight text-white sm:text-lg">
+                {sanitizeRoastText(enforcement.roastText)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                const ok = await copyTextToClipboard(sanitizeRoastText(enforcement.roastText));
+                if (ok) {
+                  setCopiedRoast(true);
+                  window.setTimeout(() => setCopiedRoast(false), 2000);
+                }
+              }}
+              className="indic-text inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.12] active:scale-95"
+            >
+              {copiedRoast ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  {t.copied}
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 shrink-0" />
+                  {t.copyRoastBtn}
+                </>
+              )}
+            </button>
           </div>
 
           {audioSrc && (

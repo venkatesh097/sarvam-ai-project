@@ -39,7 +39,8 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
         if ("POST".equalsIgnoreCase(request.getMethod())
                 && (path.startsWith("/api/expenses/")
                 || path.startsWith("/api/demo/")
-                || path.startsWith("/api/assistant/"))) {
+                || path.startsWith("/api/assistant/")
+                || path.startsWith("/api/audit/"))) {
             long retryAfterSeconds = checkRateLimit(request.getRemoteAddr());
             if (retryAfterSeconds > 0) {
                 response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());

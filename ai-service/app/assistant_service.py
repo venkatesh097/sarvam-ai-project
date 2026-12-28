@@ -248,6 +248,12 @@ def _build_assistant_reply_messages(
             "Answer the user's ledger question accurately using the live figures (spent today, "
             "remaining budget, impulse total, expense count, and savings streak)."
         )
+    elif intent == "nightly_audit":
+        task_instruction = (
+            "Deliver a crisp 2-sentence end-of-day 9:30 PM IST nightly voice audit summarizing "
+            "today's exact total spend, remaining budget (or overshoot), impulse spend, expense "
+            "count, and savings streak with a memorable closing line for tomorrow."
+        )
     elif intent == "judge_impulse":
         task_instruction = (
             f"Announce the Impulse Court verdict ({str(verdict or 'denied').upper()}) and reference "

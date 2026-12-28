@@ -34,6 +34,8 @@ public class AssistantService {
     private static final BigDecimal DEMO_COURT_COST_INR = new BigDecimal("6000.00");
     private static final String DEMO_ASK_LEDGER_TRANSCRIPT =
             "Aaj mera total kharcha, bacha hua budget, impulse spend aur savings streak batao";
+    private static final String NIGHTLY_AUDIT_TRANSCRIPT =
+            "9:30 PM IST nightly financial audit: summarize today's total spend, remaining budget, impulse spend, expense count, and savings streak";
 
     private final ExpenseService expenseService;
     private final ExpenseRepository expenseRepository;
@@ -169,6 +171,18 @@ public class AssistantService {
                 persona,
                 "ask_ledger",
                 DEMO_ASK_LEDGER_TRANSCRIPT,
+                null,
+                null
+        );
+    }
+
+    public AssistantResponse runNightlyAudit(String userId, String languageCode, String persona) {
+        return runDirectAssistantIntent(
+                userId,
+                languageCode,
+                persona,
+                "nightly_audit",
+                NIGHTLY_AUDIT_TRANSCRIPT,
                 null,
                 null
         );

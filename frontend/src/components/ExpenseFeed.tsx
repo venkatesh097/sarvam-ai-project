@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  AlertTriangle,
   Check,
   ChevronDown,
   ChevronUp,
@@ -10,7 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { tFormat, type TranslationKeys } from "../i18n/translations";
-import type { ExpenseResponse } from "../types/api";
+import type { ConfirmExpenseRequest, ExpenseResponse } from "../types/api";
 import {
   buildWhatsAppSplitMessage,
   copyTextToClipboard,
@@ -23,7 +24,10 @@ interface ExpenseFeedProps {
   t: TranslationKeys;
   expenses: ExpenseResponse[];
   loading: boolean;
+  testingLowConfidence: boolean;
   onSplitExpense: (id: number, splitCount: number) => Promise<boolean>;
+  onConfirmExpense: (id: number, payload: ConfirmExpenseRequest) => Promise<boolean>;
+  onTestLowConfidence: () => Promise<void>;
 }
 
 const SPLIT_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -41,12 +45,69 @@ function getCategoryLabel(category: string, t: TranslationKeys): string {
   }
 }
 
-export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFeedProps) {
+export function ExpenseFeed({
+  t,
+  expenses,
+  loading,
+  testingLowConfidence,
+  onSplitExpense,
+  onConfirmExpense,
+  onTestLowConfidence,
+}: ExpenseFeedProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [splittingId, setSplittingId] = useState<number | null>(null);
   const [selectedCount, setSelectedCount] = useState<number>(2);
   const [savingSplitId, setSavingSplitId] = useState<number | null>(null);
   const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
+  const [reviewDrafts, setReviewDrafts] = useState<
+    Record<number, { merchant: string; amount: string }>
+  >({});
+  const [confirmingId, setConfirmingId] = useState<number | null>(null);
+
+  const getReviewDraft = (expense: ExpenseResponse) =>
+    reviewDrafts[expense.id] ?? {
+      merchant: expense.merchant ?? "",
+      amount: expense.amountInr !== null ? String(expense.amountInr) : "",
+    };
+
+  const updateReviewDraft = (
+    expense: ExpenseResponse,
+    patch: Partial<{ merchant: string; amount: string }>
+  ) => {
+    setReviewDrafts((curr) => ({
+      ...curr,
+      [expense.id]: {
+        ...(curr[expense.id] ?? {
+          merchant: expense.merchant ?? "",
+          amount: expense.amountInr !== null ? String(expense.amountInr) : "",
+        }),
+        ...patch,
+      },
+    }));
+  };
+
+  const handleConfirmPending = async (expense: ExpenseResponse) => {
+    const draft = getReviewDraft(expense);
+    const parsedAmount = Number.parseFloat(draft.amount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
+
+    setConfirmingId(expense.id);
+    try {
+      const ok = await onConfirmExpense(expense.id, {
+        merchant: draft.merchant.trim() || undefined,
+        amountInr: Math.round(parsedAmount * 100) / 100,
+      });
+      if (ok) {
+        setReviewDrafts((curr) => {
+          const next = { ...curr };
+          delete next[expense.id];
+          return next;
+        });
+      }
+    } finally {
+      setConfirmingId(null);
+    }
+  };
 
   const handleConfirmSplit = async (expenseId: number) => {
     setSavingSplitId(expenseId);
@@ -83,7 +144,7 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
 
   return (
     <section className="glass-card rounded-2xl p-5">
-      <div className="flex items-center justify-between gap-2 pb-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
         <div className="min-w-0">
           <h2 className="indic-text text-xs font-bold uppercase tracking-wider text-slate-300">
             {t.expenseFeedTitle}
@@ -93,7 +154,22 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
             {t.expenseFeedSubtitle}
           </p>
         </div>
-        {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-emerald-400" />}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onTestLowConfidence}
+            disabled={testingLowConfidence}
+            className="indic-text inline-flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/[0.08] px-2.5 py-1.5 text-[11px] font-medium text-amber-200 transition hover:border-amber-300/50 hover:bg-amber-500/[0.15] disabled:opacity-50"
+          >
+            {testingLowConfidence ? (
+              <Loader2 className="h-3 w-3 shrink-0 animate-spin text-amber-300" />
+            ) : (
+              <AlertTriangle className="h-3 w-3 shrink-0 text-amber-300" />
+            )}
+            <span>{t.testLowConfidenceBtn}</span>
+          </button>
+          {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-emerald-400" />}
+        </div>
       </div>
 
       {expenses.length === 0 ? (
@@ -190,6 +266,82 @@ export function ExpenseFeed({ t, expenses, loading, onSplitExpense }: ExpenseFee
                     </p>
                   </div>
                 </div>
+
+                {/* Interactive HITL Review Banner for PENDING_CONFIRMATION rows */}
+                {expense.status === "PENDING_CONFIRMATION" && (() => {
+                  const draft = getReviewDraft(expense);
+                  const parsedAmount = Number.parseFloat(draft.amount);
+                  const amountInvalid = !Number.isFinite(parsedAmount) || parsedAmount <= 0;
+                  const confPct =
+                    expense.prismConfidence !== null
+                      ? Math.round(expense.prismConfidence * 100)
+                      : null;
+
+                  return (
+                    <div className="animate-enter mt-3 space-y-3 rounded-xl border border-amber-400/35 bg-amber-500/[0.08] p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="indic-text inline-flex items-center gap-1.5 text-xs font-bold text-amber-200">
+                          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" />
+                          {t.needsReviewBannerTitle}
+                        </span>
+                        {confPct !== null && (
+                          <span className="indic-text tabular-nums rounded-full border border-amber-400/30 bg-black/35 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
+                            {tFormat(t.needsReviewConfHint, { pct: confPct })}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-end">
+                        <label className="sm:col-span-6">
+                          <span className="indic-text mb-1 block text-[10px] font-semibold uppercase tracking-wider text-amber-100/80">
+                            {t.confirmMerchantLabel}
+                          </span>
+                          <input
+                            type="text"
+                            maxLength={255}
+                            value={draft.merchant}
+                            onChange={(e) =>
+                              updateReviewDraft(expense, { merchant: e.target.value })
+                            }
+                            className="h-9 w-full rounded-lg border border-amber-400/30 bg-black/45 px-2.5 text-xs font-medium text-white outline-none transition focus:border-amber-300"
+                          />
+                        </label>
+
+                        <label className="sm:col-span-3">
+                          <span className="indic-text mb-1 block text-[10px] font-semibold uppercase tracking-wider text-amber-100/80">
+                            {t.confirmAmountLabel}
+                          </span>
+                          <input
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            value={draft.amount}
+                            onChange={(e) =>
+                              updateReviewDraft(expense, { amount: e.target.value })
+                            }
+                            className="tabular-nums h-9 w-full rounded-lg border border-amber-400/30 bg-black/45 px-2.5 text-xs font-bold text-white outline-none transition focus:border-amber-300"
+                          />
+                        </label>
+
+                        <div className="sm:col-span-3">
+                          <button
+                            type="button"
+                            onClick={() => handleConfirmPending(expense)}
+                            disabled={amountInvalid || confirmingId === expense.id}
+                            className="indic-text inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3 text-xs font-bold text-slate-950 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+                          >
+                            {confirmingId === expense.id ? (
+                              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                            ) : (
+                              <Check className="h-3.5 w-3.5 shrink-0" />
+                            )}
+                            <span>{t.confirmAndSaveBtn}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Actions Row */}
                 <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-white/[0.05] pt-3">

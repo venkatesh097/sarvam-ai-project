@@ -3,6 +3,8 @@ package com.sarvamenforcer.service;
 import com.sarvamenforcer.config.BudgetSeeder;
 import com.sarvamenforcer.dto.AiExtractionSummary;
 import com.sarvamenforcer.dto.BudgetSummaryResponse;
+import com.sarvamenforcer.dto.ConfirmExpenseRequest;
+import com.sarvamenforcer.dto.ConfirmExpenseResponse;
 import com.sarvamenforcer.dto.DemoResetResponse;
 import com.sarvamenforcer.dto.EnforcementSummary;
 import com.sarvamenforcer.dto.EvaluateRoastRequest;
@@ -61,6 +63,7 @@ public class ExpenseService {
     private static final HexFormat HEX_FORMAT = HexFormat.of();
     private static final String UNKNOWN_MERCHANT = "Unknown Merchant";
     private static final Pattern USER_ID_PATTERN = Pattern.compile("^[a-zA-Z0-9_-]{1,64}$");
+    private static final Pattern CONTROL_CHARS_PATTERN = Pattern.compile("[\\x00-\\x1f\\x7f]");
     private static final Set<String> SUPPORTED_PERSONAS = Set.of(
             "strict_ca", "indian_parent", "sarcastic_friend"
     );
@@ -272,6 +275,51 @@ public class ExpenseService {
         BudgetSummaryResponse budgetSummary = buildBudgetSummary(saved.getUserId());
         StreakSummaryResponse streakSummary = buildStreakSummary(saved.getUserId(), budgetSummary);
         return new SplitExpenseResponse(ExpenseResponse.from(saved), budgetSummary, streakSummary);
+    }
+
+    public ConfirmExpenseResponse confirmExpense(Long id, ConfirmExpenseRequest request) {
+        if (request == null || request.amountInr() == null
+                || request.amountInr().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("amountInr must be greater than 0.");
+        }
+
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ExpenseNotFoundException(id));
+
+        if (request.merchant() != null && !request.merchant().isBlank()) {
+            String sanitized = sanitizeMerchant(request.merchant());
+            if (sanitized != null) {
+                expense.setMerchant(sanitized);
+            }
+        }
+        expense.setAmountInr(request.amountInr().setScale(2, RoundingMode.HALF_UP));
+        expense.setStatus(ExpenseStatus.CONFIRMED);
+
+        Expense saved = expenseRepository.save(expense);
+        BudgetSummaryResponse budgetSummary = buildBudgetSummary(saved.getUserId());
+        StreakSummaryResponse streakSummary = buildStreakSummary(saved.getUserId(), budgetSummary);
+        return new ConfirmExpenseResponse(ExpenseResponse.from(saved), budgetSummary, streakSummary);
+    }
+
+    public ConfirmExpenseResponse createLowConfidenceDemoExpense(String userId) {
+        String normalizedUserId = normalizeUserId(userId);
+        Expense demo = Expense.builder()
+                .userId(normalizedUserId)
+                .sourceType(ExpenseSourceType.RECEIPT)
+                .merchant("Blurry Chai Tapri Bill")
+                .amountInr(new BigDecimal("185.00"))
+                .expenseDate(LocalDate.now(IST_ZONE))
+                .paymentMode("upi")
+                .imageSha256(null)
+                .prismConfidence(0.48)
+                .languageCode(DEFAULT_ROAST_LANGUAGE)
+                .status(ExpenseStatus.PENDING_CONFIRMATION)
+                .build();
+
+        Expense saved = expenseRepository.save(demo);
+        BudgetSummaryResponse budgetSummary = buildBudgetSummary(normalizedUserId);
+        StreakSummaryResponse streakSummary = buildStreakSummary(normalizedUserId, budgetSummary);
+        return new ConfirmExpenseResponse(ExpenseResponse.from(saved), budgetSummary, streakSummary);
     }
 
     public void deleteReceiptByUserAndSha256(String userId, byte[] fileBytes) {
@@ -559,6 +607,17 @@ public class ExpenseService {
             return null;
         }
         return value.trim();
+    }
+
+    private String sanitizeMerchant(String raw) {
+        String cleaned = CONTROL_CHARS_PATTERN.matcher(raw).replaceAll("")
+                .replace("<", "")
+                .replace(">", "")
+                .trim();
+        if (cleaned.isEmpty()) {
+            return null;
+        }
+        return cleaned.length() > 255 ? cleaned.substring(0, 255).trim() : cleaned;
     }
 
     private String defaultPaymentMode(String paymentMode) {

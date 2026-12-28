@@ -307,6 +307,51 @@ class AssistantUnitTests(unittest.TestCase):
         chat_sys = client.chat.completions.call_args.kwargs["messages"][0]["content"]
         self.assertIn("best friend", chat_sys)
 
+    def test_respond_nightly_audit_skips_prism_and_strips_xml(self) -> None:
+        client = _fake_sarvam_client(
+            chat_content="<expense_data>आज आपने ₹420 खर्च किए, ₹80 बाकी हैं और आपका 3 दिन का स्ट्रीक सुरक्षित है। कल भी यही अनुशासन रखें!</expense_data>",
+            audio_b64="UklGRh==",
+        )
+        res = asyncio.run(
+            respond_assistant(
+                intent="nightly_audit",
+                transcript="9:30 PM IST nightly financial audit",
+                language_code="hi-IN",
+                persona="strict_ca",
+                daily_budget_inr=500,
+                spent_today_inr=420,
+                remaining_budget_inr=80,
+                impulse_spent_today_inr=150,
+                expense_count_today=3,
+                streak_days=3,
+                item_cost_inr=None,
+                merchant=None,
+                settings=self.settings,
+                client=client,
+            )
+        )
+        self.assertIsNone(res["verdict"])
+        self.assertIsNone(res["copium_score"])
+        self.assertEqual(res["persona"], "strict_ca")
+        self.assertEqual(res["language_code"], "hi-IN")
+        self.assertEqual(res["latency_ms"]["prism_ms"], 0)
+        self.assertNotIn("<expense_data>", res["reply_text"])
+        self.assertNotIn("</expense_data>", res["reply_text"])
+        client.decisions.create.assert_not_called()
+
+        chat_msgs = client.chat.completions.call_args.kwargs["messages"]
+        self.assertIn("2-sentence", chat_msgs[0]["content"])
+        self.assertIn("nightly voice audit", chat_msgs[0]["content"])
+        self.assertIn("Chartered Accountant", chat_msgs[0]["content"])
+        self.assertIn("native Devanagari script", chat_msgs[0]["content"])
+        self.assertIn("Impulse spent today: ₹150", chat_msgs[1]["content"])
+        self.assertIn("Expenses logged today: 3", chat_msgs[1]["content"])
+        self.assertIn("Savings streak: 3 days", chat_msgs[1]["content"])
+
+        tts_kwargs = client.text_to_speech.convert.call_args.kwargs
+        self.assertEqual(tts_kwargs["model"], "bulbul:v4-flash")
+        self.assertEqual(tts_kwargs["speaker"], "aparna_hi_customer")
+
     def test_endpoints_auth_and_validation(self) -> None:
         tc = TestClient(app, raise_server_exceptions=False)
         headers = {"X-Internal-API-Key": self.settings.internal_api_key}
@@ -379,6 +424,26 @@ class AssistantUnitTests(unittest.TestCase):
             self.assertEqual(ok_resp.status_code, 200)
             self.assertIsNone(ok_resp.json()["verdict"])
             self.assertIsNone(ok_resp.json()["copium_score"])
+
+            ok_audit = tc.post(
+                "/ai/assistant/respond",
+                headers=headers,
+                json={
+                    "intent": "nightly_audit",
+                    "transcript": "9:30 PM IST nightly financial audit",
+                    "language_code": "hi-IN",
+                    "persona": "strict_ca",
+                    "daily_budget_inr": 500,
+                    "spent_today_inr": 200,
+                    "remaining_budget_inr": 300,
+                    "impulse_spent_today_inr": 0,
+                    "expense_count_today": 1,
+                    "streak_days": 2,
+                },
+            )
+            self.assertEqual(ok_audit.status_code, 200)
+            self.assertIsNone(ok_audit.json()["verdict"])
+            self.assertEqual(ok_audit.json()["latency_ms"]["prism_ms"], 0)
 
 
 if __name__ == "__main__":

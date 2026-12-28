@@ -170,6 +170,20 @@ export interface TranslationKeys {
   verdictDenied: string;
   copiumScoreLabel: string;
 
+  // Day 4 Option A: Nightly Audit, HITL Review & Copy Controls
+  nightlyAuditBtn: string;
+  intentNightlyAudit: string;
+  copyRoastBtn: string;
+  copyVerdictBtn: string;
+  testLowConfidenceBtn: string;
+  needsReviewBannerTitle: string;
+  needsReviewConfHint: string;
+  confirmMerchantLabel: string;
+  confirmAmountLabel: string;
+  confirmAndSaveBtn: string;
+  lowConfidenceCreatedToast: string;
+  expenseConfirmedToast: string;
+
   // Footer
   footerText: string;
 }
@@ -321,6 +335,19 @@ const enIN: TranslationKeys = {
   verdictDenied: "DENIED",
   copiumScoreLabel: "Copium Score",
 
+  nightlyAuditBtn: "🌙 Nightly Voice Audit",
+  intentNightlyAudit: "Nightly Audit",
+  copyRoastBtn: "Copy Roast",
+  copyVerdictBtn: "Copy Verdict",
+  testLowConfidenceBtn: "Test Low-Confidence Review",
+  needsReviewBannerTitle: "Needs Review (Low OCR Confidence)",
+  needsReviewConfHint: "OCR confidence: {pct}%",
+  confirmMerchantLabel: "Merchant",
+  confirmAmountLabel: "Amount (₹)",
+  confirmAndSaveBtn: "Confirm & Save",
+  lowConfidenceCreatedToast: "Low-confidence sample receipt added — edit & confirm it below.",
+  expenseConfirmedToast: "Expense confirmed at {amount} — budget & streak updated.",
+
   footerText: "Sarvam AI Year-End Hackathon • Save More Money • Powered by Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -470,6 +497,19 @@ const hiIN: TranslationKeys = {
   verdictApproved: "मंज़ूर",
   verdictDenied: "नामंज़ूर",
   copiumScoreLabel: "बहाना स्कोर (Copium)",
+
+  nightlyAuditBtn: "🌙 रात्रि वॉइस ऑडिट",
+  intentNightlyAudit: "रात्रि ऑडिट",
+  copyRoastBtn: "रोस्ट कॉपी करें",
+  copyVerdictBtn: "फैसला कॉपी करें",
+  testLowConfidenceBtn: "कम-भरोसा समीक्षा टेस्ट",
+  needsReviewBannerTitle: "समीक्षा ज़रूरी (कम OCR भरोसा)",
+  needsReviewConfHint: "OCR भरोसा: {pct}%",
+  confirmMerchantLabel: "दुकान",
+  confirmAmountLabel: "राशि (₹)",
+  confirmAndSaveBtn: "पुष्टि करें और सहेजें",
+  lowConfidenceCreatedToast: "कम-भरोसा सैंपल रसीद जोड़ी गई — नीचे संपादित कर पुष्टि करें।",
+  expenseConfirmedToast: "{amount} पर खर्च पक्का हुआ — बजट और स्ट्रीक अपडेट हो गए।",
 
   footerText: "Sarvam AI ईयर-एंड हैकाथॉन • पैसे बचाएँ • Document AI, Saaras v4, Prism, 105B और Bulbul v4 Flash द्वारा संचालित",
 };
@@ -621,6 +661,19 @@ const taIN: TranslationKeys = {
   verdictDenied: "நிராகரிப்பு",
   copiumScoreLabel: "சாக்கு மதிப்பெண் (Copium)",
 
+  nightlyAuditBtn: "🌙 இரவு குரல் தணிக்கை",
+  intentNightlyAudit: "இரவு தணிக்கை",
+  copyRoastBtn: "ரோஸ்ட் நகலெடு",
+  copyVerdictBtn: "தீர்ப்பு நகலெடு",
+  testLowConfidenceBtn: "குறைந்த நம்பிக்கை சோதனை",
+  needsReviewBannerTitle: "சரிபார்ப்பு தேவை (குறைந்த OCR நம்பிக்கை)",
+  needsReviewConfHint: "OCR நம்பிக்கை: {pct}%",
+  confirmMerchantLabel: "கடை",
+  confirmAmountLabel: "தொகை (₹)",
+  confirmAndSaveBtn: "உறுதிப்படுத்தி சேமி",
+  lowConfidenceCreatedToast: "மங்கலான மாதிரி ரசீது சேர்க்கப்பட்டது — கீழே திருத்தி உறுதிப்படுத்தவும்.",
+  expenseConfirmedToast: "{amount} செலவு உறுதிப்படுத்தப்பட்டது — பட்ஜெட் புதுப்பிக்கப்பட்டது.",
+
   footerText: "Sarvam AI ஹேக்கத்தான் • பணத்தைச் சேமியுங்கள் • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -770,6 +823,19 @@ const teIN: TranslationKeys = {
   verdictApproved: "ఆమోదం",
   verdictDenied: "తిరస్కరణ",
   copiumScoreLabel: "సాకుల స్కోర్ (Copium)",
+
+  nightlyAuditBtn: "🌙 రాత్రి వాయిస్ ఆడిట్",
+  intentNightlyAudit: "రాత్రి ఆడిట్",
+  copyRoastBtn: "రోస్ట్ కాపీ చేయి",
+  copyVerdictBtn: "తీర్పు కాపీ చేయి",
+  testLowConfidenceBtn: "తక్కువ-నమ్మకం సమీక్ష పరీక్ష",
+  needsReviewBannerTitle: "సమీక్ష అవసరం (తక్కువ OCR నమ్మకం)",
+  needsReviewConfHint: "OCR నమ్మకం: {pct}%",
+  confirmMerchantLabel: "వ్యాపారి",
+  confirmAmountLabel: "మొత్తం (₹)",
+  confirmAndSaveBtn: "నిర్ధారించి సేవ్ చేయి",
+  lowConfidenceCreatedToast: "తక్కువ-నమ్మకం నమూనా రసీదు జోడించబడింది — క్రింద సవరించి నిర్ధారించండి.",
+  expenseConfirmedToast: "{amount} ఖర్చు నిర్ధారించబడింది — బడ్జెట్ & స్ట్రీక్ అప్‌డేట్ అయ్యాయి.",
 
   footerText: "Sarvam AI హ్యాకథాన్ • డబ్బు ఆదా చేయండి • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -921,6 +987,19 @@ const knIN: TranslationKeys = {
   verdictDenied: "ತಿರಸ್ಕಾರ",
   copiumScoreLabel: "ನೆಪ ಸ್ಕೋರ್ (Copium)",
 
+  nightlyAuditBtn: "🌙 ರಾತ್ರಿ ಧ್ವನಿ ಆಡಿಟ್",
+  intentNightlyAudit: "ರಾತ್ರಿ ಆಡಿಟ್",
+  copyRoastBtn: "ರೋಸ್ಟ್ ನಕಲಿಸಿ",
+  copyVerdictBtn: "ತೀರ್ಪು ನಕಲಿಸಿ",
+  testLowConfidenceBtn: "ಕಡಿಮೆ-ನಂಬಿಕೆ ಪರಿಶೀಲನೆ ಪರೀಕ್ಷೆ",
+  needsReviewBannerTitle: "ಪರಿಶೀಲನೆ ಅಗತ್ಯ (ಕಡಿಮೆ OCR ನಂಬಿಕೆ)",
+  needsReviewConfHint: "OCR ನಂಬಿಕೆ: {pct}%",
+  confirmMerchantLabel: "ಅಂಗಡಿ",
+  confirmAmountLabel: "ಮೊತ್ತ (₹)",
+  confirmAndSaveBtn: "ದೃಢೀಕರಿಸಿ ಉಳಿಸಿ",
+  lowConfidenceCreatedToast: "ಮಸುಕಾದ ಮಾದರಿ ರಸೀದಿ ಸೇರಿಸಲಾಗಿದೆ — ಕೆಳಗೆ ತಿದ್ದುಪಡಿ ಮಾಡಿ ದೃಢೀಕರಿಸಿ.",
+  expenseConfirmedToast: "{amount} ವೆಚ್ಚ ದೃಢೀಕರಿಸಲಾಗಿದೆ — ಬಜೆಟ್ ಮತ್ತು ಸ್ಟ್ರೀಕ್ ನವೀಕರಿಸಲಾಗಿದೆ.",
+
   footerText: "Sarvam AI ಹ್ಯಾಕಥಾನ್ • ಹಣ ಉಳಿಸಿ • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -1070,6 +1149,19 @@ const mlIN: TranslationKeys = {
   verdictApproved: "അംഗീകരിച്ചു",
   verdictDenied: "നിരസിച്ചു",
   copiumScoreLabel: "ഒഴികഴിവ് സ്കോർ (Copium)",
+
+  nightlyAuditBtn: "🌙 രാത്രി വോയ്‌സ് ഓഡിറ്റ്",
+  intentNightlyAudit: "രാത്രി ഓഡിറ്റ്",
+  copyRoastBtn: "റോസ്റ്റ് പകർത്തുക",
+  copyVerdictBtn: "വിധി പകർത്തുക",
+  testLowConfidenceBtn: "കുറഞ്ഞ വിശ്വാസ്യത പരിശോധന",
+  needsReviewBannerTitle: "പരിശോധന ആവശ്യമാണ് (കുറഞ്ഞ OCR വിശ്വാസ്യത)",
+  needsReviewConfHint: "OCR വിശ്വാസ്യത: {pct}%",
+  confirmMerchantLabel: "കട",
+  confirmAmountLabel: "തുക (₹)",
+  confirmAndSaveBtn: "സ്ഥിരീകരിച്ച് സേവ് ചെയ്യുക",
+  lowConfidenceCreatedToast: "മങ്ങിയ സാമ്പിൾ രസീത് ചേർത്തു — താഴെ തിരുത്തി സ്ഥിരീകരിക്കുക.",
+  expenseConfirmedToast: "{amount} ചെലവ് സ്ഥിരീകരിച്ചു — ബജറ്റും സ്ട്രീക്കും പുതുക്കി.",
 
   footerText: "Sarvam AI ഹാക്കത്തോൺ • പണം ലാഭിക്കുക • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -1221,6 +1313,19 @@ const mrIN: TranslationKeys = {
   verdictDenied: "नामंजूर",
   copiumScoreLabel: "बहाणा स्कोर (Copium)",
 
+  nightlyAuditBtn: "🌙 रात्रीचे व्हॉइस ऑडिट",
+  intentNightlyAudit: "रात्रीचे ऑडिट",
+  copyRoastBtn: "रोस्ट कॉपी करा",
+  copyVerdictBtn: "निकाल कॉपी करा",
+  testLowConfidenceBtn: "कमी-विश्वास पुनरावलोकन चाचणी",
+  needsReviewBannerTitle: "तपासणी आवश्यक (कमी OCR विश्वास)",
+  needsReviewConfHint: "OCR विश्वास: {pct}%",
+  confirmMerchantLabel: "दुकान",
+  confirmAmountLabel: "रक्कम (₹)",
+  confirmAndSaveBtn: "निश्चित करून जतन करा",
+  lowConfidenceCreatedToast: "अस्पष्ट नमुना पावती जोडली — खाली दुरुस्त करून निश्चित करा.",
+  expenseConfirmedToast: "{amount} खर्च निश्चित झाला — बजेट आणि स्ट्रीक अपडेट झाले.",
+
   footerText: "Sarvam AI हॅकाथॉन • पैसे वाचवा • Document AI, Saaras v4, Prism, 105B आणि Bulbul v4 Flash",
 };
 
@@ -1370,6 +1475,19 @@ const bnIN: TranslationKeys = {
   verdictApproved: "অনুমোদিত",
   verdictDenied: "প্রত্যাখ্যাত",
   copiumScoreLabel: "অজুহাত স্কোর (Copium)",
+
+  nightlyAuditBtn: "🌙 রাতের ভয়েস অডিট",
+  intentNightlyAudit: "রাতের অডিট",
+  copyRoastBtn: "রোস্ট কপি করুন",
+  copyVerdictBtn: "রায় কপি করুন",
+  testLowConfidenceBtn: "কম-আস্থা পর্যালোচনা পরীক্ষা",
+  needsReviewBannerTitle: "পর্যালোচনা প্রয়োজন (কম OCR আস্থা)",
+  needsReviewConfHint: "OCR আস্থা: {pct}%",
+  confirmMerchantLabel: "দোকান",
+  confirmAmountLabel: "পরিমাণ (₹)",
+  confirmAndSaveBtn: "নিশ্চিত ও সংরক্ষণ",
+  lowConfidenceCreatedToast: "অস্পষ্ট নমুনা রসিদ যোগ হয়েছে — নিচে সম্পাদনা করে নিশ্চিত করুন।",
+  expenseConfirmedToast: "{amount} খরচ নিশ্চিত হয়েছে — বাজেট ও স্ট্রিক আপডেট হয়েছে।",
 
   footerText: "Sarvam AI হ্যাকাথন • টাকা বাঁচান • Document AI, Saaras v4, Prism, 105B ও Bulbul v4 Flash",
 };
@@ -1521,6 +1639,19 @@ const guIN: TranslationKeys = {
   verdictDenied: "નામંજૂર",
   copiumScoreLabel: "બહાના સ્કોર (Copium)",
 
+  nightlyAuditBtn: "🌙 રાત્રિ વૉઇસ ઑડિટ",
+  intentNightlyAudit: "રાત્રિ ઑડિટ",
+  copyRoastBtn: "રોસ્ટ કૉપિ કરો",
+  copyVerdictBtn: "ચુકાદો કૉપિ કરો",
+  testLowConfidenceBtn: "ઓછા-વિશ્વાસ સમીક્ષા ટેસ્ટ",
+  needsReviewBannerTitle: "સમીક્ષા જરૂરી (ઓછો OCR વિશ્વાસ)",
+  needsReviewConfHint: "OCR વિશ્વાસ: {pct}%",
+  confirmMerchantLabel: "દુકાન",
+  confirmAmountLabel: "રકમ (₹)",
+  confirmAndSaveBtn: "પુષ્ટિ કરી સાચવો",
+  lowConfidenceCreatedToast: "ઝાંખી નમૂના રસીદ ઉમેરાઈ — નીચે સુધારી પુષ્ટિ કરો.",
+  expenseConfirmedToast: "{amount} ખર્ચ પુષ્ટિ થયો — બજેટ અને સ્ટ્રીક અપડેટ થયા.",
+
   footerText: "Sarvam AI હેકાથોન • પૈસા બચાવો • Document AI, Saaras v4, Prism, 105B અને Bulbul v4 Flash",
 };
 
@@ -1671,6 +1802,19 @@ const paIN: TranslationKeys = {
   verdictDenied: "ਨਾ-ਮਨਜ਼ੂਰ",
   copiumScoreLabel: "ਬਹਾਨਾ ਸਕੋਰ (Copium)",
 
+  nightlyAuditBtn: "🌙 ਰਾਤ ਦਾ ਵੌਇਸ ਆਡਿਟ",
+  intentNightlyAudit: "ਰਾਤ ਦਾ ਆਡਿਟ",
+  copyRoastBtn: "ਰੋਸਟ ਕਾਪੀ ਕਰੋ",
+  copyVerdictBtn: "ਫ਼ੈਸਲਾ ਕਾਪੀ ਕਰੋ",
+  testLowConfidenceBtn: "ਘੱਟ-ਭਰੋਸਾ ਸਮੀਖਿਆ ਟੈਸਟ",
+  needsReviewBannerTitle: "ਜਾਂਚ ਲੋੜੀਂਦੀ ਹੈ (ਘੱਟ OCR ਭਰੋਸਾ)",
+  needsReviewConfHint: "OCR ਭਰੋਸਾ: {pct}%",
+  confirmMerchantLabel: "ਦੁਕਾਨ",
+  confirmAmountLabel: "ਰਕਮ (₹)",
+  confirmAndSaveBtn: "ਪੱਕਾ ਕਰੋ ਤੇ ਸੰਭਾਲੋ",
+  lowConfidenceCreatedToast: "ਧੁੰਦਲੀ ਨਮੂਨਾ ਰਸੀਦ ਜੋੜੀ ਗਈ — ਹੇਠਾਂ ਸੋਧ ਕੇ ਪੱਕਾ ਕਰੋ।",
+  expenseConfirmedToast: "{amount} ਖਰਚ ਪੱਕਾ ਹੋਇਆ — ਬਜਟ ਅਤੇ ਸਟ੍ਰੀਕ ਅੱਪਡੇਟ ਹੋਏ।",
+
   footerText: "Sarvam AI ਹੈਕਾਥੌਨ • ਪੈਸੇ ਬਚਾਓ • Document AI, Saaras v4, Prism, 105B ਅਤੇ Bulbul v4 Flash",
 };
 
@@ -1820,6 +1964,19 @@ const odIN: TranslationKeys = {
   verdictApproved: "ମଞ୍ଜୁର",
   verdictDenied: "ନାମଞ୍ଜୁର",
   copiumScoreLabel: "ବାହାନା ସ୍କୋର୍ (Copium)",
+
+  nightlyAuditBtn: "🌙 ରାତ୍ରି ଭଏସ୍ ଅଡିଟ୍",
+  intentNightlyAudit: "ରାତ୍ରି ଅଡିଟ୍",
+  copyRoastBtn: "ରୋଷ୍ଟ କପି କରନ୍ତୁ",
+  copyVerdictBtn: "ରାୟ କପି କରନ୍ତୁ",
+  testLowConfidenceBtn: "କମ୍-ବିଶ୍ୱାସ ସମୀକ୍ଷା ଟେଷ୍ଟ",
+  needsReviewBannerTitle: "ସମୀକ୍ଷା ଆବଶ୍ୟକ (କମ୍ OCR ବିଶ୍ୱାସ)",
+  needsReviewConfHint: "OCR ବିଶ୍ୱାସ: {pct}%",
+  confirmMerchantLabel: "ଦୋକାନ",
+  confirmAmountLabel: "ପରିମାଣ (₹)",
+  confirmAndSaveBtn: "ନିଶ୍ଚିତ କରି ସଞ୍ଚୟ କରନ୍ତୁ",
+  lowConfidenceCreatedToast: "ଅସ୍ପଷ୍ଟ ନମୁନା ରସିଦ ଯୋଡ଼ାଗଲା — ତଳେ ସଂଶୋଧନ କରି ନିଶ୍ଚିତ କରନ୍ତୁ।",
+  expenseConfirmedToast: "{amount} ଖର୍ଚ୍ଚ ନିଶ୍ଚିତ ହେଲା — ବଜେଟ୍ ଓ ଷ୍ଟ୍ରିକ୍ ଅପଡେଟ୍ ହେଲା।",
 
   footerText: "Sarvam AI ହ୍ୟାକାଥନ୍ • ଟଙ୍କା ସଞ୍ଚୟ କରନ୍ତୁ • Document AI, Saaras v4, Prism, 105B ଓ Bulbul v4 Flash",
 };

@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BarChart3,
+  Check,
   Clock3,
+  Copy,
   Gavel,
   Globe2,
   Loader2,
   MessageSquareQuote,
   Mic,
+  Moon,
   Send,
   ShieldCheck,
   Sparkles,
@@ -20,13 +23,18 @@ import type {
   LanguageOption,
   PersonaId,
 } from "../types/api";
-import { blobTo16kMonoWav, formatLatency, sanitizeRoastText } from "../utils/audio";
+import {
+  blobTo16kMonoWav,
+  copyTextToClipboard,
+  formatLatency,
+  sanitizeRoastText,
+} from "../utils/audio";
 import { WaveformPlayer } from "./WaveformPlayer";
 
 const MAX_RECORD_SECONDS = 29;
 const MAX_TEXT_CHARS = 400;
 
-export type AssistantDemoAction = "court" | "ask-ledger";
+export type AssistantDemoAction = "court" | "ask-ledger" | "nightly-audit";
 
 interface VoiceAssistantPanelProps {
   t: TranslationKeys;
@@ -40,6 +48,7 @@ interface VoiceAssistantPanelProps {
   onSubmitVoiceOrText: (payload: { file?: File; textQuery?: string }) => Promise<void>;
   onDemoCourt: () => Promise<void>;
   onDemoAskLedger: () => Promise<void>;
+  onNightlyAudit: () => Promise<void>;
   onError: (message: string) => void;
 }
 
@@ -53,6 +62,8 @@ function getIntentLabel(intent: AssistantIntent, t: TranslationKeys): string {
       return t.intentImpulseCourt;
     case "update_budget":
       return t.intentBudgetUpdated;
+    case "nightly_audit":
+      return t.intentNightlyAudit;
   }
 }
 
@@ -77,6 +88,8 @@ function getIntentBadgeClasses(intent: AssistantIntent): string {
       return "border-amber-400/40 bg-amber-500/15 text-amber-200";
     case "update_budget":
       return "border-violet-400/35 bg-violet-500/15 text-violet-200";
+    case "nightly_audit":
+      return "border-indigo-400/40 bg-indigo-500/15 text-indigo-200";
   }
 }
 
@@ -92,12 +105,14 @@ export function VoiceAssistantPanel({
   onSubmitVoiceOrText,
   onDemoCourt,
   onDemoAskLedger,
+  onNightlyAudit,
   onError,
 }: VoiceAssistantPanelProps) {
   const [textQuery, setTextQuery] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [convertingWav, setConvertingWav] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
+  const [copiedReply, setCopiedReply] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -315,6 +330,20 @@ export function VoiceAssistantPanel({
             )}
             <span>{t.demoAskLedgerBtn}</span>
           </button>
+
+          <button
+            type="button"
+            onClick={onNightlyAudit}
+            disabled={isBusy || isRecording}
+            className="indic-text inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/[0.14] px-3 py-1.5 text-xs font-semibold text-indigo-100 transition-all duration-200 hover:border-indigo-300/60 hover:bg-indigo-500/[0.22] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {activeDemo === "nightly-audit" ? (
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-indigo-300" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 shrink-0 text-indigo-300" />
+            )}
+            <span>{t.nightlyAuditBtn}</span>
+          </button>
         </div>
       </div>
 
@@ -441,6 +470,8 @@ export function VoiceAssistantPanel({
                   <Gavel className="h-3.5 w-3.5 shrink-0" />
                 ) : res.intent === "ask_ledger" ? (
                   <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+                ) : res.intent === "nightly_audit" ? (
+                  <Moon className="h-3.5 w-3.5 shrink-0" />
                 ) : res.intent === "update_budget" ? (
                   <Wallet className="h-3.5 w-3.5 shrink-0" />
                 ) : (
@@ -540,19 +571,44 @@ export function VoiceAssistantPanel({
 
           {/* Native-Script Reply + Bulbul v4 Waveform Player */}
           <div className="rounded-xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-black/40 p-4">
-            <div className="flex items-start gap-3">
-              <MessageSquareQuote
-                className={`mt-1 h-5 w-5 shrink-0 ${
-                  isCourt
-                    ? isApproved
-                      ? "text-emerald-400"
-                      : "text-rose-400"
-                    : "text-cyan-400"
-                }`}
-              />
-              <p className="indic-text text-base font-semibold tracking-tight text-white sm:text-lg">
-                {sanitizeRoastText(res.replyText)}
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-3">
+                <MessageSquareQuote
+                  className={`mt-1 h-5 w-5 shrink-0 ${
+                    isCourt
+                      ? isApproved
+                        ? "text-emerald-400"
+                        : "text-rose-400"
+                      : "text-cyan-400"
+                  }`}
+                />
+                <p className="indic-text text-base font-semibold tracking-tight text-white sm:text-lg">
+                  {sanitizeRoastText(res.replyText)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await copyTextToClipboard(sanitizeRoastText(res.replyText));
+                  if (ok) {
+                    setCopiedReply(true);
+                    window.setTimeout(() => setCopiedReply(false), 2000);
+                  }
+                }}
+                className="indic-text inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.1] active:scale-95"
+              >
+                {copiedReply ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    {t.copied}
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5 shrink-0" />
+                    {t.copyVerdictBtn}
+                  </>
+                )}
+              </button>
             </div>
 
             {audioSrc && (

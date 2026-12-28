@@ -4,14 +4,17 @@ import {
   ApiError,
   DEFAULT_PERSONA,
   DEFAULT_USER_ID,
+  confirmExpense,
   fetchExpenses,
   fetchLanguages,
   runDemoAskLedger,
   runDemoCourt,
   runDemoDuplicate,
+  runDemoLowConfidence,
   runDemoReceipt,
   runDemoReset,
   runDemoVoice,
+  runNightlyAudit,
   sendAssistantQuery,
   splitExpense,
   updateBudget,
@@ -41,6 +44,7 @@ import type {
   ActiveEnforcementView,
   AssistantResponse,
   BudgetSummaryResponse,
+  ConfirmExpenseRequest,
   DuplicateReceiptInfo,
   ExpenseResponse,
   LanguageOption,
@@ -125,6 +129,7 @@ export default function App() {
     data: AssistantResponse;
     receivedAt: number;
   } | null>(null);
+  const [testingLowConfidence, setTestingLowConfidence] = useState<boolean>(false);
   const [submittingCapture, setSubmittingCapture] = useState<boolean>(false);
   const [captureSource, setCaptureSource] = useState<"RECEIPT" | "VOICE" | null>(null);
   const [budgetSaving, setBudgetSaving] = useState<boolean>(false);
@@ -346,6 +351,23 @@ export default function App() {
     }
   };
 
+  const handleNightlyAudit = async () => {
+    setAssistantBusy(true);
+    setAssistantDemo("nightly-audit");
+    setErrorBanner(null);
+    startSlowTimer();
+    try {
+      const res = await runNightlyAudit(selectedLanguage, selectedPersona, DEFAULT_USER_ID);
+      await applyAssistantResult(res);
+    } catch (err) {
+      setErrorBanner(localizedError(err, t));
+    } finally {
+      clearSlowTimer();
+      setAssistantDemo(null);
+      setAssistantBusy(false);
+    }
+  };
+
   const handleDemoReceipt = async () => {
     setActiveDemo("receipt");
     setErrorBanner(null);
@@ -476,6 +498,43 @@ export default function App() {
     }
   };
 
+  const handleConfirmExpense = async (
+    id: number,
+    payload: ConfirmExpenseRequest
+  ): Promise<boolean> => {
+    setErrorBanner(null);
+    try {
+      const res = await confirmExpense(id, payload);
+      setBudget(res.budget);
+      setStreak(res.streak);
+      setExpenses((curr) => curr.map((item) => (item.id === id ? res.expense : item)));
+      setActiveEnforcement((curr) =>
+        curr && curr.expense.id === id ? { ...curr, expense: res.expense } : curr
+      );
+      showToast(tFormat(t.expenseConfirmedToast, { amount: formatInr(res.expense.amountInr) }));
+      return true;
+    } catch (err) {
+      setErrorBanner(localizedError(err, t));
+      return false;
+    }
+  };
+
+  const handleTestLowConfidence = async () => {
+    setTestingLowConfidence(true);
+    setErrorBanner(null);
+    try {
+      const res = await runDemoLowConfidence(DEFAULT_USER_ID);
+      setBudget(res.budget);
+      setStreak(res.streak);
+      await refreshExpenses(false);
+      showToast(t.lowConfidenceCreatedToast);
+    } catch (err) {
+      setErrorBanner(localizedError(err, t));
+    } finally {
+      setTestingLowConfidence(false);
+    }
+  };
+
   const loadingSource: "RECEIPT" | "VOICE" | null =
     activeDemo === "receipt"
       ? "RECEIPT"
@@ -582,6 +641,7 @@ export default function App() {
           onSubmitVoiceOrText={handleAssistantSubmit}
           onDemoCourt={handleDemoCourt}
           onDemoAskLedger={handleDemoAskLedger}
+          onNightlyAudit={handleNightlyAudit}
           onError={setErrorBanner}
         />
 
@@ -612,7 +672,10 @@ export default function App() {
           t={t}
           expenses={expenses}
           loading={loadingFeed}
+          testingLowConfidence={testingLowConfidence}
           onSplitExpense={handleSplitExpense}
+          onConfirmExpense={handleConfirmExpense}
+          onTestLowConfidence={handleTestLowConfidence}
         />
 
         <footer className="indic-text pb-4 pt-2 text-center text-[11px] tracking-wide text-slate-500">

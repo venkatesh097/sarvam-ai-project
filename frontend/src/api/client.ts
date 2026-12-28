@@ -1,6 +1,8 @@
 import type {
   AssistantResponse,
   BudgetSummaryResponse,
+  ConfirmExpenseRequest,
+  ConfirmExpenseResponse,
   DemoResetResponse,
   ExpenseListResponse,
   LanguagesResponse,
@@ -162,6 +164,37 @@ export function splitExpense(
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
+  });
+}
+
+export function confirmExpense(
+  id: number,
+  request: ConfirmExpenseRequest
+): Promise<ConfirmExpenseResponse> {
+  return requestJson<ConfirmExpenseResponse>(`/api/expenses/${id}/confirm`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+}
+
+export function runDemoLowConfidence(
+  userId = DEFAULT_USER_ID
+): Promise<ConfirmExpenseResponse> {
+  const params = new URLSearchParams({ userId });
+  return requestJson<ConfirmExpenseResponse>(`/api/demo/low-confidence?${params.toString()}`, {
+    method: "POST",
+  });
+}
+
+export function runNightlyAudit(
+  languageCode: string,
+  persona: PersonaId,
+  userId = DEFAULT_USER_ID
+): Promise<AssistantResponse> {
+  const params = new URLSearchParams({ userId, languageCode, persona });
+  return requestJson<AssistantResponse>(`/api/audit/nightly?${params.toString()}`, {
+    method: "POST",
   });
 }
 
