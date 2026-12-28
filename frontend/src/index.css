@@ -242,12 +242,23 @@ audio {
   color-scheme: dark;
 }
 
-/* Keep the floating Sarvam Voice Agent launcher above glass cards without causing overflow */
+/* Pin the floating Sarvam Voice Agent host to the bottom-right viewport corner without double-offsetting or clipping Shadow DOM fixed UI */
 sarvam-widget {
-  position: relative;
-  z-index: 40;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  z-index: 50;
   color-scheme: dark;
-  max-width: 100vw;
+}
+
+@media (max-width: 640px) {
+  sarvam-widget {
+    right: 16px;
+    bottom: 16px;
+  }
 }
 
 /* Subtle dark scrollbars */
