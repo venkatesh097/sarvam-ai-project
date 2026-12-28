@@ -26,14 +26,14 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
     private static final String PERMISSIONS_POLICY = "microphone=(self)";
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+            "script-src 'self' blob:",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com data:",
             "img-src 'self' data: blob: https://*.sarvam.ai",
             "media-src 'self' data: blob: https://*.sarvam.ai",
-            "connect-src 'self' https://apps.sarvam.ai https://*.sarvam.ai wss://*.sarvam.ai https://*.livekit.cloud wss://*.livekit.cloud https://cdn.jsdelivr.net",
+            "connect-src 'self' https://apps.sarvam.ai https://*.sarvam.ai wss://*.sarvam.ai https://*.livekit.cloud wss://*.livekit.cloud",
             "frame-src 'self' https://apps.sarvam.ai https://*.sarvam.ai",
-            "worker-src 'self' blob:"
+            "worker-src 'self' blob: data:"
     );
 
     private final ConcurrentHashMap<String, Deque<Long>> requestWindows = new ConcurrentHashMap<>();

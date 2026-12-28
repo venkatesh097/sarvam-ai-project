@@ -28,6 +28,7 @@ import { EnforcementCard } from "./components/EnforcementCard";
 import { ExpenseFeed } from "./components/ExpenseFeed";
 import { HeroKpiStrip } from "./components/HeroKpiStrip";
 import { JudgeModeBanner, type DemoAction } from "./components/JudgeModeBanner";
+import { LiveCallWidget } from "./components/LiveCallWidget";
 import {
   VoiceAssistantPanel,
   type AssistantDemoAction,
@@ -553,6 +554,7 @@ export default function App() {
       : 0;
 
   return (
+    <>
     <div className="relative min-h-screen overflow-x-hidden px-3 py-4 sm:px-5 sm:py-5 lg:px-8">
       <div className="canvas-texture" aria-hidden="true" />
       <div className="relative z-10 mx-auto max-w-7xl space-y-4">
@@ -683,5 +685,7 @@ export default function App() {
         </footer>
       </div>
     </div>
+    <LiveCallWidget t={t} selectedLanguage={selectedLanguage} />
+    </>
   );
 }

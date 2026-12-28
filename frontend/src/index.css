@@ -242,25 +242,6 @@ audio {
   color-scheme: dark;
 }
 
-/* Pin the floating Sarvam Voice Agent host to the bottom-right viewport corner without double-offsetting or clipping Shadow DOM fixed UI */
-sarvam-widget {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  width: 0;
-  height: 0;
-  overflow: visible;
-  z-index: 50;
-  color-scheme: dark;
-}
-
-@media (max-width: 640px) {
-  sarvam-widget {
-    right: 16px;
-    bottom: 16px;
-  }
-}
-
 /* Subtle dark scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

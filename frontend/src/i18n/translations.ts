@@ -184,6 +184,27 @@ export interface TranslationKeys {
   lowConfidenceCreatedToast: string;
   expenseConfirmedToast: string;
 
+  // Live Voice Agent Call Widget (Day 4 Phase 2)
+  liveCallButton: string;
+  liveCallReady: string;
+  liveCallConnecting: string;
+  liveCallListening: string;
+  liveCallSpeaking: string;
+  liveCallMuted: string;
+  liveCallEnded: string;
+  liveCallMute: string;
+  liveCallUnmute: string;
+  liveCallEnd: string;
+  liveCallStartAgain: string;
+  liveCallYou: string;
+  liveCallEnforcer: string;
+  liveCallEmptyHint: string;
+  liveCallErrMicDenied: string;
+  liveCallErrNoMic: string;
+  liveCallErrNotConfigured: string;
+  liveCallErrAgentUnavailable: string;
+  liveCallErrGeneric: string;
+
   // Footer
   footerText: string;
 }
@@ -348,6 +369,26 @@ const enIN: TranslationKeys = {
   lowConfidenceCreatedToast: "Low-confidence sample receipt added — edit & confirm it below.",
   expenseConfirmedToast: "Expense confirmed at {amount} — budget & streak updated.",
 
+  liveCallButton: "Call Enforcer",
+  liveCallReady: "Ready",
+  liveCallConnecting: "Connecting…",
+  liveCallListening: "Listening…",
+  liveCallSpeaking: "Speaking…",
+  liveCallMuted: "Muted",
+  liveCallEnded: "Ended",
+  liveCallMute: "Mute",
+  liveCallUnmute: "Unmute",
+  liveCallEnd: "End Call",
+  liveCallStartAgain: "Start Call",
+  liveCallYou: "You",
+  liveCallEnforcer: "Enforcer",
+  liveCallEmptyHint: "Speak naturally—live transcript appears here.",
+  liveCallErrMicDenied: "Microphone permission blocked. Allow mic access in your browser and try again.",
+  liveCallErrNoMic: "No microphone found. Please connect a mic and retry.",
+  liveCallErrNotConfigured: "Live voice agent is not configured on this server (missing SARVAM_VOICE_AGENT_API_KEY).",
+  liveCallErrAgentUnavailable: "Voice agent unavailable—verify the agent has a committed version.",
+  liveCallErrGeneric: "Could not connect to the live voice agent. Please try again.",
+
   footerText: "Sarvam AI Year-End Hackathon • Save More Money • Powered by Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -510,6 +551,26 @@ const hiIN: TranslationKeys = {
   confirmAndSaveBtn: "पुष्टि करें और सहेजें",
   lowConfidenceCreatedToast: "कम-भरोसा सैंपल रसीद जोड़ी गई — नीचे संपादित कर पुष्टि करें।",
   expenseConfirmedToast: "{amount} पर खर्च पक्का हुआ — बजट और स्ट्रीक अपडेट हो गए।",
+
+  liveCallButton: "एन्फोर्सर को कॉल करें",
+  liveCallReady: "तैयार",
+  liveCallConnecting: "कनेक्ट हो रहा है…",
+  liveCallListening: "सुन रहा है…",
+  liveCallSpeaking: "बोल रहा है…",
+  liveCallMuted: "म्यूट",
+  liveCallEnded: "समाप्त",
+  liveCallMute: "म्यूट करें",
+  liveCallUnmute: "अनम्यूट करें",
+  liveCallEnd: "कॉल समाप्त",
+  liveCallStartAgain: "कॉल शुरू करें",
+  liveCallYou: "आप",
+  liveCallEnforcer: "एन्फोर्सर",
+  liveCallEmptyHint: "बोलना शुरू करें—लाइव ट्रांसक्रिप्ट यहाँ दिखेगा।",
+  liveCallErrMicDenied: "माइक अनुमति अवरुद्ध है। ब्राउज़र में अनुमति देकर दोबारा कोशिश करें।",
+  liveCallErrNoMic: "कोई माइक्रोफ़ोन नहीं मिला। कृपया माइक जोड़कर पुनः प्रयास करें।",
+  liveCallErrNotConfigured: "सर्वर पर लाइव वॉइस एजेंट कॉन्फ़िगर नहीं है (SARVAM_VOICE_AGENT_API_KEY अनुपस्थित)।",
+  liveCallErrAgentUnavailable: "वॉइस एजेंट उपलब्ध नहीं—कृपया जांचें कि एजेंट का कमिटेड वर्शन मौजूद है।",
+  liveCallErrGeneric: "लाइव वॉइस एजेंट से कनेक्ट नहीं हो सका। कृपया पुनः प्रयास करें।",
 
   footerText: "Sarvam AI ईयर-एंड हैकाथॉन • पैसे बचाएँ • Document AI, Saaras v4, Prism, 105B और Bulbul v4 Flash द्वारा संचालित",
 };
@@ -674,6 +735,26 @@ const taIN: TranslationKeys = {
   lowConfidenceCreatedToast: "மங்கலான மாதிரி ரசீது சேர்க்கப்பட்டது — கீழே திருத்தி உறுதிப்படுத்தவும்.",
   expenseConfirmedToast: "{amount} செலவு உறுதிப்படுத்தப்பட்டது — பட்ஜெட் புதுப்பிக்கப்பட்டது.",
 
+  liveCallButton: "காவலனை அழைக்கவும்",
+  liveCallReady: "தயார்",
+  liveCallConnecting: "இணைக்கிறது…",
+  liveCallListening: "கேட்கிறது…",
+  liveCallSpeaking: "பேசுகிறது…",
+  liveCallMuted: "ஒலியடக்கம்",
+  liveCallEnded: "முடிந்தது",
+  liveCallMute: "மியூட்",
+  liveCallUnmute: "அன்மியூட்",
+  liveCallEnd: "அழைப்பை முடி",
+  liveCallStartAgain: "அழைப்பைத் தொடங்கு",
+  liveCallYou: "நீங்கள்",
+  liveCallEnforcer: "காவலன்",
+  liveCallEmptyHint: "பேசுங்கள்—நேரடி உரை இங்கே தோன்றும்.",
+  liveCallErrMicDenied: "மைக் அனுமதி மறுக்கப்பட்டது. உலாவியில் அனுமதித்து மீண்டும் முயலவும்.",
+  liveCallErrNoMic: "மைக்ரோஃபோன் கிடைக்கவில்லை. மைக்கை இணைத்து மீண்டும் முயலவும்.",
+  liveCallErrNotConfigured: "இந்த சேவையகத்தில் நேரடி குரல் முகவர் அமைக்கப்படவில்லை (SARVAM_VOICE_AGENT_API_KEY இல்லை).",
+  liveCallErrAgentUnavailable: "குரல் முகவர் கிடைக்கவில்லை—கமிட் செய்யப்பட்ட பதிப்பு உள்ளதா எனச் சரிபார்க்கவும்.",
+  liveCallErrGeneric: "நேரடி குரல் முகவருடன் இணைக்க முடியவில்லை. மீண்டும் முயலவும்.",
+
   footerText: "Sarvam AI ஹேக்கத்தான் • பணத்தைச் சேமியுங்கள் • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -836,6 +917,26 @@ const teIN: TranslationKeys = {
   confirmAndSaveBtn: "నిర్ధారించి సేవ్ చేయి",
   lowConfidenceCreatedToast: "తక్కువ-నమ్మకం నమూనా రసీదు జోడించబడింది — క్రింద సవరించి నిర్ధారించండి.",
   expenseConfirmedToast: "{amount} ఖర్చు నిర్ధారించబడింది — బడ్జెట్ & స్ట్రీక్ అప్‌డేట్ అయ్యాయి.",
+
+  liveCallButton: "రక్షకుడికి కాల్ చేయండి",
+  liveCallReady: "సిద్ధం",
+  liveCallConnecting: "కనెక్ట్ అవుతోంది…",
+  liveCallListening: "వింటోంది…",
+  liveCallSpeaking: "మాట్లాడుతోంది…",
+  liveCallMuted: "మ్యూట్",
+  liveCallEnded: "ముగిసింది",
+  liveCallMute: "మ్యూట్",
+  liveCallUnmute: "అన్‌మ్యూట్",
+  liveCallEnd: "కాల్ ముగించు",
+  liveCallStartAgain: "కాల్ ప్రారంభించు",
+  liveCallYou: "మీరు",
+  liveCallEnforcer: "రక్షకుడు",
+  liveCallEmptyHint: "మాట్లాడండి—లైవ్ ట్రాన్స్‌క్రిప్ట్ ఇక్కడ కనిపిస్తుంది.",
+  liveCallErrMicDenied: "మైక్ అనుమతి బ్లాక్ చేయబడింది. బ్రౌజర్‌లో అనుమతి ఇచ్చి మళ్లీ ప్రయత్నించండి.",
+  liveCallErrNoMic: "మైక్రోఫోన్ కనుగొనబడలేదు. దయచేసి మైక్ కనెక్ట్ చేయండి.",
+  liveCallErrNotConfigured: "సర్వర్‌లో లైవ్ వాయిస్ ఏజెంట్ కాన్ఫిగర్ కాలేదు (SARVAM_VOICE_AGENT_API_KEY లేదు).",
+  liveCallErrAgentUnavailable: "వాయిస్ ఏజెంట్ అందుబాటులో లేదు—కమిట్ చేసిన వెర్షన్ ఉందో తనిఖీ చేయండి.",
+  liveCallErrGeneric: "లైవ్ వాయిస్ ఏజెంట్‌కు కనెక్ట్ కాలేకపోయింది. మళ్లీ ప్రయత్నించండి.",
 
   footerText: "Sarvam AI హ్యాకథాన్ • డబ్బు ఆదా చేయండి • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -1000,6 +1101,26 @@ const knIN: TranslationKeys = {
   lowConfidenceCreatedToast: "ಮಸುಕಾದ ಮಾದರಿ ರಸೀದಿ ಸೇರಿಸಲಾಗಿದೆ — ಕೆಳಗೆ ತಿದ್ದುಪಡಿ ಮಾಡಿ ದೃಢೀಕರಿಸಿ.",
   expenseConfirmedToast: "{amount} ವೆಚ್ಚ ದೃಢೀಕರಿಸಲಾಗಿದೆ — ಬಜೆಟ್ ಮತ್ತು ಸ್ಟ್ರೀಕ್ ನವೀಕರಿಸಲಾಗಿದೆ.",
 
+  liveCallButton: "ಕಾವಲುಗಾರನಿಗೆ ಕರೆ ಮಾಡಿ",
+  liveCallReady: "ಸಿದ್ಧ",
+  liveCallConnecting: "ಸಂಪರ್ಕಿಸುತ್ತಿದೆ…",
+  liveCallListening: "ಕೇಳುತ್ತಿದೆ…",
+  liveCallSpeaking: "ಮಾತನಾಡುತ್ತಿದೆ…",
+  liveCallMuted: "ಮ್ಯೂಟ್",
+  liveCallEnded: "ಮುಗಿದಿದೆ",
+  liveCallMute: "ಮ್ಯೂಟ್",
+  liveCallUnmute: "ಅನ್‌ಮ್ಯೂಟ್",
+  liveCallEnd: "ಕರೆ ಮುಗಿಸಿ",
+  liveCallStartAgain: "ಕರೆ ಪ್ರಾರಂಭಿಸಿ",
+  liveCallYou: "ನೀವು",
+  liveCallEnforcer: "ಕಾವಲುಗಾರ",
+  liveCallEmptyHint: "ಮಾತನಾಡಿ—ಲೈವ್ ಪಠ್ಯ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+  liveCallErrMicDenied: "ಮೈಕ್ ಅನುಮತಿ ತಡೆಯಲಾಗಿದೆ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  liveCallErrNoMic: "ಮೈಕ್ರೊಫೋನ್ ಪತ್ತೆಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಮೈಕ್ ಸಂಪರ್ಕಿಸಿ.",
+  liveCallErrNotConfigured: "ಸರ್ವರ್‌ನಲ್ಲಿ ಲೈವ್ ವಾಯ್ಸ್ ಏಜೆಂಟ್ ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ (SARVAM_VOICE_AGENT_API_KEY ಇಲ್ಲ).",
+  liveCallErrAgentUnavailable: "ವಾಯ್ಸ್ ಏಜೆಂಟ್ ಲಭ್ಯವಿಲ್ಲ—ಕಮಿಟ್ ಆದ ಆವೃತ್ತಿ ಇದೆಯೇ ಪರಿಶೀಲಿಸಿ.",
+  liveCallErrGeneric: "ಲೈವ್ ವಾಯ್ಸ್ ಏಜೆಂಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+
   footerText: "Sarvam AI ಹ್ಯಾಕಥಾನ್ • ಹಣ ಉಳಿಸಿ • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -1162,6 +1283,26 @@ const mlIN: TranslationKeys = {
   confirmAndSaveBtn: "സ്ഥിരീകരിച്ച് സേവ് ചെയ്യുക",
   lowConfidenceCreatedToast: "മങ്ങിയ സാമ്പിൾ രസീത് ചേർത്തു — താഴെ തിരുത്തി സ്ഥിരീകരിക്കുക.",
   expenseConfirmedToast: "{amount} ചെലവ് സ്ഥിരീകരിച്ചു — ബജറ്റും സ്ട്രീക്കും പുതുക്കി.",
+
+  liveCallButton: "കാവൽക്കാരനെ വിളിക്കുക",
+  liveCallReady: "തയ്യാർ",
+  liveCallConnecting: "ബന്ധിപ്പിക്കുന്നു…",
+  liveCallListening: "കേൾക്കുന്നു…",
+  liveCallSpeaking: "സംസാരിക്കുന്നു…",
+  liveCallMuted: "മ്യൂട്ട്",
+  liveCallEnded: "അവസാനിച്ചു",
+  liveCallMute: "മ്യൂട്ട്",
+  liveCallUnmute: "അൺമ്യൂട്ട്",
+  liveCallEnd: "കോൾ അവസാനിപ്പിക്കുക",
+  liveCallStartAgain: "കോൾ ആരംഭിക്കുക",
+  liveCallYou: "നിങ്ങൾ",
+  liveCallEnforcer: "എൻഫോഴ്‌സർ",
+  liveCallEmptyHint: "സംസാരിക്കുക—തത്സമയ ലിഖിതം ഇവിടെ കാണാം.",
+  liveCallErrMicDenied: "മൈക്ക് അനുമതി തടഞ്ഞു. ബ്രൗസറിൽ അനുമതി നൽകി വീണ്ടും ശ്രമിക്കുക.",
+  liveCallErrNoMic: "മൈക്രോഫോൺ കണ്ടെത്താനായില്ല. ദയവായി മൈക്ക് ബന്ധിപ്പിക്കുക.",
+  liveCallErrNotConfigured: "സെർവറിൽ ലൈവ് വോയ്‌സ് ഏജന്റ് സജ്ജമാക്കിയിട്ടില്ല (SARVAM_VOICE_AGENT_API_KEY ഇല്ല).",
+  liveCallErrAgentUnavailable: "വോയ്‌സ് ഏജന്റ് ലഭ്യമല്ല—കമ്മിറ്റ് ചെയ്ത പതിപ്പ് ഉണ്ടോയെന്ന് പരിശോധിക്കുക.",
+  liveCallErrGeneric: "ലൈവ് വോയ്‌സ് ഏജന്റുമായി ബന്ധിപ്പിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.",
 
   footerText: "Sarvam AI ഹാക്കത്തോൺ • പണം ലാഭിക്കുക • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -1326,6 +1467,26 @@ const mrIN: TranslationKeys = {
   lowConfidenceCreatedToast: "अस्पष्ट नमुना पावती जोडली — खाली दुरुस्त करून निश्चित करा.",
   expenseConfirmedToast: "{amount} खर्च निश्चित झाला — बजेट आणि स्ट्रीक अपडेट झाले.",
 
+  liveCallButton: "एन्फोर्सरला कॉल करा",
+  liveCallReady: "तयार",
+  liveCallConnecting: "जोडत आहे…",
+  liveCallListening: "ऐकत आहे…",
+  liveCallSpeaking: "बोलत आहे…",
+  liveCallMuted: "म्यूट",
+  liveCallEnded: "संपले",
+  liveCallMute: "म्यूट करा",
+  liveCallUnmute: "अनम्यूट करा",
+  liveCallEnd: "कॉल समाप्त",
+  liveCallStartAgain: "कॉल सुरू करा",
+  liveCallYou: "तुम्ही",
+  liveCallEnforcer: "एन्फोर्सर",
+  liveCallEmptyHint: "बोलायला सुरुवात करा—लाईव्ह मजकूर इथे दिसेल.",
+  liveCallErrMicDenied: "माइक परवानगी अवरोधित आहे. ब्राउझरमध्ये परवानगी देऊन पुन्हा प्रयत्न करा.",
+  liveCallErrNoMic: "मायक्रोफोन सापडला नाही. कृपया माइक जोडून पुन्हा प्रयत्न करा.",
+  liveCallErrNotConfigured: "सर्व्हरवर लाईव्ह व्हॉइस एजंट सेट नाही (SARVAM_VOICE_AGENT_API_KEY गहाळ).",
+  liveCallErrAgentUnavailable: "व्हॉइस एजंट उपलब्ध नाही—कमिट केलेली आवृत्ती तपासा.",
+  liveCallErrGeneric: "लाईव्ह व्हॉइस एजंटशी संपर्क साधता आला नाही. पुन्हा प्रयत्न करा.",
+
   footerText: "Sarvam AI हॅकाथॉन • पैसे वाचवा • Document AI, Saaras v4, Prism, 105B आणि Bulbul v4 Flash",
 };
 
@@ -1488,6 +1649,26 @@ const bnIN: TranslationKeys = {
   confirmAndSaveBtn: "নিশ্চিত ও সংরক্ষণ",
   lowConfidenceCreatedToast: "অস্পষ্ট নমুনা রসিদ যোগ হয়েছে — নিচে সম্পাদনা করে নিশ্চিত করুন।",
   expenseConfirmedToast: "{amount} খরচ নিশ্চিত হয়েছে — বাজেট ও স্ট্রিক আপডেট হয়েছে।",
+
+  liveCallButton: "এনফোর্সারকে কল করুন",
+  liveCallReady: "প্রস্তুত",
+  liveCallConnecting: "সংযুক্ত হচ্ছে…",
+  liveCallListening: "শুনছে…",
+  liveCallSpeaking: "বলছে…",
+  liveCallMuted: "মিউট",
+  liveCallEnded: "শেষ",
+  liveCallMute: "মিউট",
+  liveCallUnmute: "আনমিউট",
+  liveCallEnd: "কল শেষ করুন",
+  liveCallStartAgain: "কল শুরু করুন",
+  liveCallYou: "আপনি",
+  liveCallEnforcer: "এনফোর্সার",
+  liveCallEmptyHint: "কথা বলুন—লাইভ ট্রান্সক্রিপ্ট এখানে দেখা যাবে।",
+  liveCallErrMicDenied: "মাইক্রোফোনের অনুমতি বন্ধ আছে। ব্রাউজারে অনুমতি দিয়ে আবার চেষ্টা করুন।",
+  liveCallErrNoMic: "কোনো মাইক্রোফোন পাওয়া যায়নি। দয়া করে মাইক সংযুক্ত করুন।",
+  liveCallErrNotConfigured: "সার্ভারে লাইভ ভয়েস এজেন্ট কনফিগার করা নেই (SARVAM_VOICE_AGENT_API_KEY অনুপস্থিত)।",
+  liveCallErrAgentUnavailable: "ভয়েস এজেন্ট উপলব্ধ নয়—কমিট করা সংস্করণ আছে কি না যাচাই করুন।",
+  liveCallErrGeneric: "লাইভ ভয়েস এজেন্টে সংযোগ করা যায়নি। আবার চেষ্টা করুন।",
 
   footerText: "Sarvam AI হ্যাকাথন • টাকা বাঁচান • Document AI, Saaras v4, Prism, 105B ও Bulbul v4 Flash",
 };
@@ -1652,6 +1833,26 @@ const guIN: TranslationKeys = {
   lowConfidenceCreatedToast: "ઝાંખી નમૂના રસીદ ઉમેરાઈ — નીચે સુધારી પુષ્ટિ કરો.",
   expenseConfirmedToast: "{amount} ખર્ચ પુષ્ટિ થયો — બજેટ અને સ્ટ્રીક અપડેટ થયા.",
 
+  liveCallButton: "એન્ફોર્સરને કૉલ કરો",
+  liveCallReady: "તૈયાર",
+  liveCallConnecting: "જોડાઈ રહ્યું છે…",
+  liveCallListening: "સાંભળી રહ્યું છે…",
+  liveCallSpeaking: "બોલી રહ્યું છે…",
+  liveCallMuted: "મ્યૂટ",
+  liveCallEnded: "પૂર્ણ",
+  liveCallMute: "મ્યૂટ",
+  liveCallUnmute: "અનમ્યૂટ",
+  liveCallEnd: "કૉલ સમાપ્ત",
+  liveCallStartAgain: "કૉલ શરૂ કરો",
+  liveCallYou: "તમે",
+  liveCallEnforcer: "એન્ફોર્સર",
+  liveCallEmptyHint: "બોલવાનું શરૂ કરો—લાઇવ લખાણ અહીં દેખાશે.",
+  liveCallErrMicDenied: "માઇકની પરવાનગી અવરોધિત છે. બ્રાઉઝરમાં પરવાનગી આપી ફરી પ્રયાસ કરો.",
+  liveCallErrNoMic: "કોઈ માઇક્રોફોન મળ્યું નથી. કૃપા કરીને માઇક જોડો.",
+  liveCallErrNotConfigured: "સર્વર પર લાઇવ વૉઇસ એજન્ટ સેટ નથી (SARVAM_VOICE_AGENT_API_KEY ખૂટે છે).",
+  liveCallErrAgentUnavailable: "વૉઇસ એજન્ટ ઉપલબ્ધ નથી—કમિટ થયેલ વર્ઝન તપાસો.",
+  liveCallErrGeneric: "લાઇવ વૉઇસ એજન્ટ સાથે જોડાઈ શકાયું નહીં. ફરી પ્રયાસ કરો.",
+
   footerText: "Sarvam AI હેકાથોન • પૈસા બચાવો • Document AI, Saaras v4, Prism, 105B અને Bulbul v4 Flash",
 };
 
@@ -1815,6 +2016,26 @@ const paIN: TranslationKeys = {
   lowConfidenceCreatedToast: "ਧੁੰਦਲੀ ਨਮੂਨਾ ਰਸੀਦ ਜੋੜੀ ਗਈ — ਹੇਠਾਂ ਸੋਧ ਕੇ ਪੱਕਾ ਕਰੋ।",
   expenseConfirmedToast: "{amount} ਖਰਚ ਪੱਕਾ ਹੋਇਆ — ਬਜਟ ਅਤੇ ਸਟ੍ਰੀਕ ਅੱਪਡੇਟ ਹੋਏ।",
 
+  liveCallButton: "ਐਨਫੋਰਸਰ ਨੂੰ ਕਾਲ ਕਰੋ",
+  liveCallReady: "ਤਿਆਰ",
+  liveCallConnecting: "ਜੁੜ ਰਿਹਾ ਹੈ…",
+  liveCallListening: "ਸੁਣ ਰਿਹਾ ਹੈ…",
+  liveCallSpeaking: "ਬੋਲ ਰਿਹਾ ਹੈ…",
+  liveCallMuted: "ਮਿਊਟ",
+  liveCallEnded: "ਸਮਾਪਤ",
+  liveCallMute: "ਮਿਊਟ",
+  liveCallUnmute: "ਅਨਮਿਊਟ",
+  liveCallEnd: "ਕਾਲ ਬੰਦ ਕਰੋ",
+  liveCallStartAgain: "ਕਾਲ ਸ਼ੁਰੂ ਕਰੋ",
+  liveCallYou: "ਤੁਸੀਂ",
+  liveCallEnforcer: "ਐਨਫੋਰਸਰ",
+  liveCallEmptyHint: "ਬੋਲਣਾ ਸ਼ੁਰੂ ਕਰੋ—ਲਾਈਵ ਲਿਖਤ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।",
+  liveCallErrMicDenied: "ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਬਲੌਕ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦੇ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  liveCallErrNoMic: "ਕੋਈ ਮਾਈਕ੍ਰੋਫੋਨ ਨਹੀਂ ਮਿਲਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਮਾਈਕ ਜੋੜੋ।",
+  liveCallErrNotConfigured: "ਸਰਵਰ ਉੱਤੇ ਲਾਈਵ ਵੌਇਸ ਏਜੰਟ ਸੈੱਟ ਨਹੀਂ ਹੈ (SARVAM_VOICE_AGENT_API_KEY ਗਾਇਬ)।",
+  liveCallErrAgentUnavailable: "ਵੌਇਸ ਏਜੰਟ ਉਪਲਬਧ ਨਹੀਂ—ਕਮਿਟ ਕੀਤਾ ਵਰਜ਼ਨ ਜਾਂਚੋ।",
+  liveCallErrGeneric: "ਲਾਈਵ ਵੌਇਸ ਏਜੰਟ ਨਾਲ ਜੁੜ ਨਹੀਂ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+
   footerText: "Sarvam AI ਹੈਕਾਥੌਨ • ਪੈਸੇ ਬਚਾਓ • Document AI, Saaras v4, Prism, 105B ਅਤੇ Bulbul v4 Flash",
 };
 
@@ -1977,6 +2198,26 @@ const odIN: TranslationKeys = {
   confirmAndSaveBtn: "ନିଶ୍ଚିତ କରି ସଞ୍ଚୟ କରନ୍ତୁ",
   lowConfidenceCreatedToast: "ଅସ୍ପଷ୍ଟ ନମୁନା ରସିଦ ଯୋଡ଼ାଗଲା — ତଳେ ସଂଶୋଧନ କରି ନିଶ୍ଚିତ କରନ୍ତୁ।",
   expenseConfirmedToast: "{amount} ଖର୍ଚ୍ଚ ନିଶ୍ଚିତ ହେଲା — ବଜେଟ୍ ଓ ଷ୍ଟ୍ରିକ୍ ଅପଡେଟ୍ ହେଲା।",
+
+  liveCallButton: "ଏନଫୋର୍ସରଙ୍କୁ କଲ୍ କରନ୍ତୁ",
+  liveCallReady: "ପ୍ରସ୍ତୁତ",
+  liveCallConnecting: "ସଂଯୋଗ ହେଉଛି…",
+  liveCallListening: "ଶୁଣୁଛି…",
+  liveCallSpeaking: "କହୁଛି…",
+  liveCallMuted: "ମ୍ୟୁଟ୍",
+  liveCallEnded: "ସମାପ୍ତ",
+  liveCallMute: "ମ୍ୟୁଟ୍",
+  liveCallUnmute: "ଅନମ୍ୟୁଟ୍",
+  liveCallEnd: "କଲ୍ ଶେଷ କରନ୍ତୁ",
+  liveCallStartAgain: "କଲ୍ ଆରମ୍ଭ କରନ୍ତୁ",
+  liveCallYou: "ଆପଣ",
+  liveCallEnforcer: "ଏନଫୋର୍ସର",
+  liveCallEmptyHint: "କଥା ଆରମ୍ଭ କରନ୍ତୁ—ଲାଇଭ୍ ଲେଖା ଏଠାରେ ଦେଖାଯିବ।",
+  liveCallErrMicDenied: "ମାଇକ୍ ଅନୁମତି ବ୍ଲକ୍ ଅଛି। ବ୍ରାଉଜର୍‌ରେ ଅନୁମତି ଦେଇ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  liveCallErrNoMic: "କୌଣସି ମାଇକ୍ରୋଫୋନ୍ ମିଳିଲା ନାହିଁ। ଦୟାକରି ମାଇକ୍ ଯୋଡ଼ନ୍ତୁ।",
+  liveCallErrNotConfigured: "ସର୍ଭର୍‌ରେ ଲାଇଭ୍ ଭଏସ୍ ଏଜେଣ୍ଟ୍ ସେଟ୍ ନାହିଁ (SARVAM_VOICE_AGENT_API_KEY ନାହିଁ)।",
+  liveCallErrAgentUnavailable: "ଭଏସ୍ ଏଜେଣ୍ଟ୍ ଉପଲବ୍ଧ ନାହିଁ—କମିଟ୍ ହୋଇଥିବା ଭର୍ସନ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
+  liveCallErrGeneric: "ଲାଇଭ୍ ଭଏସ୍ ଏଜେଣ୍ଟ୍ ସହିତ ସଂଯୋଗ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
 
   footerText: "Sarvam AI ହ୍ୟାକାଥନ୍ • ଟଙ୍କା ସଞ୍ଚୟ କରନ୍ତୁ • Document AI, Saaras v4, Prism, 105B ଓ Bulbul v4 Flash",
 };
