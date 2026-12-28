@@ -1,21 +1,48 @@
 @import "tailwindcss";
 
 @theme {
+  --font-display: "Fraunces", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
+    "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
+    "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi",
+    "Noto Sans Oriya", Georgia, serif;
   --font-sans: "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
     "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
     "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi",
     "Noto Sans Oriya", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Inter", "Noto Sans", ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+
+  /* Warm Indian Financial Ledger Palette Tokens */
+  --color-paper: #f6f3ec;
+  --color-paper-well: #f0ece3;
+  --color-surface: #ffffff;
+  --color-ink: #141413;
+  --color-ink-secondary: #44403c;
+  --color-ink-muted: #57534e;
+  --color-forest: #0f5132;
+  --color-forest-hover: #0a3d25;
+  --color-forest-wash: #e8f3ed;
+  --color-teal-ink: #0e7490;
+  --color-teal-wash: #e6f4f7;
+  --color-brass: #b45309;
+  --color-brass-ink: #92400e;
+  --color-brass-wash: #fef3c7;
+  --color-vermilion: #b91c1c;
+  --color-vermilion-wash: #fee2e2;
+  --color-indigo-ink: #3730a3;
+  --color-indigo-wash: #e0e7ff;
 }
 
 @layer base {
   html,
   body {
-    background-color: #070a12;
-    color: #f1f5f9;
+    background-color: #f6f3ec;
+    color: #141413;
     font-family: var(--font-sans);
     line-height: 1.5;
     min-height: 100%;
     overflow-x: hidden;
+    caret-color: #0f5132;
   }
 
   button,
@@ -24,152 +51,187 @@
     line-height: 1.4;
   }
 
+  a {
+    text-underline-offset: 3px;
+  }
+
   :focus-visible {
-    outline: 2px solid #34d399;
+    outline: 2px solid #0f5132;
     outline-offset: 2px;
   }
 
   body {
     position: relative;
-    background-image:
-      radial-gradient(ellipse 75% 42% at 18% -6%, rgba(16, 185, 129, 0.14), transparent 62%),
-      radial-gradient(ellipse 65% 38% at 86% -4%, rgba(6, 182, 212, 0.1), transparent 58%),
-      radial-gradient(ellipse 55% 45% at 50% 108%, rgba(16, 185, 129, 0.05), transparent 60%);
-    background-attachment: fixed;
   }
 }
 
-/* Subtle architectural dot/grid texture layered behind the UI */
-.canvas-texture {
+/* Archival ruled ledger paper ground — whisper-quiet horizontal & column hairlines */
+.ledger-grid {
   pointer-events: none;
   position: fixed;
   inset: 0;
   z-index: 0;
   background-image:
-    radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: 28px 28px, 56px 56px, 56px 56px;
-  mask-image: radial-gradient(ellipse 90% 72% at 50% 15%, #000 35%, transparent 92%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 72% at 50% 15%, #000 35%, transparent 92%);
-  opacity: 0.72;
+    linear-gradient(to bottom, rgba(20, 20, 19, 0.036) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20, 20, 19, 0.022) 1px, transparent 1px);
+  background-size: 48px 32px;
 }
 
-/* Refined obsidian glassmorphism with crisp 1px top-edge highlight */
-.glass-card {
-  background: linear-gradient(
-    180deg,
-    rgba(17, 24, 39, 0.78) 0%,
-    rgba(10, 14, 24, 0.86) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  box-shadow:
-    0 20px 50px -28px rgba(0, 0, 0, 0.92),
-    0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  transition: border-color 200ms ease, box-shadow 250ms ease, background 250ms ease;
+/* Editorial warm-tinted edge whisper only on active over-budget/caution state */
+[data-budget-state="caution"] .ledger-grid {
+  background-image:
+    linear-gradient(to bottom, rgba(180, 83, 9, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20, 20, 19, 0.022) 1px, transparent 1px);
 }
 
-.glass-card-safe {
-  border-color: rgba(16, 185, 129, 0.2);
-  box-shadow:
-    0 22px 54px -30px rgba(16, 185, 129, 0.24),
-    0 20px 50px -28px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(167, 243, 208, 0.14);
+[data-budget-state="danger"] .ledger-grid {
+  background-image:
+    linear-gradient(to bottom, rgba(185, 28, 28, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20, 20, 19, 0.022) 1px, transparent 1px);
 }
 
-.glass-card-caution {
-  background: linear-gradient(
-    180deg,
-    rgba(30, 22, 12, 0.74) 0%,
-    rgba(10, 14, 24, 0.88) 100%
-  );
-  border-color: rgba(245, 158, 11, 0.34);
-  box-shadow:
-    0 24px 60px -30px rgba(245, 158, 11, 0.26),
-    0 20px 50px -28px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(253, 230, 138, 0.18);
+/* Crisp editorial top command bar */
+.ledger-bar {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06);
 }
 
-.glass-card-danger {
-  background: linear-gradient(
-    180deg,
-    rgba(34, 14, 22, 0.78) 0%,
-    rgba(10, 14, 24, 0.88) 100%
-  );
-  border-color: rgba(244, 63, 94, 0.38);
-  box-shadow:
-    0 24px 60px -30px rgba(244, 63, 94, 0.3),
-    0 20px 50px -28px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(254, 205, 211, 0.18);
+/* Primary white archival ledger card — zero blur, razor hairline, tactile 1px shadow */
+.ledger-card {
+  position: relative;
+  overflow: hidden;
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06);
+  transition: border-color 200ms ease, background-color 200ms ease;
 }
 
+.ledger-card-safe {
+  border-color: rgba(15, 81, 50, 0.28);
+  border-top: 3px solid #0f5132;
+}
+
+.ledger-card-caution {
+  border-color: rgba(180, 83, 9, 0.36);
+  border-top: 3px solid #b45309;
+  background-color: #fffdf7;
+}
+
+.ledger-card-danger {
+  border-color: rgba(185, 28, 28, 0.36);
+  border-top: 3px solid #b91c1c;
+  background-color: #fffaf9;
+}
+
+.ledger-card-teal {
+  border-color: rgba(14, 116, 144, 0.3);
+  border-top: 3px solid #0e7490;
+}
+
+/* Recessed warm stone wells, inputs, transcript beds */
+.ledger-well {
+  background-color: #f0ece3;
+  border: 1px solid rgba(20, 20, 19, 0.1);
+}
+
+/* Display editorial serif (falls back straight to Noto Sans Indic scripts outside Latin) */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+/* Tabular monospace numerals for ₹ amounts, hashes, scores, latencies */
+.font-tabular-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indic-safe text wrapper (mandatory across all 11 languages for 390px mobile clarity) */
 .indic-text {
-  font-family: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
+  font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
     "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
     "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi",
-    "Noto Sans Oriya", "Inter", system-ui, sans-serif;
+    "Noto Sans Oriya", system-ui, -apple-system, sans-serif;
   line-height: 1.72;
   overflow-wrap: anywhere;
 }
 
-/* Entrance animation for alerts, enforcement results & state transitions */
-@keyframes fade-slide-up {
+/* When non-English locale is active, ensure display serif headings use crisp Indic shaping */
+:root:not(:lang(en)):not(:lang(en-IN)) .font-display {
+  font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
+    "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
+    "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi",
+    "Noto Sans Oriya", system-ui, sans-serif;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+/* Courtroom ink stamp for Impulse Court APPROVED / DENIED verdict */
+.court-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-width: 2px;
+  border-style: solid;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  padding: 0.35rem 0.8rem;
+  transform: rotate(-1.5deg);
+}
+
+:root:not(:lang(en)):not(:lang(en-IN)) .court-stamp {
+  font-family: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
+    "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
+    "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi",
+    "Noto Sans Oriya", "Inter", system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  transform: rotate(-1deg);
+}
+
+/* Subtle double-rule passbook footer / masthead border */
+.passbook-double-rule {
+  border-top: 3px double rgba(20, 20, 19, 0.22);
+}
+
+/* Restrained editorial entrance */
+@keyframes ledger-enter {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.992);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .animate-enter {
-  animation: fade-slide-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ledger-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Voice recording pulsing halo */
+/* Functional active recording pulse in Courtroom Vermilion */
 @keyframes pulse-ring {
   0% {
-    transform: scale(0.96);
-    box-shadow:
-      0 0 0 0 rgba(244, 63, 94, 0.62),
-      0 0 0 0 rgba(244, 63, 94, 0.25);
+    box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.48);
   }
   70% {
-    transform: scale(1);
-    box-shadow:
-      0 0 0 12px rgba(244, 63, 94, 0),
-      0 0 0 24px rgba(244, 63, 94, 0);
+    box-shadow: 0 0 0 11px rgba(185, 28, 28, 0);
   }
   100% {
-    transform: scale(0.96);
-    box-shadow:
-      0 0 0 0 rgba(244, 63, 94, 0),
-      0 0 0 0 rgba(244, 63, 94, 0);
+    box-shadow: 0 0 0 0 rgba(185, 28, 28, 0);
   }
 }
 
 .recording-pulse {
   animation: pulse-ring 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* Idle microphone soft halo */
-@keyframes mic-breathe {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.22), 0 0 28px -8px rgba(6, 182, 212, 0.55);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(6, 182, 212, 0), 0 0 34px -6px rgba(6, 182, 212, 0.72);
-  }
-}
-
-.mic-halo {
-  animation: mic-breathe 3s ease-in-out infinite;
 }
 
 /* Bulbul v4 equalizer waveform bars */
@@ -185,14 +247,14 @@
 
 .waveform-bar {
   transform-origin: center;
-  transition: transform 220ms ease, background-color 180ms ease, opacity 180ms ease;
+  transition: transform 200ms ease, background-color 160ms ease, opacity 160ms ease;
 }
 
 .waveform-bar-active {
   animation: waveform-bounce 0.9s ease-in-out infinite;
 }
 
-/* Live pipeline shimmer while executing */
+/* Live pipeline ink sweep while executing */
 @keyframes pipeline-sweep {
   0% {
     background-position: -180% 0;
@@ -205,62 +267,48 @@
 .pipeline-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(16, 185, 129, 0.14) 0%,
-    rgba(52, 211, 153, 0.5) 50%,
-    rgba(6, 182, 212, 0.14) 100%
+    #e8f3ed 0%,
+    #0f5132 50%,
+    #e6f4f7 100%
   );
   background-size: 200% 100%;
   animation: pipeline-sweep 1.5s linear infinite;
 }
 
-/* Savings streak halo */
-.streak-halo-emerald {
-  box-shadow:
-    0 0 0 1px rgba(52, 211, 153, 0.35),
-    0 0 24px -4px rgba(16, 185, 129, 0.55);
-}
-
-.streak-halo-gold {
-  box-shadow:
-    0 0 0 1px rgba(251, 191, 36, 0.45),
-    0 0 26px -4px rgba(245, 158, 11, 0.55),
-    0 0 42px -10px rgba(16, 185, 129, 0.35);
-}
-
-.streak-halo-rose {
-  box-shadow:
-    0 0 0 1px rgba(251, 113, 133, 0.4),
-    0 0 24px -6px rgba(244, 63, 94, 0.5);
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .ledger-card,
+  .ledger-bar {
+    transition: none !important;
+  }
   .animate-enter,
   .recording-pulse,
-  .mic-halo,
   .waveform-bar-active,
   .pipeline-shimmer,
   .animate-ping,
   .animate-pulse {
     animation: none !important;
   }
+  .court-stamp {
+    transform: none !important;
+  }
 }
 
 audio {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* Subtle dark scrollbars */
+/* Warm archival scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(7, 10, 18, 0.65);
+  background: #f0ece3;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.38);
+  background: rgba(20, 20, 19, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.58);
+  background: rgba(20, 20, 19, 0.38);
 }

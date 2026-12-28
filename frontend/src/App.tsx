@@ -29,6 +29,7 @@ import { ExpenseFeed } from "./components/ExpenseFeed";
 import { HeroKpiStrip } from "./components/HeroKpiStrip";
 import { JudgeModeBanner, type DemoAction } from "./components/JudgeModeBanner";
 import { LiveCallWidget } from "./components/LiveCallWidget";
+import { StarterScreen } from "./components/StarterScreen";
 import {
   VoiceAssistantPanel,
   type AssistantDemoAction,
@@ -71,6 +72,15 @@ const FALLBACK_LANGUAGES: LanguageOption[] = [
 ];
 
 const PERSONA_STORAGE_KEY = "sarvam-enforcer-persona";
+const ENTERED_WORKSPACE_KEY = "sarvam_entered_workspace";
+
+function loadInitialEnteredWorkspace(): boolean {
+  try {
+    return window.sessionStorage.getItem(ENTERED_WORKSPACE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 function loadInitialPersona(): PersonaId {
   try {
@@ -118,6 +128,7 @@ export default function App() {
   const [selectedLanguage, setSelectedLanguage] = useState<string>(loadInitialLanguage);
   const [selectedPersona, setSelectedPersona] = useState<PersonaId>(loadInitialPersona);
   const [autoDetectLanguage, setAutoDetectLanguage] = useState<boolean>(false);
+  const [showStarter, setShowStarter] = useState<boolean>(() => !loadInitialEnteredWorkspace());
 
   const t = useMemo(() => getTranslations(selectedLanguage), [selectedLanguage]);
 
@@ -556,11 +567,52 @@ export default function App() {
       ? 1
       : 0;
 
+  const budgetState: "safe" | "caution" | "danger" =
+    isOverBudget || budgetRatio >= 1
+      ? "danger"
+      : budgetRatio >= 0.75
+      ? "caution"
+      : "safe";
+
+  const enterWorkspace = (jumpToJudgeMode = false) => {
+    try {
+      window.sessionStorage.setItem(ENTERED_WORKSPACE_KEY, "1");
+    } catch {
+      // Ignore storage access issues (private browsing / sandboxed iframes).
+    }
+    setShowStarter(false);
+    if (jumpToJudgeMode) {
+      window.setTimeout(() => {
+        const el = document.getElementById("judge-mode-section");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          el.focus({ preventScroll: true });
+        }
+      }, 60);
+    }
+  };
+
+  if (showStarter) {
+    return (
+      <StarterScreen
+        t={t}
+        languages={languages}
+        selectedLanguage={selectedLanguage}
+        onLanguageChange={setSelectedLanguage}
+        onEnterWorkspace={() => enterWorkspace(false)}
+        onJumpToJudgeMode={() => enterWorkspace(true)}
+      />
+    );
+  }
+
   return (
     <>
-    <div className="relative min-h-screen overflow-x-hidden px-3 py-4 sm:px-5 sm:py-5 lg:px-8">
-      <div className="canvas-texture" aria-hidden="true" />
-      <div className="relative z-10 mx-auto max-w-7xl space-y-4">
+    <div
+      data-budget-state={budgetState}
+      className="relative min-h-screen overflow-x-hidden px-3 py-4 sm:px-5 sm:py-6 lg:px-8"
+    >
+      <div className="ledger-grid" aria-hidden="true" />
+      <div className="relative z-10 mx-auto max-w-7xl space-y-5 sm:space-y-6">
         <CommandBar
           t={t}
           languages={languages}
@@ -571,17 +623,7 @@ export default function App() {
           budget={budget}
           onUpdateBudget={handleUpdateBudget}
           budgetSaving={budgetSaving}
-        />
-
-        <JudgeModeBanner
-          t={t}
-          activeAction={activeDemo}
-          slowRequestNotice={slowRequestNotice}
-          onDemoReceipt={handleDemoReceipt}
-          onDemoVoice={handleDemoVoice}
-          onDemoDuplicate={handleDemoDuplicate}
-          onDemoReset={handleDemoReset}
-          disabled={submittingCapture || assistantBusy}
+          onOpenOverview={() => setShowStarter(true)}
         />
 
         {/* Toast / Status Feedback */}
@@ -589,16 +631,16 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/[0.11] px-4 py-2.5 text-xs font-medium text-emerald-100 shadow-[0_12px_32px_-16px_rgba(16,185,129,0.55)] backdrop-blur-md"
+            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-lg border border-[#0F5132]/30 bg-[#E8F3ED] px-4 py-2.5 text-xs font-medium text-[#0F5132]"
           >
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F5132]" />
               {statusToast}
             </span>
             <button
               type="button"
               onClick={() => setStatusToast(null)}
-              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-lg p-1.5 text-emerald-300/80 transition hover:bg-emerald-500/15 hover:text-white"
+              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 text-[#0F5132] transition hover:bg-[#0F5132]/10"
               aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
@@ -610,16 +652,16 @@ export default function App() {
         {errorBanner && (
           <div
             role="alert"
-            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-xl border border-rose-400/40 bg-rose-500/[0.12] px-4 py-2.5 text-xs font-medium text-rose-100 shadow-[0_12px_32px_-16px_rgba(244,63,94,0.55)] backdrop-blur-md"
+            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-lg border border-[#B91C1C]/35 bg-[#FEE2E2] px-4 py-2.5 text-xs font-medium text-[#B91C1C]"
           >
             <span className="inline-flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+              <AlertTriangle className="h-4 w-4 shrink-0 text-[#B91C1C]" />
               {errorBanner}
             </span>
             <button
               type="button"
               onClick={() => setErrorBanner(null)}
-              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-lg p-1.5 text-rose-300/80 transition hover:bg-rose-500/15 hover:text-white"
+              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-md p-1.5 text-[#B91C1C] transition hover:bg-[#B91C1C]/10"
               aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
@@ -638,6 +680,17 @@ export default function App() {
 
         <HeroKpiStrip t={t} budget={budget} streak={streak} loading={loadingFeed} />
 
+        <JudgeModeBanner
+          t={t}
+          activeAction={activeDemo}
+          slowRequestNotice={slowRequestNotice}
+          onDemoReceipt={handleDemoReceipt}
+          onDemoVoice={handleDemoVoice}
+          onDemoDuplicate={handleDemoDuplicate}
+          onDemoReset={handleDemoReset}
+          disabled={submittingCapture || assistantBusy}
+        />
+
         <VoiceAssistantPanel
           t={t}
           languages={languages}
@@ -655,7 +708,7 @@ export default function App() {
         />
 
         {/* Main 2-column command grid */}
-        <main className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <main className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <CapturePanel
               t={t}
@@ -688,7 +741,7 @@ export default function App() {
           onTestLowConfidence={handleTestLowConfidence}
         />
 
-        <footer className="indic-text pb-24 pt-2 text-center text-[11px] tracking-wide text-slate-400 sm:pb-20">
+        <footer className="passbook-double-rule indic-text pb-24 pt-4 text-center text-[11px] font-medium tracking-wide text-[#57534E] sm:pb-20">
           {t.footerText}
         </footer>
       </div>

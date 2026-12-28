@@ -57,15 +57,34 @@ public class GlobalExceptionHandler {
         ));
     }
 
-    @ExceptionHandler({
-            IllegalArgumentException.class,
-            MissingServletRequestPartException.class,
-            HttpMessageNotReadableException.class
-    })
-    public ResponseEntity<Map<String, Object>> handleBadRequest(Exception ex) {
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
                 "error", "bad_request",
-                "message", ex.getMessage() != null ? ex.getMessage() : "Invalid request."
+                "message", ex.getMessage() != null && !ex.getMessage().isBlank()
+                        ? ex.getMessage()
+                        : "Invalid request."
+        ));
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingPart(MissingServletRequestPartException ex) {
+        String partName = ex.getRequestPartName();
+        String message = (partName != null && !partName.isBlank())
+                ? "Required upload part '" + partName + "' is missing."
+                : "Required upload part is missing.";
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "error", "bad_request",
+                "message", message
+        ));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        log.debug("Malformed request body", ex);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "error", "bad_request",
+                "message", "Malformed JSON request body."
         ));
     }
 

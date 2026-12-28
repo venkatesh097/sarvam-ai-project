@@ -122,7 +122,6 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [drawerOpen]);
 
-  // Ensure cleanup on unmount (single-use WebSocket URLs cannot be reconnected).
   useEffect(() => {
     return () => {
       activeCallRef.current = false;
@@ -140,7 +139,6 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
     setTranscript((curr) => {
       if (role === "bot") {
         lastBotTranscriptRef.current = clean;
-        // Replace any in-progress streaming bot bubble with the finalized transcript turn.
         const filtered = curr.filter((item) => !(item.role === "bot" && item.streaming));
         entryCounterRef.current += 1;
         return [...filtered, { id: `turn-${entryCounterRef.current}`, role, text: clean }];
@@ -285,7 +283,6 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
       });
 
       agentRef.current = agent;
-      // Called directly inside user click gesture so browser permits mic + Web Audio playback.
       await agent.start();
     } catch (err) {
       activeCallRef.current = false;
@@ -332,7 +329,7 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
     callStatus === "muted";
 
   const activeLevel = callStatus === "speaking" ? outputLevel : muted ? 0 : audioLevel;
-  const pulseScale = 1 + activeLevel * 0.45;
+  const pulseScale = 1 + activeLevel * 0.35;
 
   const statusLabel =
     callStatus === "connecting"
@@ -349,16 +346,16 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
 
   const statusBadgeClass =
     callStatus === "speaking"
-      ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+      ? "border-[#0F5132]/35 bg-[#E8F3ED] text-[#0F5132]"
       : callStatus === "listening"
-      ? "border-cyan-400/40 bg-cyan-500/15 text-cyan-200"
+      ? "border-[#0E7490]/35 bg-[#E6F4F7] text-[#0E7490]"
       : callStatus === "muted"
-      ? "border-amber-400/40 bg-amber-500/15 text-amber-200"
+      ? "border-[#B45309]/40 bg-[#FEF3C7] text-[#92400E]"
       : callStatus === "connecting"
-      ? "border-indigo-400/40 bg-indigo-500/15 text-indigo-200"
+      ? "border-[#3730A3]/35 bg-[#E0E7FF] text-[#3730A3]"
       : callStatus === "error"
-      ? "border-rose-400/40 bg-rose-500/15 text-rose-200"
-      : "border-white/15 bg-white/[0.06] text-slate-300";
+      ? "border-[#B91C1C]/35 bg-[#FEE2E2] text-[#B91C1C]"
+      : "border-[#141413]/14 bg-[#F0ECE3] text-[#57534E]";
 
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-5 sm:right-5">
@@ -367,28 +364,28 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
           role="dialog"
           aria-modal="false"
           aria-label={t.liveCallButton}
-          className="glass-card animate-enter flex w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border-emerald-400/25 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.95),0_0_32px_-12px_rgba(16,185,129,0.45)]"
+          className="animate-enter flex w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-xl border border-[#141413]/20 bg-white shadow-[0_12px_32px_rgba(20,20,19,0.14)]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] bg-black/40 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-b border-[#141413]/12 bg-white px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 ring-1 ring-emerald-400/40">
+              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#0F5132]/35 bg-[#E8F3ED]">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-full bg-emerald-400/25 transition-transform duration-100"
+                  className="pointer-events-none absolute inset-0 rounded-full bg-[#0F5132]/15 transition-transform duration-100"
                   style={{
                     transform: isCallActive ? `scale(${pulseScale})` : "scale(1)",
-                    opacity: isCallActive ? 0.35 + activeLevel * 0.65 : 0,
+                    opacity: isCallActive ? 0.3 + activeLevel * 0.6 : 0,
                   }}
                 />
                 {callStatus === "connecting" ? (
-                  <Loader2 className="relative h-4 w-4 animate-spin text-emerald-300" />
+                  <Loader2 className="relative h-4 w-4 animate-spin text-[#0F5132]" />
                 ) : (
-                  <Phone className="relative h-4 w-4 text-emerald-300" />
+                  <Phone className="relative h-4 w-4 text-[#0F5132]" />
                 )}
               </div>
               <div className="min-w-0">
-                <p className="indic-text truncate text-sm font-bold text-white">
+                <p className="font-display truncate text-sm font-semibold text-[#141413]">
                   {t.liveCallButton}
                 </p>
                 <span
@@ -397,16 +394,16 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                   <span
                     className={`h-1.5 w-1.5 rounded-full motion-reduce:animate-none ${
                       callStatus === "speaking"
-                        ? "animate-pulse bg-emerald-400"
+                        ? "animate-pulse bg-[#0F5132]"
                         : callStatus === "listening"
-                        ? "animate-pulse bg-cyan-400"
+                        ? "animate-pulse bg-[#0E7490]"
                         : callStatus === "muted"
-                        ? "bg-amber-400"
+                        ? "bg-[#B45309]"
                         : callStatus === "connecting"
-                        ? "animate-pulse bg-indigo-400"
+                        ? "animate-pulse bg-[#3730A3]"
                         : callStatus === "error"
-                        ? "bg-rose-400"
-                        : "bg-slate-400"
+                        ? "bg-[#B91C1C]"
+                        : "bg-[#57534E]"
                     }`}
                   />
                   {statusLabel}
@@ -424,18 +421,18 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                 launcherRef.current?.focus();
               }}
               aria-label={t.dismissAria}
-              className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+              className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-md p-1.5 text-[#57534E] transition hover:bg-[#F0ECE3] hover:text-[#141413]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Live Level Bars + Transcript */}
+          {/* Live Level Bars + Warm Stone Transcript Well */}
           <div
             ref={transcriptScrollRef}
             aria-live="polite"
             aria-relevant="additions text"
-            className="max-h-60 min-h-[140px] space-y-2.5 overflow-y-auto bg-[#070a12]/80 px-4 py-3"
+            className="max-h-60 min-h-[140px] space-y-2.5 overflow-y-auto bg-[#F0ECE3] px-4 py-3"
           >
             {isCallActive && (
               <div className="flex h-6 items-center justify-center gap-1" aria-hidden="true">
@@ -444,10 +441,10 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                     key={idx}
                     className={`w-1 rounded-full transition-all duration-75 ${
                       callStatus === "speaking"
-                        ? "bg-emerald-400"
+                        ? "bg-[#0F5132]"
                         : muted
-                        ? "bg-amber-400/40"
-                        : "bg-cyan-400"
+                        ? "bg-[#B45309]/45"
+                        : "bg-[#0E7490]"
                     }`}
                     style={{
                       height: `${Math.max(18, Math.min(100, Math.round(activeLevel * weight * 100 + 18)))}%`,
@@ -460,15 +457,15 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
             {errorMessage && (
               <div
                 role="alert"
-                className="indic-text flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-500/12 p-2.5 text-xs text-rose-100"
+                className="indic-text flex items-start gap-2 rounded-lg border border-[#B91C1C]/35 bg-[#FEE2E2] p-2.5 text-xs font-medium text-[#B91C1C]"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
             {transcript.length === 0 && !errorMessage ? (
-              <p className="indic-text py-6 text-center text-xs text-slate-400">
+              <p className="indic-text py-6 text-center text-xs text-[#57534E]">
                 {callStatus === "connecting" ? t.liveCallConnecting : t.liveCallEmptyHint}
               </p>
             ) : (
@@ -478,15 +475,15 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                   className={`flex ${item.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`indic-text max-w-[85%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${
+                    className={`indic-text max-w-[85%] rounded-lg border px-3 py-2 text-xs leading-relaxed ${
                       item.role === "user"
-                        ? "rounded-br-sm border border-cyan-400/30 bg-cyan-500/15 text-cyan-50"
-                        : "rounded-bl-sm border border-white/10 bg-white/[0.06] text-slate-100"
+                        ? "border-[#0E7490]/30 bg-white text-[#141413]"
+                        : "border-[#0F5132]/25 bg-[#E8F3ED] text-[#141413]"
                     }`}
                   >
                     <p
                       className={`mb-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                        item.role === "user" ? "text-cyan-300" : "text-emerald-300"
+                        item.role === "user" ? "text-[#0E7490]" : "text-[#0F5132]"
                       }`}
                     >
                       {item.role === "user" ? t.liveCallYou : t.liveCallEnforcer}
@@ -499,17 +496,17 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
           </div>
 
           {/* Controls */}
-          <div className="flex items-center gap-2 border-t border-white/[0.08] bg-black/50 px-4 py-3">
+          <div className="flex items-center gap-2 border-t border-[#141413]/12 bg-white px-4 py-3">
             {isCallActive ? (
               <>
                 <button
                   type="button"
                   onClick={handleToggleMute}
                   disabled={callStatus === "connecting"}
-                  className={`indic-text inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition active:scale-[0.985] disabled:opacity-50 ${
+                  className={`indic-text inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors active:scale-[0.99] disabled:opacity-50 ${
                     muted
-                      ? "border-amber-400/45 bg-amber-500/20 text-amber-100 hover:bg-amber-500/30"
-                      : "border-white/15 bg-white/[0.06] text-slate-100 hover:bg-white/[0.12]"
+                      ? "border-[#B45309]/45 bg-[#FEF3C7] text-[#92400E] hover:bg-[#B45309] hover:text-white"
+                      : "border-[#141413]/18 bg-[#F6F3EC] text-[#141413] hover:bg-[#F0ECE3]"
                   }`}
                 >
                   {muted ? (
@@ -528,7 +525,7 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                 <button
                   type="button"
                   onClick={() => void stopActiveCall("ended")}
-                  className="indic-text inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 px-3 py-2 text-xs font-bold text-white shadow-[0_8px_20px_-8px_rgba(225,29,72,0.8)] transition hover:brightness-110 active:scale-[0.985]"
+                  className="indic-text inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#B91C1C] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#991B1B] active:scale-[0.99]"
                 >
                   <PhoneOff className="h-3.5 w-3.5 shrink-0" />
                   {t.liveCallEnd}
@@ -538,7 +535,7 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
               <button
                 type="button"
                 onClick={() => void startCall()}
-                className="indic-text inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-3 py-2.5 text-xs font-bold text-slate-950 shadow-[0_10px_24px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 active:scale-[0.985]"
+                className="indic-text inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#0F5132] px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A3D25] active:scale-[0.99]"
               >
                 <Phone className="h-4 w-4 shrink-0" />
                 {t.liveCallStartAgain}
@@ -548,33 +545,25 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
         </section>
       )}
 
-      {/* Always-visible fixed bottom-right launcher button */}
+      {/* Always-visible fixed bottom-right launcher pill */}
       <button
         ref={launcherRef}
         type="button"
         onClick={handleLauncherClick}
-        className={`indic-text group inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border px-4 py-3 text-xs font-bold leading-tight shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9),0_0_28px_-10px_rgba(16,185,129,0.65)] backdrop-blur-md transition-all duration-200 active:scale-95 sm:gap-2.5 sm:text-sm ${
+        className={`indic-text group inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border px-4 py-3 text-xs font-semibold leading-tight text-white shadow-[0_6px_18px_rgba(20,20,19,0.2)] transition-colors duration-150 active:scale-95 sm:gap-2.5 sm:text-sm ${
           isCallActive
-            ? "border-rose-400/50 bg-gradient-to-r from-rose-600 to-rose-700 text-white shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9),0_0_28px_-8px_rgba(225,29,72,0.75)] hover:brightness-110"
-            : "border-emerald-400/45 bg-gradient-to-r from-[#0d1f1d]/95 via-[#0b1622]/95 to-[#0d2220]/95 text-emerald-100 hover:border-emerald-300/70 hover:text-white"
+            ? "border-[#991B1B] bg-[#B91C1C] hover:bg-[#991B1B]"
+            : "border-[#0A3D25] bg-[#0F5132] hover:bg-[#0A3D25]"
         }`}
       >
-        <span className="relative flex h-2.5 w-2.5 shrink-0">
-          <span
-            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 motion-reduce:animate-none ${
-              isCallActive ? "bg-white" : "bg-emerald-400"
-            }`}
-          />
-          <span
-            className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
-              isCallActive ? "bg-white" : "bg-emerald-400"
-            }`}
-          />
+        <span className="relative flex h-2 w-2 shrink-0">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70 motion-reduce:animate-none" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
         </span>
         {isCallActive ? (
           <PhoneOff className="h-4 w-4 shrink-0" />
         ) : (
-          <Phone className="h-4 w-4 shrink-0 text-emerald-300 transition-transform duration-200 group-hover:scale-110" />
+          <Phone className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105" />
         )}
         <span>{isCallActive ? t.liveCallEnd : t.liveCallButton}</span>
       </button>

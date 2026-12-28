@@ -26,8 +26,10 @@ public class SarvamWidgetProxyController {
 
     private static final String PROXY_PREFIX = "/api/sarvam";
     private static final String UPSTREAM_HOST = "apps.sarvam.ai";
+    private static final String UPSTREAM_BASE_PATH = "/api/app-runtime/";
     private static final String UPSTREAM_BASE = "https://apps.sarvam.ai/api/app-runtime/";
     private static final int MAX_BODY_BYTES = 1024 * 1024; // 1 MB
+    private static final int MAX_LOG_PATH_CHARS = 120;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
 
     private static final String UNCONFIGURED_BODY =
@@ -49,6 +51,8 @@ public class SarvamWidgetProxyController {
         this.httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(10))
+                // Never follow upstream redirects so X-API-Key cannot be forwarded off-host.
+                .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
     }
 
@@ -69,6 +73,10 @@ public class SarvamWidgetProxyController {
         }
 
         String query = request.getQueryString();
+        if (query != null && hasControlChars(query)) {
+            return jsonError(HttpStatus.BAD_REQUEST, BAD_PATH_BODY);
+        }
+
         String targetUrl = UPSTREAM_BASE + subpath + (query != null && !query.isBlank() ? "?" + query : "");
         URI targetUri;
         try {
@@ -76,8 +84,13 @@ public class SarvamWidgetProxyController {
         } catch (IllegalArgumentException ex) {
             return jsonError(HttpStatus.BAD_REQUEST, BAD_PATH_BODY);
         }
-        if (!"https".equalsIgnoreCase(targetUri.getScheme())
-                || !UPSTREAM_HOST.equalsIgnoreCase(targetUri.getHost())) {
+        URI normalizedUri = targetUri.normalize();
+        if (!"https".equalsIgnoreCase(normalizedUri.getScheme())
+                || !UPSTREAM_HOST.equalsIgnoreCase(normalizedUri.getHost())
+                || normalizedUri.getRawUserInfo() != null
+                || normalizedUri.getPort() != -1
+                || normalizedUri.getRawPath() == null
+                || !normalizedUri.getRawPath().startsWith(UPSTREAM_BASE_PATH)) {
             return jsonError(HttpStatus.BAD_REQUEST, BAD_PATH_BODY);
         }
 
@@ -101,17 +114,17 @@ public class SarvamWidgetProxyController {
                 ? HttpRequest.BodyPublishers.ofByteArray(bodyBytes)
                 : HttpRequest.BodyPublishers.noBody();
 
-        HttpRequest.Builder upstreamBuilder = HttpRequest.newBuilder(targetUri)
+        HttpRequest.Builder upstreamBuilder = HttpRequest.newBuilder(normalizedUri)
                 .timeout(REQUEST_TIMEOUT)
                 .method(method, publisher)
                 .header("X-API-Key", apiKey);
 
         String contentType = request.getHeader(HttpHeaders.CONTENT_TYPE);
-        if (contentType != null && !contentType.isBlank()) {
+        if (contentType != null && !contentType.isBlank() && !hasControlChars(contentType)) {
             upstreamBuilder.header(HttpHeaders.CONTENT_TYPE, contentType);
         }
         String accept = request.getHeader(HttpHeaders.ACCEPT);
-        if (accept != null && !accept.isBlank()) {
+        if (accept != null && !accept.isBlank() && !hasControlChars(accept)) {
             upstreamBuilder.header(HttpHeaders.ACCEPT, accept);
         }
 
@@ -131,15 +144,18 @@ public class SarvamWidgetProxyController {
                     .body(responseBody);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            log.warn("Sarvam widget proxy interrupted for path={}", subpath);
+            log.warn("Sarvam widget proxy interrupted for path={}", safeForLog(subpath));
             return jsonError(HttpStatus.BAD_GATEWAY, UPSTREAM_ERROR_BODY);
         } catch (IOException ex) {
-            log.warn("Sarvam widget proxy error for path={}: {}", subpath, ex.getClass().getSimpleName());
+            log.warn("Sarvam widget proxy error for path={}: {}", safeForLog(subpath), ex.getClass().getSimpleName());
             return jsonError(HttpStatus.BAD_GATEWAY, UPSTREAM_ERROR_BODY);
         }
     }
 
-    private String extractSafeSubpath(String fullPath) {
+    String extractSafeSubpath(String fullPath) {
+        if (fullPath == null) {
+            return null;
+        }
         String raw;
         if (fullPath.equals(PROXY_PREFIX) || fullPath.equals(PROXY_PREFIX + "/")) {
             raw = "";
@@ -149,20 +165,56 @@ public class SarvamWidgetProxyController {
             return null;
         }
 
-        if (raw.contains("\\") || raw.contains("\r") || raw.contains("\n") || raw.contains("@")) {
+        if (raw.startsWith("/") || hasControlChars(raw)
+                || raw.contains("..") || raw.contains("\\") || raw.contains("@")
+                || raw.contains(";") || raw.contains(":") || raw.contains("?") || raw.contains("#")) {
             return null;
         }
 
-        String decoded;
-        try {
-            decoded = URLDecoder.decode(raw, StandardCharsets.UTF_8);
-        } catch (IllegalArgumentException ex) {
-            return null;
-        }
-        if (decoded.contains("..") || decoded.contains("\\") || decoded.contains("\r") || decoded.contains("\n")) {
-            return null;
+        // Iteratively decode (up to 3 passes) to block single- and double-encoded path traversal.
+        String decoded = raw;
+        for (int pass = 0; pass < 3; pass++) {
+            String next;
+            try {
+                next = URLDecoder.decode(decoded, StandardCharsets.UTF_8);
+            } catch (IllegalArgumentException ex) {
+                return null;
+            }
+            if (hasControlChars(next)
+                    || next.contains("..") || next.contains("\\") || next.contains("@")
+                    || next.contains(";") || next.contains(":") || next.contains("?") || next.contains("#")) {
+                return null;
+            }
+            if (next.equals(decoded)) {
+                break;
+            }
+            // Reject encoded slash/traversal segments revealed only after decoding.
+            if (next.startsWith("/") || next.contains("//")) {
+                return null;
+            }
+            decoded = next;
         }
         return raw;
+    }
+
+    private static boolean hasControlChars(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (ch <= 0x1F || ch == 0x7F) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String safeForLog(String value) {
+        if (value == null) {
+            return "";
+        }
+        String cleaned = value.replaceAll("[\\x00-\\x1F\\x7F]", "");
+        return cleaned.length() > MAX_LOG_PATH_CHARS
+                ? cleaned.substring(0, MAX_LOG_PATH_CHARS)
+                : cleaned;
     }
 
     private ResponseEntity<byte[]> jsonError(HttpStatus status, String json) {

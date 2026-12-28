@@ -23,7 +23,9 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
     private static final int CLEANUP_THRESHOLD = 1024;
     private static final String RATE_LIMIT_BODY =
             "{\"error\":\"rate_limit_exceeded\",\"message\":\"Too many requests. Please retry shortly.\"}";
-    private static final String PERMISSIONS_POLICY = "microphone=(self)";
+    private static final String PERMISSIONS_POLICY =
+            "microphone=(self), camera=(), geolocation=(), payment=(), usb=()";
+    private static final String HSTS_VALUE = "max-age=31536000; includeSubDomains";
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
             "script-src 'self' blob:",
@@ -46,11 +48,20 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("X-Frame-Options", "DENY");
-        response.setHeader("Referrer-Policy", "no-referrer");
+        response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         response.setHeader("Permissions-Policy", PERMISSIONS_POLICY);
         response.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
 
-        String path = request.getRequestURI().substring(request.getContextPath().length());
+        if (isHttpsRequest(request)) {
+            response.setHeader("Strict-Transport-Security", HSTS_VALUE);
+        }
+
+        String contextPath = request.getContextPath() != null ? request.getContextPath() : "";
+        String path = request.getRequestURI().substring(contextPath.length());
+        if (path.equals("/api") || path.startsWith("/api/")) {
+            response.setHeader("Cache-Control", "no-store");
+        }
+
         String method = request.getMethod();
         boolean isSarvamProxy = path.equals("/api/sarvam") || path.startsWith("/api/sarvam/");
         boolean isStandardMutatingApi = "POST".equalsIgnoreCase(method)
@@ -75,6 +86,19 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isHttpsRequest(HttpServletRequest request) {
+        if (request.isSecure()) {
+            return true;
+        }
+        String forwardedProto = request.getHeader("X-Forwarded-Proto");
+        if (forwardedProto == null || forwardedProto.isBlank()) {
+            return false;
+        }
+        int commaIdx = forwardedProto.indexOf(',');
+        String firstProto = (commaIdx >= 0 ? forwardedProto.substring(0, commaIdx) : forwardedProto).trim();
+        return "https".equalsIgnoreCase(firstProto);
     }
 
     private long checkRateLimit(String bucketKey, int maxRequests) {

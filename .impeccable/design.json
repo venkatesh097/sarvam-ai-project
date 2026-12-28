@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T11:12:00.000Z",
+  "title": "Design System: Sarvam AI Financial Enforcer",
+  "extensions": {
+    "colorMeta": {
+      "obsidian-vault": {
+        "role": "neutral",
+        "displayName": "Obsidian Vault",
+        "canonical": "#070a12",
+        "tonalRamp": ["#04060b", "#070a12", "#0e1424", "#1b2439", "#303d5a", "#566688", "#96a4bf", "#e5eaf2"]
+      },
+      "surface-select": {
+        "role": "neutral",
+        "displayName": "Select Surface",
+        "canonical": "#0b101b",
+        "tonalRamp": ["#060910", "#0b101b", "#141d2f", "#22304b", "#394c6f", "#5e749b", "#9cb0cf", "#e7edf5"]
+      },
+      "surface-glass-top": {
+        "role": "neutral",
+        "displayName": "Frosted Slate Glass (Top)",
+        "canonical": "rgba(17, 24, 39, 0.78)",
+        "tonalRamp": ["#0a0e18", "#111827", "#1f293d", "#33415c", "#4d5f80", "#7184a5", "#a7b5cc", "#e8edf4"]
+      },
+      "surface-glass-bottom": {
+        "role": "neutral",
+        "displayName": "Frosted Slate Glass (Bottom)",
+        "canonical": "rgba(10, 14, 24, 0.86)",
+        "tonalRamp": ["#05080d", "#0a0e18", "#131b2c", "#212e48", "#36486b", "#596e94", "#98a9c7", "#e5ebf3"]
+      },
+      "surface-well": {
+        "role": "neutral",
+        "displayName": "Recessed Well",
+        "canonical": "rgba(0, 0, 0, 0.35)",
+        "tonalRamp": ["#050507", "#101218", "#1e222b", "#323845", "#4c5464", "#70798b", "#a8b0be", "#eaedf1"]
+      },
+      "border-hairline": {
+        "role": "neutral",
+        "displayName": "Hairline Border",
+        "canonical": "rgba(255, 255, 255, 0.085)",
+        "tonalRamp": ["#1f2229", "#343943", "#4b515f", "#666e7e", "#848c9c", "#a5acb9", "#cacfd8", "#f1f3f6"]
+      },
+      "border-control": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "canonical": "rgba(255, 255, 255, 0.1)",
+        "tonalRamp": ["#20232b", "#363b47", "#4f5665", "#6b7384", "#8a92a3", "#aab1bf", "#ced3dc", "#f3f5f8"]
+      },
+      "ink-strong": {
+        "role": "neutral",
+        "displayName": "Strong Ink",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#22262e", "#3d424e", "#5b6170", "#7c8392", "#9fa6b4", "#c3c9d4", "#e4e7ec", "#ffffff"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "#f1f5f9",
+        "tonalRamp": ["#1b222c", "#2e3947", "#455365", "#617286", "#8193a8", "#a6b6c7", "#ced9e5", "#f1f5f9"]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#cbd5e1",
+        "tonalRamp": ["#19212c", "#2d3948", "#445367", "#61738a", "#8395ac", "#a8b7c9", "#cbd5e1", "#eef2f6"]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#94a3b8",
+        "tonalRamp": ["#17202b", "#283546", "#3d4f65", "#586d86", "#778ea7", "#94a3b8", "#c2ccd8", "#edf1f5"]
+      },
+      "ink-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Ink",
+        "canonical": "#64748b",
+        "tonalRamp": ["#141c26", "#233041", "#35475e", "#4b607a", "#64748b", "#8a99ad", "#b8c3d1", "#e9edf2"]
+      },
+      "ink-on-accent": {
+        "role": "neutral",
+        "displayName": "Obsidian Ink (On Accent)",
+        "canonical": "#020617",
+        "tonalRamp": ["#020617", "#0b132b", "#172342", "#28385e", "#40537d", "#6377a0", "#9db0d1", "#e6ecf5"]
+      },
+      "guardrail-emerald": {
+        "role": "primary",
+        "displayName": "Guardrail Emerald",
+        "canonical": "#10b981",
+        "tonalRamp": ["#052e20", "#064e3b", "#047857", "#059669", "#10b981", "#34d399", "#6ee7b7", "#d1fae5"]
+      },
+      "emerald-glow": {
+        "role": "primary",
+        "displayName": "Emerald Glow",
+        "canonical": "#34d399",
+        "tonalRamp": ["#063524", "#065f46", "#059669", "#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#ecfdf5"]
+      },
+      "emerald-soft": {
+        "role": "primary",
+        "displayName": "Emerald Soft",
+        "canonical": "#6ee7b7",
+        "tonalRamp": ["#063a28", "#075d41", "#0b8760", "#16b383", "#3cd5a3", "#6ee7b7", "#a7f3d0", "#ecfdf5"]
+      },
+      "teal-cta-end": {
+        "role": "primary",
+        "displayName": "Teal CTA End",
+        "canonical": "#2dd4bf",
+        "tonalRamp": ["#072f2c", "#115e59", "#0f766e", "#0d9488", "#14b8a6", "#2dd4bf", "#5eead4", "#ccfbf1"]
+      },
+      "voice-signal-cyan": {
+        "role": "secondary",
+        "displayName": "Voice Signal Cyan",
+        "canonical": "#06b6d4",
+        "tonalRamp": ["#083344", "#164e63", "#155e75", "#0e7490", "#0891b2", "#06b6d4", "#67e8f9", "#cffafe"]
+      },
+      "cyan-bright": {
+        "role": "secondary",
+        "displayName": "Cyan Bright",
+        "canonical": "#22d3ee",
+        "tonalRamp": ["#083647", "#155269", "#0f718d", "#0c92b3", "#06b6d4", "#22d3ee", "#67e8f9", "#ecfeff"]
+      },
+      "sky-cta-end": {
+        "role": "secondary",
+        "displayName": "Sky CTA End",
+        "canonical": "#38bdf8",
+        "tonalRamp": ["#082f49", "#0c4a6e", "#0369a1", "#0284c7", "#0ea5e9", "#38bdf8", "#7dd3fc", "#e0f2fe"]
+      },
+      "duplicate-amber": {
+        "role": "tertiary",
+        "displayName": "Duplicate Amber",
+        "canonical": "#f59e0b",
+        "tonalRamp": ["#3a1e04", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fcd34d", "#fef3c7"]
+      },
+      "amber-bright": {
+        "role": "tertiary",
+        "displayName": "Amber Bright",
+        "canonical": "#fbbf24",
+        "tonalRamp": ["#3d2304", "#783f0b", "#a15808", "#ca7606", "#f59e0b", "#fbbf24", "#fde68a", "#fffbeb"]
+      },
+      "amber-soft": {
+        "role": "tertiary",
+        "displayName": "Amber Soft",
+        "canonical": "#fcd34d",
+        "tonalRamp": ["#3e2806", "#71460a", "#9c630c", "#c8820d", "#f59e0b", "#fbbf24", "#fcd34d", "#fef9c3"]
+      },
+      "breach-rose": {
+        "role": "tertiary",
+        "displayName": "Breach Rose",
+        "canonical": "#f43f5e",
+        "tonalRamp": ["#3c0a17", "#881337", "#9f1239", "#be123c", "#e11d48", "#f43f5e", "#fda4af", "#ffe4e6"]
+      },
+      "rose-bright": {
+        "role": "tertiary",
+        "displayName": "Rose Bright",
+        "canonical": "#fb7185",
+        "tonalRamp": ["#400b1a", "#7f1434", "#a91944", "#d42052", "#f43f5e", "#fb7185", "#fecdd3", "#fff1f2"]
+      },
+      "rose-deep": {
+        "role": "tertiary",
+        "displayName": "Rose Deep",
+        "canonical": "#e11d48",
+        "tonalRamp": ["#390813", "#740f2d", "#9f1239", "#be123c", "#e11d48", "#f43f5e", "#fb7185", "#ffe4e6"]
+      },
+      "audit-indigo": {
+        "role": "tertiary",
+        "displayName": "Audit Indigo",
+        "canonical": "#6366f1",
+        "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f46e5", "#6366f1", "#a5b4fc", "#e0e7ff"]
+      },
+      "indigo-soft": {
+        "role": "tertiary",
+        "displayName": "Indigo Soft",
+        "canonical": "#818cf8",
+        "tonalRamp": ["#1e1c4a", "#322e80", "#423da8", "#5550d4", "#6366f1", "#818cf8", "#c7d2fe", "#eef2ff"]
+      },
+      "budget-violet": {
+        "role": "tertiary",
+        "displayName": "Budget Violet",
+        "canonical": "#8b5cf6",
+        "tonalRamp": ["#241046", "#4c1d95", "#5b21b6", "#6d28d9", "#7c3aed", "#8b5cf6", "#c4b5fd", "#ede9fe"]
+      }
+    },
+    "typographyMeta": {
+      "display-kpi": {
+        "displayName": "Display KPI",
+        "purpose": "Daily spent rupee figure in the Hero Budget Meter (2.25rem mobile, 3rem desktop)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Savings Streak day count figure."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Application brand heading in the Command Bar."
+      },
+      "quote-native": {
+        "displayName": "Native Quote",
+        "purpose": "Active enforcement roast, Impulse Court verdict, and native-script assistant replies."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Form inputs, primary CTA buttons, and standard expense merchant titles."
+      },
+      "caption": {
+        "displayName": "Indic Caption",
+        "purpose": "Localized subtitles, demo buttons, alert copy, and feed metadata."
+      },
+      "eyebrow": {
+        "displayName": "Eyebrow",
+        "purpose": "Uppercase card headers, meter labels, and section dividers."
+      },
+      "micro-badge": {
+        "displayName": "Micro Badge",
+        "purpose": "Source tags, HTTP 409 conflict badges, persona pills, and status chips."
+      },
+      "mono-metric": {
+        "displayName": "Mono Metric",
+        "purpose": "Pipeline latencies, OCR confidences, SHA-256 prefixes, timers, and scores."
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass-base",
+        "value": "0 20px 50px -28px rgba(0, 0, 0, 0.92), 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+        "purpose": "Default obsidian glass panel elevation and top-edge specular rim."
+      },
+      {
+        "name": "glass-safe",
+        "value": "0 22px 54px -30px rgba(16, 185, 129, 0.24), 0 20px 50px -28px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(167, 243, 208, 0.14)",
+        "purpose": "Under-budget meter and approved/essential enforcement cards."
+      },
+      {
+        "name": "glass-caution",
+        "value": "0 24px 60px -30px rgba(245, 158, 11, 0.26), 0 20px 50px -28px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(253, 230, 138, 0.18)",
+        "purpose": "Caution budget meter (>=75%) and recurring/warning enforcement cards."
+      },
+      {
+        "name": "glass-danger",
+        "value": "0 24px 60px -30px rgba(244, 63, 94, 0.3), 0 20px 50px -28px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(254, 205, 211, 0.18)",
+        "purpose": "Over-budget meter, impulse roast card, and denied Court verdict."
+      },
+      {
+        "name": "fab-hotline",
+        "value": "0 16px 40px -10px rgba(0, 0, 0, 0.9), 0 0 28px -10px rgba(16, 185, 129, 0.65)",
+        "purpose": "Fixed bottom-right LiveCallWidget launcher button."
+      },
+      {
+        "name": "streak-halo-gold",
+        "value": "0 0 0 1px rgba(251, 191, 36, 0.45), 0 0 26px -4px rgba(245, 158, 11, 0.55), 0 0 42px -10px rgba(16, 185, 129, 0.35)",
+        "purpose": "Active multi-day savings streak flame icon badge."
+      },
+      {
+        "name": "streak-halo-emerald",
+        "value": "0 0 0 1px rgba(52, 211, 153, 0.35), 0 0 24px -4px rgba(16, 185, 129, 0.55)",
+        "purpose": "Under-budget zero-day savings streak badge."
+      },
+      {
+        "name": "streak-halo-rose",
+        "value": "0 0 0 1px rgba(251, 113, 133, 0.4), 0 0 24px -6px rgba(244, 63, 94, 0.5)",
+        "purpose": "Over-budget savings streak alert badge."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-enter",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "340ms fade-slide-up reveal for alerts, enforcement cards, and drawers."
+      },
+      {
+        "name": "meter-fill",
+        "value": "700ms ease-out",
+        "purpose": "Smooth width transitions on budget, regret, and Copium score meters."
+      },
+      {
+        "name": "recording-pulse",
+        "value": "1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite",
+        "purpose": "Expanding rose halo on active voice recording buttons."
+      },
+      {
+        "name": "mic-breathe",
+        "value": "3s ease-in-out infinite",
+        "purpose": "Soft cyan breathing halo on the idle voice capture microphone button."
+      },
+      {
+        "name": "waveform-bounce",
+        "value": "0.9s ease-in-out infinite",
+        "purpose": "Bulbul v4 32-bar equalizer bar bounce during audio playback."
+      },
+      {
+        "name": "pipeline-sweep",
+        "value": "1.5s linear infinite",
+        "purpose": "Horizontal shimmer across running Sarvam AI pipeline stages."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile-floor", "value": "390px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "container-max", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast emerald-to-teal gradient submit CTA for receipt analysis, confirms, and split saves.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M13 16H8\"/></svg><span>Analyze Receipt</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 16px; border: 0; border-radius: 12px; background: linear-gradient(90deg, #10b981, #2dd4bf); color: #020617; font-family: Inter, Noto Sans, system-ui, sans-serif; font-size: 14px; font-weight: 700; line-height: 1.4; box-shadow: 0 12px 28px -12px rgba(16, 185, 129, 0.75); cursor: pointer; transition: filter 200ms ease, transform 150ms ease; } .ds-btn-primary:hover { filter: brightness(1.1); } .ds-btn-primary:active { transform: scale(0.985); } .ds-btn-primary:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; }"
+    },
+    {
+      "name": "Judge Mode Demo Buttons (Receipt / Voice / Duplicate)",
+      "kind": "button",
+      "refersTo": "button-demo-receipt",
+      "description": "4-column desktop toolbar triggers with semantic emerald, cyan, and amber translucent fills.",
+      "html": "<div class=\"ds-demo-row\"><button type=\"button\" class=\"ds-demo ds-demo-emerald\">Demo Receipt</button><button type=\"button\" class=\"ds-demo ds-demo-cyan\">Demo Hinglish Voice</button><button type=\"button\" class=\"ds-demo ds-demo-amber\">Test Duplicate (409)</button></div>",
+      "css": ".ds-demo-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .ds-demo { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 12px; border-radius: 12px; font-family: Inter, Noto Sans, system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 1.35; cursor: pointer; transition: background 200ms ease, border-color 200ms ease, transform 150ms ease; } .ds-demo:active { transform: scale(0.985); } .ds-demo:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; } .ds-demo-emerald { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); color: #d1fae5; box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.18), 0 10px 26px -16px rgba(16, 185, 129, 0.65); } .ds-demo-emerald:hover { background: rgba(16, 185, 129, 0.2); border-color: rgba(110, 231, 183, 0.5); } .ds-demo-cyan { background: rgba(6, 182, 212, 0.11); border: 1px solid rgba(34, 211, 238, 0.3); color: #cffafe; box-shadow: inset 0 1px 0 rgba(103, 232, 249, 0.18), 0 10px 26px -16px rgba(6, 182, 212, 0.65); } .ds-demo-cyan:hover { background: rgba(6, 182, 212, 0.2); border-color: rgba(103, 232, 249, 0.5); } .ds-demo-amber { background: rgba(245, 158, 11, 0.06); border: 1px solid rgba(251, 191, 36, 0.4); color: #fde68a; } .ds-demo-amber:hover { background: rgba(245, 158, 11, 0.14); border-color: rgba(252, 211, 77, 0.6); color: #fef3c7; }"
+    },
+    {
+      "name": "Obsidian Glass Card",
+      "kind": "card",
+      "refersTo": "card-glass",
+      "description": "Primary container with vertical slate gradient, 18px blur, hairline rim, and crisp 1px top specular highlight.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-eyebrow\">SARVAM AI PIPELINE</p><p class=\"ds-card-title\">Active Enforcement &amp; Voice Roast</p><p class=\"ds-card-copy\">Frosted tonal depth lets semantic borders and specular rims communicate ledger state at a glance.</p></div>",
+      "css": ".ds-card { background: linear-gradient(180deg, rgba(17, 24, 39, 0.78) 0%, rgba(10, 14, 24, 0.86) 100%); border: 1px solid rgba(255, 255, 255, 0.085); border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.92), 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, inset 0 1px 0 rgba(255, 255, 255, 0.1); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: #f1f5f9; font-family: Inter, Noto Sans, system-ui, sans-serif; } .ds-eyebrow { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #94a3b8; } .ds-card-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #ffffff; } .ds-card-copy { margin: 0; font-size: 13px; line-height: 1.5; color: #cbd5e1; }"
+    },
+    {
+      "name": "3-Persona Pill Switcher",
+      "kind": "nav",
+      "refersTo": "persona-pill-active",
+      "description": "Segmented persona control inside the Command Bar recessed black well.",
+      "html": "<div class=\"ds-persona-group\" role=\"group\" aria-label=\"Persona\"><button type=\"button\" class=\"ds-persona ds-persona-active\">Strict CA</button><button type=\"button\" class=\"ds-persona\">Indian Parent</button><button type=\"button\" class=\"ds-persona\">Sarcastic Friend</button></div>",
+      "css": ".ds-persona-group { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.45); font-family: Inter, Noto Sans, system-ui, sans-serif; } .ds-persona { border: 0; border-radius: 8px; padding: 5px 10px; background: transparent; color: #94a3b8; font-size: 11px; font-weight: 600; cursor: pointer; transition: background 200ms ease, color 200ms ease; } .ds-persona:hover { background: rgba(255, 255, 255, 0.05); color: #f1f5f9; } .ds-persona:focus-visible { outline: 2px solid #34d399; outline-offset: 1px; } .ds-persona-active { background: rgba(16, 185, 129, 0.2); color: #d1fae5; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.4), 0 0 16px -6px rgba(16, 185, 129, 0.75); }"
+    },
+    {
+      "name": "Assistant Prompt Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Recessed obsidian input field supporting multilingual Indic text entry up to 400 characters.",
+      "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"Ask ledger, log spend, or plead an impulse buy…\" />",
+      "css": ".ds-input { width: 100%; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.45); color: #ffffff; font-family: Noto Sans, Noto Sans Devanagari, Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; outline: none; transition: border-color 180ms ease, background 180ms ease; } .ds-input::placeholder { color: #64748b; } .ds-input:hover { border-color: rgba(255, 255, 255, 0.2); } .ds-input:focus-visible { border-color: rgba(34, 211, 238, 0.55); background: rgba(0, 0, 0, 0.6); }"
+    },
+    {
+      "name": "Semantic Status Chip",
+      "kind": "chip",
+      "refersTo": "chip-status",
+      "description": "Compact full-pill indicator mapping one semantic hue to one operational state.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip ds-chip-emerald\">Under Budget</span><span class=\"ds-chip ds-chip-amber\">HTTP 409</span><span class=\"ds-chip ds-chip-rose\">Impulse</span><span class=\"ds-chip ds-chip-indigo\">Nightly Audit</span></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; font-family: Inter, Noto Sans, system-ui, sans-serif; } .ds-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 9999px; font-size: 10px; font-weight: 600; letter-spacing: 0.025em; } .ds-chip-emerald { border: 1px solid rgba(52, 211, 153, 0.35); background: rgba(16, 185, 129, 0.15); color: #a7f3d0; } .ds-chip-amber { border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(245, 158, 11, 0.15); color: #fde68a; } .ds-chip-rose { border: 1px solid rgba(251, 113, 133, 0.35); background: rgba(244, 63, 94, 0.15); color: #fecdd3; } .ds-chip-indigo { border: 1px solid rgba(129, 140, 248, 0.4); background: rgba(99, 102, 241, 0.15); color: #c7d2fe; }"
+    },
+    {
+      "name": "Daily Budget Meter",
+      "kind": "custom",
+      "refersTo": "card-glass",
+      "description": "Signature 14px pill progress track with 75% caution and 100% cap ticks paired with tabular rupee KPIs.",
+      "html": "<div class=\"ds-meter\"><div class=\"ds-meter-top\"><div><p class=\"ds-eyebrow\">DAILY BUDGET METER</p><div class=\"ds-kpi\">₹380 <span>/ ₹500 cap</span></div></div><span class=\"ds-pill-warn\">₹120 left</span></div><div class=\"ds-track\"><div class=\"ds-fill\" style=\"width: 76%\"></div><span class=\"ds-tick\"></span></div></div>",
+      "css": ".ds-meter { background: linear-gradient(180deg, rgba(30, 22, 12, 0.74) 0%, rgba(10, 14, 24, 0.88) 100%); border: 1px solid rgba(245, 158, 11, 0.34); border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px -30px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(253, 230, 138, 0.18); font-family: Inter, Noto Sans, system-ui, sans-serif; color: #f1f5f9; } .ds-meter-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .ds-eyebrow { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: #94a3b8; } .ds-kpi { font-size: 36px; font-weight: 800; line-height: 1.05; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; color: #ffffff; } .ds-kpi span { font-size: 14px; font-weight: 500; color: #94a3b8; } .ds-pill-warn { padding: 6px 12px; border-radius: 9999px; border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(245, 158, 11, 0.15); color: #fef3c7; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-track { position: relative; margin-top: 20px; height: 14px; width: 100%; overflow: hidden; border-radius: 9999px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); } .ds-fill { height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #34d399, #fbbf24, #f59e0b); box-shadow: 0 0 18px -2px rgba(245, 158, 11, 0.65); } .ds-tick { position: absolute; top: 0; bottom: 0; left: 75%; width: 1px; background: rgba(252, 211, 77, 0.55); }"
+    },
+    {
+      "name": "32-Bar Bulbul v4 Waveform Player",
+      "kind": "custom",
+      "refersTo": "input-field",
+      "description": "Signature audio scrubber combining semantic play circle, 32 equalizer bars, and tabular timestamp.",
+      "html": "<div class=\"ds-wave\"><button type=\"button\" class=\"ds-play\" aria-label=\"Play\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"currentColor\"><polygon points=\"6 4 20 12 6 20 6 4\"/></svg></button><div class=\"ds-bars\"><span class=\"ds-on\" style=\"height:45%\"></span><span class=\"ds-on\" style=\"height:78%\"></span><span class=\"ds-on\" style=\"height:60%\"></span><span class=\"ds-on\" style=\"height:92%\"></span><span class=\"ds-on\" style=\"height:68%\"></span><span class=\"ds-on\" style=\"height:84%\"></span><span style=\"height:52%\"></span><span style=\"height:74%\"></span><span style=\"height:40%\"></span><span style=\"height:90%\"></span><span style=\"height:62%\"></span><span style=\"height:36%\"></span></div><span class=\"ds-time\">0:04 / 0:08</span></div>",
+      "css": ".ds-wave { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.35); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; } .ds-play { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 9999px; background: linear-gradient(135deg, #fb7185, #e11d48); color: #ffffff; box-shadow: 0 0 24px -4px rgba(244, 63, 94, 0.75); cursor: pointer; transition: transform 150ms ease, filter 150ms ease; } .ds-play:hover { filter: brightness(1.08); } .ds-play:active { transform: scale(0.95); } .ds-play:focus-visible { outline: 2px solid #fda4af; outline-offset: 2px; } .ds-bars { display: flex; align-items: center; gap: 3px; height: 34px; flex: 1; } .ds-bars span { flex: 1; border-radius: 9999px; background: rgba(255, 255, 255, 0.14); } .ds-bars span.ds-on { background: linear-gradient(0deg, #f43f5e, #fcd34d); } .ds-time { font-size: 11px; color: #cbd5e1; font-variant-numeric: tabular-nums; white-space: nowrap; }"
+    },
+    {
+      "name": "Call Enforcer Floating Launcher",
+      "kind": "custom",
+      "refersTo": "fab-live-call",
+      "description": "Fixed bottom-right pill launcher with emerald live dot for the two-way voice hotline.",
+      "html": "<button type=\"button\" class=\"ds-fab\"><span class=\"ds-dot\"></span><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"#6ee7b7\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z\"/></svg><span>Call Enforcer</span></button>",
+      "css": ".ds-fab { display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 9999px; border: 1px solid rgba(52, 211, 153, 0.45); background: linear-gradient(90deg, rgba(13, 31, 29, 0.95), rgba(11, 22, 34, 0.95), rgba(13, 34, 32, 0.95)); color: #d1fae5; font-family: Inter, Noto Sans, system-ui, sans-serif; font-size: 14px; font-weight: 700; box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.9), 0 0 28px -10px rgba(16, 185, 129, 0.65); backdrop-filter: blur(12px); cursor: pointer; transition: border-color 200ms ease, color 200ms ease, transform 150ms ease; } .ds-fab:hover { border-color: rgba(110, 231, 183, 0.7); color: #ffffff; } .ds-fab:active { transform: scale(0.95); } .ds-fab:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; } .ds-dot { width: 10px; height: 10px; border-radius: 9999px; background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.85); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Obsidian Accountability Desk",
+    "overview": "The interface operates as a crisp, high-contrast command console where AI enforcement feels immediate, trustworthy, and unmistakably Indian-fintech. Every visual choice serves rapid proof and daily discipline: dark translucent surfaces let semantic color states carry meaning on sight, tabular rupee figures anchor the eye without jitter, and native Indic scripts sit comfortably at the center of the experience rather than tucked into secondary UI.\n\nIt intentionally rejects generic light SaaS templates and cartoonish gamification. Instead of decorative illustrations or candy-colored badges, tension comes from precision hairline borders, quiet architectural background texture, frosted tonal layers, and glowing semantic edge signals that flip smoothly from emerald to amber to crimson as spending approaches or crosses the daily IST cap.",
+    "keyCharacteristics": [
+      "Dark obsidian ground layered with a masked dot-and-grid architectural texture and subtle top-edge radial washes.",
+      "Frosted glass panels with crisp top-edge specular highlights and semantic border tints reacting to real ledger state.",
+      "Strict semantic hue separation across six Sarvam AI workflows (emerald, cyan, amber, rose, indigo, violet) so state reads in under a second.",
+      "First-class typography across Latin and all ten supported Indian scripts via paired Inter and Noto Sans script families with generous Indic line-height.",
+      "Tabular numerals and monospace telemetry chips for rupee caps, SHA-256 hashes, regret/Copium meters, and per-stage millisecond timings."
+    ],
+    "rules": [
+      {
+        "name": "The One-Hue-One-Job Rule",
+        "body": "Emerald means safe, verified, or receipt-confirmed; cyan means live speech or assistant listening; amber means caution, duplicate, or human review; rose means breach, impulse, or active stop/recording; indigo means nightly audit. Never swap hues for decoration or mix cyan/emerald/rose arbitrarily on neutral actions.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark-Ink-On-Bright-Fill Rule",
+        "body": "Solid emerald-to-teal and cyan-to-sky gradient action buttons always pair with Obsidian Ink (#020617) bold text rather than white, maintaining crisp high-contrast legibility.",
+        "section": "colors"
+      },
+      {
+        "name": "The Generous Indic Leading Rule",
+        "body": "Every localized prose block, button label, and native-script quote must carry generous vertical breathing room (1.72 line-height and overflow-wrap: anywhere) so Devanagari matras, Tamil loops, and Malayalam/Telugu conjuncts never clip or collide with borders.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rupee Rule",
+        "body": "Every currency amount, percentage, timer, score, hash, and latency readout uses tabular numerals (tabular-nums) so numbers align cleanly and never shift horizontally during live updates or audio playback.",
+        "section": "typography"
+      },
+      {
+        "name": "The Specular Top-Edge Rule",
+        "body": "Every glass card earns its depth from a crisp 1px bright top inner edge combined with a dark ambient shadow underneath, never from thick solid drop shadows or high-opacity borders.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Semantic Glow Escalation Rule",
+        "body": "Resting panels stay calm and neutral; colored edge washes and ambient halos escalate only to signal live AI execution, audio activity, caution (>= 75%), duplicate blocks, or budget breach.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every visible string, placeholder, ARIA label, and error banner inside frontend/src/i18n/translations.ts across all 11 supported languages (en-IN and 10 Indian languages).",
+      "Do apply indic-text (line-height: 1.72, overflow-wrap: anywhere) to every localized heading, button, badge, and native-script quote so Indic scripts never clip or overflow at 390px viewports.",
+      "Do apply tabular-nums to all rupee (₹) values, percentages, timers, scores, expense IDs, and millisecond pipeline timings.",
+      "Do pair bright emerald (#10b981→#2dd4bf) and cyan (#22d3ee→#38bdf8) gradient CTAs with dark Obsidian Ink (#020617) text for strong contrast.",
+      "Do preserve the single 4-column desktop row (lg:grid-cols-4) on JudgeModeBanner.tsx and keep bottom clearance (pb-24 / sm:pb-20) so LiveCallWidget never covers content.",
+      "Do guard every animated halo, entrance, waveform bounce, and pipeline shimmer under prefers-reduced-motion: reduce."
+    ],
+    "donts": [
+      "Don't introduce light-mode white cards, flat opaque gray boxes, or cartoonish gamification that breaks the Obsidian Accountability Desk atmosphere.",
+      "Don't put hardcoded English UI copy in JSX components or break native-script Indic rendering by dropping Noto Sans fallback stacks.",
+      "Don't reuse semantic alert hues (amber #f59e0b, rose #f43f5e, indigo #6366f1) decoratively on neutral actions; keep hue tied strictly to operational state.",
+      "Don't drop 1px top-edge specular highlights (inset 0 1px 0) in favor of heavy dark drop shadows or thick bright borders.",
+      "Don't hide operational truth—always surface real OCR confidence, SHA-256 hashes, HTTP 409/429/503 notices, and measured latencies honestly.",
+      "Don't modify core-backend/, ai-service/, Dockerfile, or weaken Content-Security-Policy headers while making frontend design changes."
+    ]
+  }
+}

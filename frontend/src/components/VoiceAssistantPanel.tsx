@@ -81,15 +81,15 @@ function getPersonaLabel(persona: PersonaId, t: TranslationKeys): string {
 function getIntentBadgeClasses(intent: AssistantIntent): string {
   switch (intent) {
     case "log_expense":
-      return "border-cyan-400/35 bg-cyan-500/15 text-cyan-200";
+      return "border-[#0E7490]/35 bg-[#E6F4F7] text-[#0E7490]";
     case "ask_ledger":
-      return "border-emerald-400/35 bg-emerald-500/15 text-emerald-200";
+      return "border-[#0F5132]/35 bg-[#E8F3ED] text-[#0F5132]";
     case "judge_impulse":
-      return "border-amber-400/40 bg-amber-500/15 text-amber-200";
+      return "border-[#B45309]/40 bg-[#FEF3C7] text-[#92400E]";
     case "update_budget":
-      return "border-violet-400/35 bg-violet-500/15 text-violet-200";
+      return "border-[#0F5132]/35 bg-[#E8F3ED] text-[#0F5132]";
     case "nightly_audit":
-      return "border-indigo-400/40 bg-indigo-500/15 text-indigo-200";
+      return "border-[#3730A3]/35 bg-[#E0E7FF] text-[#3730A3]";
   }
 }
 
@@ -244,16 +244,15 @@ export function VoiceAssistantPanel({
   const isCourt = res?.intent === "judge_impulse";
   const isApproved = res?.verdict === "approved";
   const copiumScore = res?.copiumScore ?? null;
-  const copiumPct = copiumScore !== null ? Math.max(0, Math.min(100, (copiumScore / 5) * 100)) : 0;
   const latency = res?.latencyMs ?? {};
 
   const cardSurfaceClass = !res
-    ? "glass-card"
+    ? "ledger-card"
     : isCourt && isApproved
-    ? "glass-card glass-card-safe"
+    ? "ledger-card ledger-card-safe"
     : isCourt && !isApproved
-    ? "glass-card glass-card-danger"
-    : "glass-card border-cyan-400/25";
+    ? "ledger-card ledger-card-danger"
+    : "ledger-card ledger-card-teal";
 
   const waveformAccent: "rose" | "amber" | "emerald" | "cyan" =
     isCourt ? (isApproved ? "emerald" : "rose") : "cyan";
@@ -281,38 +280,36 @@ export function VoiceAssistantPanel({
   ].filter((p) => typeof p.value === "number" && p.value > 0);
 
   return (
-    <section className={`${cardSurfaceClass} rounded-2xl p-5`}>
-      {/* Header + 1-Click Assistant Demo Chips */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/25 via-emerald-500/15 to-amber-500/15 text-cyan-200 ring-1 ring-cyan-400/35 shadow-[0_0_24px_-8px_rgba(6,182,212,0.7)]">
-            <Sparkles className="h-4.5 w-4.5" />
-          </div>
+    <section className={`${cardSurfaceClass} rounded-xl p-5 sm:p-6`}>
+      {/* Zone 1 — Header + 3 Distinct 1-Click Zero-Mic Demo Chips */}
+      <div className="flex flex-col gap-3.5 border-b border-[#141413]/12 pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <Sparkles className="mt-1 h-4 w-4 shrink-0 text-[#0E7490]" aria-hidden="true" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="indic-text text-sm font-bold tracking-tight text-white sm:text-base">
+              <h2 className="font-display text-base font-semibold tracking-tight text-[#141413] sm:text-lg">
                 {t.assistantTitle}
               </h2>
-              <span className="indic-text rounded-full border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-cyan-200">
+              <span className="indic-text rounded-full border border-[#0E7490]/30 bg-[#E6F4F7] px-2.5 py-0.5 text-[10px] font-semibold text-[#0E7490]">
                 {getPersonaLabel(selectedPersona, t)}
               </span>
             </div>
-            <p className="indic-text text-xs text-slate-400">{t.assistantSubtitle}</p>
+            <p className="indic-text text-xs text-[#57534E]">{t.assistantSubtitle}</p>
           </div>
         </div>
 
-        {/* 2 One-Click Demo Chips */}
+        {/* 3 Zero-Mic Demo Triggers */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onDemoCourt}
             disabled={isBusy || isRecording}
-            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/[0.11] px-3 py-2 text-xs font-semibold text-amber-100 transition-all duration-200 hover:border-amber-300/60 hover:bg-amber-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
+            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] px-3.5 py-2 text-xs font-semibold text-[#92400E] transition-colors duration-150 hover:border-[#B45309] hover:bg-[#B45309] hover:text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {activeDemo === "court" ? (
-              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-300" />
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
             ) : (
-              <Gavel className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+              <Gavel className="h-3.5 w-3.5 shrink-0" />
             )}
             <span>{t.demoCourtBtn}</span>
           </button>
@@ -321,12 +318,12 @@ export function VoiceAssistantPanel({
             type="button"
             onClick={onDemoAskLedger}
             disabled={isBusy || isRecording}
-            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/[0.11] px-3 py-2 text-xs font-semibold text-emerald-100 transition-all duration-200 hover:border-emerald-300/60 hover:bg-emerald-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
+            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#0F5132]/35 bg-[#E8F3ED] px-3.5 py-2 text-xs font-semibold text-[#0F5132] transition-colors duration-150 hover:border-[#0F5132] hover:bg-[#0F5132] hover:text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {activeDemo === "ask-ledger" ? (
-              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-emerald-300" />
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
             ) : (
-              <BarChart3 className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+              <BarChart3 className="h-3.5 w-3.5 shrink-0" />
             )}
             <span>{t.demoAskLedgerBtn}</span>
           </button>
@@ -335,22 +332,22 @@ export function VoiceAssistantPanel({
             type="button"
             onClick={onNightlyAudit}
             disabled={isBusy || isRecording}
-            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/[0.14] px-3 py-2 text-xs font-semibold text-indigo-100 transition-all duration-200 hover:border-indigo-300/60 hover:bg-indigo-500/[0.22] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
+            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#3730A3]/35 bg-[#E0E7FF] px-3.5 py-2 text-xs font-semibold text-[#3730A3] transition-colors duration-150 hover:border-[#3730A3] hover:bg-[#3730A3] hover:text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {activeDemo === "nightly-audit" ? (
-              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-indigo-300" />
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
             ) : (
-              <Moon className="h-3.5 w-3.5 shrink-0 text-indigo-300" />
+              <Moon className="h-3.5 w-3.5 shrink-0" />
             )}
             <span>{t.nightlyAuditBtn}</span>
           </button>
         </div>
       </div>
 
-      {/* Voice Mic + Auto-Detect Toggle + Text Input Row */}
+      {/* Zone 2 — Warm Stone Recessed Speak / Type Bar */}
       <form
         onSubmit={handleTextSubmit}
-        className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center"
+        className="ledger-well mt-4 flex flex-col gap-2.5 rounded-xl p-2 sm:flex-row sm:items-center sm:p-2.5"
       >
         <div className="flex min-w-0 items-center gap-2">
           <button
@@ -359,10 +356,10 @@ export function VoiceAssistantPanel({
             disabled={isBusy}
             aria-label={isRecording ? t.stopRecordingAria : t.startRecordingAria}
             title={isRecording ? t.stopRecordingAria : t.startRecordingAria}
-            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:opacity-50 ${
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 active:scale-95 disabled:opacity-50 ${
               isRecording
-                ? "recording-pulse bg-gradient-to-br from-rose-500 to-rose-600 text-white"
-                : "bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/45 hover:bg-cyan-500/30"
+                ? "recording-pulse bg-[#B91C1C] text-white"
+                : "bg-[#0E7490] text-white hover:bg-[#0B5C73]"
             }`}
           >
             {convertingWav ? (
@@ -380,25 +377,25 @@ export function VoiceAssistantPanel({
             role="switch"
             aria-checked={autoDetectLanguage}
             onClick={() => onAutoDetectChange(!autoDetectLanguage)}
-            className={`indic-text inline-flex h-auto min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold leading-snug transition-all duration-200 sm:flex-initial ${
+            className={`indic-text inline-flex h-auto min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold leading-snug transition-colors duration-150 sm:flex-initial ${
               autoDetectLanguage
-                ? "border-emerald-400/45 bg-emerald-500/15 text-emerald-100"
-                : "border-white/10 bg-black/40 text-slate-300 hover:border-white/20 hover:text-white"
+                ? "border-[#0F5132]/40 bg-[#E8F3ED] text-[#0F5132]"
+                : "border-[#141413]/14 bg-white text-[#44403C] hover:border-[#141413]/30 hover:text-[#141413]"
             }`}
           >
             <Globe2
               className={`h-3.5 w-3.5 shrink-0 ${
-                autoDetectLanguage ? "text-emerald-300" : "text-slate-400"
+                autoDetectLanguage ? "text-[#0F5132]" : "text-[#57534E]"
               }`}
             />
             <span className="min-w-0 flex-1">{t.autoDetectLabel}</span>
             <span
               className={`inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-                autoDetectLanguage ? "bg-emerald-400" : "bg-slate-600"
+                autoDetectLanguage ? "bg-[#0F5132]" : "bg-[#141413]/25"
               }`}
             >
               <span
-                className={`h-3 w-3 rounded-full bg-slate-950 transition-transform ${
+                className={`h-3 w-3 rounded-full bg-white transition-transform ${
                   autoDetectLanguage ? "translate-x-3" : "translate-x-0"
                 }`}
               />
@@ -424,13 +421,13 @@ export function VoiceAssistantPanel({
                 ? t.convertingWav
                 : t.assistantInputPlaceholder
             }
-            className="indic-text h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-black/45 px-3.5 text-sm text-white placeholder:text-slate-400 outline-none transition focus:border-cyan-400/55 focus:bg-black/60 focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:opacity-60"
+            className="indic-text h-11 min-w-0 flex-1 rounded-lg border border-[#141413]/16 bg-white px-3.5 text-sm text-[#141413] placeholder:text-[#57534E] outline-none transition focus:border-[#0F5132] disabled:opacity-60"
           />
 
           <button
             type="submit"
             disabled={!textQuery.trim() || isBusy || isRecording}
-            className="indic-text inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-4 text-sm font-bold text-slate-950 shadow-[0_10px_24px_-12px_rgba(6,182,212,0.7)] transition-all hover:brightness-110 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+            className="indic-text inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0F5132] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0A3D25] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting && !activeDemo ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -444,28 +441,28 @@ export function VoiceAssistantPanel({
 
       {/* Processing shimmer */}
       {isBusy && (
-        <div className="animate-enter mt-4 overflow-hidden rounded-xl border border-cyan-400/25 bg-cyan-500/[0.06] px-4 py-3">
-          <div className="flex items-center gap-2.5 text-xs font-medium text-cyan-200">
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-cyan-300" />
+        <div className="animate-enter mt-4 overflow-hidden rounded-lg border border-[#0E7490]/30 bg-[#E6F4F7] px-4 py-3">
+          <div className="flex items-center gap-2.5 text-xs font-medium text-[#0E7490]">
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
             <span className="indic-text">{t.assistantProcessing}</span>
           </div>
           <div className="pipeline-shimmer mt-2.5 h-[2px] w-full rounded-full" />
         </div>
       )}
 
-      {/* Assistant Conversation / Impulse Court Verdict Card */}
+      {/* Assistant Response / Impulse Court Verdict Slip */}
       {res && !isBusy && (
         <div
           key={activeResult?.receivedAt}
           role="status"
           aria-live="polite"
-          className="animate-enter mt-4 space-y-3 rounded-2xl bg-black/30 p-4"
+          className="animate-enter mt-4 space-y-3.5 rounded-xl border border-[#141413]/12 bg-[#F6F3EC] p-4"
         >
           {/* Badges row */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`indic-text inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${getIntentBadgeClasses(
+                className={`indic-text inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getIntentBadgeClasses(
                   res.intent
                 )}`}
               >
@@ -483,12 +480,12 @@ export function VoiceAssistantPanel({
                 {getIntentLabel(res.intent, t)}
               </span>
 
-              <span className="indic-text rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-semibold text-slate-200">
+              <span className="indic-text rounded-full border border-[#141413]/14 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#44403C]">
                 {getPersonaLabel(res.persona, t)}
               </span>
 
               {autoDetectLanguage && res.detectedLanguageCode && detectedLangLabel && (
-                <span className="indic-text inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
+                <span className="indic-text inline-flex items-center gap-1 rounded-full border border-[#0F5132]/30 bg-[#E8F3ED] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F5132]">
                   <Globe2 className="h-3 w-3 shrink-0" />
                   {tFormat(t.detectedLanguageBadge, {
                     language: detectedLangLabel,
@@ -499,69 +496,76 @@ export function VoiceAssistantPanel({
             </div>
 
             {res.intentConfidence < 1 && (
-              <span className="indic-text tabular-nums rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+              <span className="indic-text font-tabular-mono rounded-full border border-[#141413]/14 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#44403C]">
                 {tFormat(t.confidenceLabel, { pct: Math.round(res.intentConfidence * 100) })}
               </span>
             )}
           </div>
 
-          {/* Transcript bubble */}
-          <div className="indic-text rounded-xl bg-white/[0.04] px-3 py-2 text-xs text-slate-300">
-            <span className="font-semibold text-cyan-300">{t.transcriptLabel}:</span>{" "}
+          {/* Transcript strip */}
+          <div className="indic-text rounded-lg border border-[#141413]/10 bg-white px-3 py-2 text-xs text-[#44403C]">
+            <span className="font-semibold text-[#0E7490]">{t.transcriptLabel}:</span>{" "}
             <span>&ldquo;{res.transcript}&rdquo;</span>
           </div>
 
-          {/* Impulse Court Gavel Verdict + Copium Meter */}
+          {/* Courtroom Ink Stamp Verdict + 5-Segment Copium Meter */}
           {isCourt && res.verdict && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div
-                className={`flex items-center justify-between rounded-xl border px-3.5 py-3 ${
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-4 ${
                   isApproved
-                    ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-100"
-                    : "border-rose-400/45 bg-rose-500/15 text-rose-100"
+                    ? "border-[#0F5132]/30 bg-[#E8F3ED]"
+                    : "border-[#B91C1C]/35 bg-[#FEE2E2]"
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
-                      isApproved
-                        ? "bg-emerald-500/20 text-emerald-300 ring-emerald-400/40"
-                        : "bg-rose-500/20 text-rose-300 ring-rose-400/45"
-                    }`}
-                  >
-                    <Gavel className="h-4.5 w-4.5" />
-                  </div>
-                  <div>
-                    <p className="indic-text text-[10px] font-semibold uppercase tracking-wider opacity-80">
-                      {t.courtVerdictLabel}
-                    </p>
-                    <p className="indic-text text-base font-extrabold tracking-wide">
-                      {isApproved ? t.verdictApproved : t.verdictDenied}
-                    </p>
+                <div>
+                  <p className="indic-text text-[10px] font-bold uppercase tracking-[0.1em] text-[#44403C]">
+                    {t.courtVerdictLabel}
+                  </p>
+                  <div className="mt-2">
+                    <span
+                      className={`court-stamp rounded-sm text-xl sm:text-2xl ${
+                        isApproved
+                          ? "border-[#0F5132] bg-white/75 text-[#0F5132]"
+                          : "border-[#B91C1C] bg-white/75 text-[#B91C1C]"
+                      }`}
+                    >
+                      <Gavel className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{isApproved ? t.verdictApproved : t.verdictDenied}</span>
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl bg-white/[0.035] px-3.5 py-3">
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider">
-                  <span className="indic-text text-slate-400">{t.copiumScoreLabel}</span>
-                  <span className="tabular-nums font-mono text-sm font-bold text-white">
+              <div className="flex flex-col justify-center rounded-lg border border-[#141413]/12 bg-white px-4 py-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="indic-text text-[11px] font-bold uppercase tracking-[0.08em] text-[#57534E]">
+                    {t.copiumScoreLabel}
+                  </span>
+                  <span className="font-tabular-mono text-lg font-bold text-[#141413]">
                     {copiumScore !== null ? `${copiumScore.toFixed(1)} / 5` : "—"}
                   </span>
                 </div>
-                <div className="relative mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08] ring-1 ring-white/[0.06]">
-                  <div
-                    className={`h-full rounded-full bg-gradient-to-r transition-all duration-700 ease-out ${
-                      copiumScore !== null && copiumScore >= 3.5
-                        ? "from-amber-400 via-rose-500 to-rose-600"
-                        : copiumScore !== null && copiumScore >= 2.2
-                        ? "from-emerald-400 via-amber-400 to-amber-500"
-                        : "from-emerald-500 to-cyan-400"
-                    }`}
-                    style={{ width: `${copiumPct}%` }}
-                  />
+                <div className="mt-3 grid grid-cols-5 gap-1.5" aria-hidden="true">
+                  {[1, 2, 3, 4, 5].map((seg) => {
+                    const active = copiumScore !== null && copiumScore >= seg - 0.35;
+                    const segColor =
+                      seg >= 4
+                        ? "bg-[#B91C1C]"
+                        : seg === 3
+                        ? "bg-[#B45309]"
+                        : "bg-[#0F5132]";
+                    return (
+                      <span
+                        key={seg}
+                        className={`h-3 rounded-sm transition-colors duration-300 ${
+                          active ? segColor : "bg-[#F0ECE3] ring-1 ring-[#141413]/10"
+                        }`}
+                      />
+                    );
+                  })}
                 </div>
-                <div className="tabular-nums mt-1 flex justify-between font-mono text-[10px] text-slate-400">
+                <div className="font-tabular-mono mt-1.5 flex justify-between text-[10px] font-medium text-[#57534E]">
                   <span>1</span>
                   <span>2</span>
                   <span>3</span>
@@ -572,20 +576,28 @@ export function VoiceAssistantPanel({
             </div>
           )}
 
-          {/* Native-Script Reply + Bulbul v4 Waveform Player */}
-          <div className="rounded-xl bg-gradient-to-br from-white/[0.045] to-black/35 p-4">
-            <div className="flex items-start justify-between gap-3">
+          {/* Editorial Native-Script Quote + 32-Bar Bulbul v4 Waveform Player */}
+          <div
+            className={`rounded-xl border p-4 sm:p-5 ${
+              isCourt
+                ? isApproved
+                  ? "border-[#0F5132]/30 bg-white"
+                  : "border-[#B91C1C]/35 bg-white"
+                : "border-[#0E7490]/25 bg-white"
+            }`}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
               <div className="flex min-w-0 items-start gap-3">
                 <MessageSquareQuote
                   className={`mt-1 h-5 w-5 shrink-0 ${
                     isCourt
                       ? isApproved
-                        ? "text-emerald-400"
-                        : "text-rose-400"
-                      : "text-cyan-400"
+                        ? "text-[#0F5132]"
+                        : "text-[#B91C1C]"
+                      : "text-[#0E7490]"
                   }`}
                 />
-                <p className="indic-text text-base font-semibold tracking-tight text-white sm:text-lg">
+                <p className="indic-text text-lg font-semibold leading-[1.72] tracking-tight text-[#141413] sm:text-[1.25rem]">
                   {sanitizeRoastText(res.replyText)}
                 </p>
               </div>
@@ -598,11 +610,11 @@ export function VoiceAssistantPanel({
                     window.setTimeout(() => setCopiedReply(false), 2000);
                   }
                 }}
-                className="indic-text inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.1] active:scale-95"
+                className="indic-text inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-md border border-[#141413]/14 bg-[#F6F3EC] px-3 py-1.5 text-[11px] font-semibold text-[#141413] transition-colors hover:border-[#0F5132]/45 hover:bg-[#E8F3ED] hover:text-[#0F5132] active:scale-[0.98]"
               >
                 {copiedReply ? (
                   <>
-                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#0F5132]" />
                     {t.copied}
                   </>
                 ) : (
@@ -624,17 +636,17 @@ export function VoiceAssistantPanel({
             )}
           </div>
 
-          {/* Stage Latency Pills */}
+          {/* Monospace Stage Latency Telemetry Pills */}
           {latencyPills.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-2.5">
-              <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-[#141413]/10 pt-3">
+              <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#57534E]" />
               {latencyPills.map((pill) => (
                 <span
                   key={pill.key}
-                  className="tabular-nums inline-flex items-center gap-1 rounded-full bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-300"
+                  className="font-tabular-mono inline-flex items-center gap-1 rounded-full border border-[#141413]/12 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#44403C]"
                 >
-                  <span className="text-slate-400">{pill.label}:</span>
-                  <span className="text-emerald-200">{formatLatency(pill.value)}</span>
+                  <span className="text-[#57534E]">{pill.label}:</span>
+                  <span className="text-[#0F5132]">{formatLatency(pill.value)}</span>
                 </span>
               ))}
             </div>

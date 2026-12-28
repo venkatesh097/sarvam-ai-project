@@ -208,6 +208,23 @@ export interface TranslationKeys {
   liveCallErrAgentUnavailable: string;
   liveCallErrGeneric: string;
 
+  // Starter screen & overview navigation
+  overviewBtn: string;
+  starterHeadline: string;
+  starterResolutionLine: string;
+  starterSubtitle: string;
+  starterPrimaryCta: string;
+  starterSecondaryCta: string;
+  starterCapabilitiesHeading: string;
+  starterCapDocAi: string;
+  starterCapSaaras: string;
+  starterCapPrism: string;
+  starterCapChat: string;
+  starterCapBulbul: string;
+  starterCapVoiceAgents: string;
+  starterLanguagesHeading: string;
+  starterNote: string;
+
   // Footer
   footerText: string;
 }
@@ -395,6 +412,22 @@ const enIN: TranslationKeys = {
   liveCallErrAgentUnavailable: "Voice agent unavailable—verify the agent has a committed version.",
   liveCallErrGeneric: "Could not connect to the live voice agent. Please try again.",
 
+  overviewBtn: "Overview",
+  starterHeadline: "Sarvam AI Financial Enforcer",
+  starterResolutionLine: "Resolution 03 — Save More Money",
+  starterSubtitle: "A multilingual daily rupee ledger that scans GST bills and UPI screenshots, logs code-mixed voice notes, puts impulse purchases on trial, and speaks back in your language before you overspend.",
+  starterPrimaryCta: "Launch Live Workspace (No Login)",
+  starterSecondaryCta: "Jump Straight to 1-Click Judge Mode",
+  starterCapabilitiesHeading: "Six Sarvam AI capabilities in one ledger",
+  starterCapDocAi: "Receipt & UPI OCR",
+  starterCapSaaras: "Code-mixed Voice STT",
+  starterCapPrism: "Intent & Regret Score",
+  starterCapChat: "Enforcer & Court Logic",
+  starterCapBulbul: "Native-Script Speech",
+  starterCapVoiceAgents: "Live Two-Way Hotline",
+  starterLanguagesHeading: "Available in 11 languages — tap to preview",
+  starterNote: "Zero login · IST daily cap · Pre-OCR SHA-256 duplicate shield",
+
   footerText: "Sarvam AI Year-End Hackathon • Save More Money • Powered by Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -580,6 +613,22 @@ const hiIN: TranslationKeys = {
   liveCallErrNotConfigured: "सर्वर पर लाइव वॉइस एजेंट कॉन्फ़िगर नहीं है (SARVAM_VOICE_AGENT_API_KEY अनुपस्थित)।",
   liveCallErrAgentUnavailable: "वॉइस एजेंट उपलब्ध नहीं—कृपया जांचें कि एजेंट का कमिटेड वर्शन मौजूद है।",
   liveCallErrGeneric: "लाइव वॉइस एजेंट से कनेक्ट नहीं हो सका। कृपया पुनः प्रयास करें।",
+
+  overviewBtn: "परिचय",
+  starterHeadline: "Sarvam AI फाइनेंशियल एन्फोर्सर",
+  starterResolutionLine: "संकल्प 03 — ज़्यादा पैसे बचाएँ",
+  starterSubtitle: "एक बहुभाषी दैनिक रुपया बहीखाता जो GST रसीद और UPI स्क्रीनशॉट स्कैन करता है, बोलकर खर्च दर्ज करता है, बेवजह खरीदारी पर मुकदमा चलाता है, और आपकी भाषा में बोलकर रोकता है।",
+  starterPrimaryCta: "लाइव वर्कस्पेस खोलें (बिना लॉगिन)",
+  starterSecondaryCta: "सीधे 1-क्लिक जज मोड पर जाएँ",
+  starterCapabilitiesHeading: "एक ही बहीखाते में छह Sarvam AI क्षमताएँ",
+  starterCapDocAi: "रसीद व UPI OCR",
+  starterCapSaaras: "कोड-मिक्स वॉइस STT",
+  starterCapPrism: "इरादा व पछतावा स्कोर",
+  starterCapChat: "एन्फोर्सर व कोर्ट तर्क",
+  starterCapBulbul: "मातृभाषा में आवाज़",
+  starterCapVoiceAgents: "लाइव टू-वे कॉल लाइन",
+  starterLanguagesHeading: "11 भाषाओं में उपलब्ध — बदलने के लिए दबाएँ",
+  starterNote: "बिना लॉगिन · IST दैनिक सीमा · SHA-256 डुप्लीकेट शील्ड",
 
   footerText: "Sarvam AI ईयर-एंड हैकाथॉन • पैसे बचाएँ • Document AI, Saaras v4, Prism, 105B और Bulbul v4 Flash द्वारा संचालित",
 };
@@ -767,6 +816,22 @@ const taIN: TranslationKeys = {
   liveCallErrAgentUnavailable: "குரல் முகவர் கிடைக்கவில்லை—கமிட் செய்யப்பட்ட பதிப்பு உள்ளதா எனச் சரிபார்க்கவும்.",
   liveCallErrGeneric: "நேரடி குரல் முகவருடன் இணைக்க முடியவில்லை. மீண்டும் முயலவும்.",
 
+  overviewBtn: "சுருக்கம்",
+  starterHeadline: "Sarvam AI நிதி காவலன்",
+  starterResolutionLine: "தீர்மானம் 03 — அதிகம் சேமியுங்கள்",
+  starterSubtitle: "GST ரசீதுகள் மற்றும் UPI திரைப்பிடிப்புகளை ஸ்கேன் செய்து, குரல் குறிப்புகளைப் பதிவு செய்து, அவசரச் செலவுகளை விசாரித்து, உங்கள் மொழியிலேயே பேசி எச்சரிக்கும் தினசரி ரூபாய் கணக்கேடு.",
+  starterPrimaryCta: "நேரடி பணியிடத்தைத் திற (உள்நுழைவு இல்லை)",
+  starterSecondaryCta: "நேரடியாக 1-கிளிக் நடுவர் முறைக்குச் செல்",
+  starterCapabilitiesHeading: "ஒரே கணக்கேட்டில் ஆறு Sarvam AI திறன்கள்",
+  starterCapDocAi: "ரசீது & UPI OCR",
+  starterCapSaaras: "கலப்பு குரல் STT",
+  starterCapPrism: "நோக்கம் & வருத்த மதிப்பு",
+  starterCapChat: "காவலன் & நீதிமன்றத் தீர்ப்பு",
+  starterCapBulbul: "தாய்மொழி குரல் பதில்",
+  starterCapVoiceAgents: "நேரடி இருவழி அழைப்பு",
+  starterLanguagesHeading: "11 மொழிகளில் — மாற்றத் தட்டவும்",
+  starterNote: "உள்நுழைவு இல்லை · IST தினசரி வரம்பு · SHA-256 நகல் பாதுகாப்பு",
+
   footerText: "Sarvam AI ஹேக்கத்தான் • பணத்தைச் சேமியுங்கள் • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -952,6 +1017,22 @@ const teIN: TranslationKeys = {
   liveCallErrNotConfigured: "సర్వర్‌లో లైవ్ వాయిస్ ఏజెంట్ కాన్ఫిగర్ కాలేదు (SARVAM_VOICE_AGENT_API_KEY లేదు).",
   liveCallErrAgentUnavailable: "వాయిస్ ఏజెంట్ అందుబాటులో లేదు—కమిట్ చేసిన వెర్షన్ ఉందో తనిఖీ చేయండి.",
   liveCallErrGeneric: "లైవ్ వాయిస్ ఏజెంట్‌కు కనెక్ట్ కాలేకపోయింది. మళ్లీ ప్రయత్నించండి.",
+
+  overviewBtn: "పరిచయం",
+  starterHeadline: "Sarvam AI ఆర్థిక రక్షకుడు",
+  starterResolutionLine: "సంకల్పం 03 — ఎక్కువ డబ్బు ఆదా చేయండి",
+  starterSubtitle: "GST బిల్లులు మరియు UPI స్క్రీన్‌షాట్‌లను స్కాన్ చేసి, వాయిస్ నోట్లను నమోదు చేసి, అనవసర ఖర్చులను విచారించి, మీ భాషలోనే మాట్లాడి హెచ్చరించే రోజువారీ రూపాయి ఖాతా పుస్తకం.",
+  starterPrimaryCta: "లైవ్ వర్క్‌స్పేస్ తెరవండి (లాగిన్ లేదు)",
+  starterSecondaryCta: "నేరుగా 1-క్లిక్ జడ్జ్ మోడ్‌కు వెళ్లండి",
+  starterCapabilitiesHeading: "ఒకే ఖాతాలో ఆరు Sarvam AI సామర్థ్యాలు",
+  starterCapDocAi: "రసీదు & UPI OCR",
+  starterCapSaaras: "మిశ్రమ భాషా వాయిస్ STT",
+  starterCapPrism: "ఉద్దేశం & పశ్చాత్తాప స్కోర్",
+  starterCapChat: "రక్షకుడు & కోర్టు తర్కం",
+  starterCapBulbul: "మాతృభాషలో స్వరం",
+  starterCapVoiceAgents: "లైవ్ టూ-వే హాట్‌లైన్",
+  starterLanguagesHeading: "11 భాషల్లో అందుబాటులో ఉంది — ఎంచుకోవడానికి నొక్కండి",
+  starterNote: "లాగిన్ లేదు · IST రోజువారీ పరిమితి · SHA-256 డూప్లికేట్ కవచం",
 
   footerText: "Sarvam AI హ్యాకథాన్ • డబ్బు ఆదా చేయండి • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -1139,6 +1220,22 @@ const knIN: TranslationKeys = {
   liveCallErrAgentUnavailable: "ವಾಯ್ಸ್ ಏಜೆಂಟ್ ಲಭ್ಯವಿಲ್ಲ—ಕಮಿಟ್ ಆದ ಆವೃತ್ತಿ ಇದೆಯೇ ಪರಿಶೀಲಿಸಿ.",
   liveCallErrGeneric: "ಲೈವ್ ವಾಯ್ಸ್ ಏಜೆಂಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
 
+  overviewBtn: "ಸಾರಾಂಶ",
+  starterHeadline: "Sarvam AI ಹಣಕಾಸು ರಕ್ಷಕ",
+  starterResolutionLine: "ಸಂಕಲ್ಪ 03 — ಹೆಚ್ಚು ಹಣ ಉಳಿಸಿ",
+  starterSubtitle: "GST ರಸೀದಿಗಳು ಮತ್ತು UPI ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಧ್ವನಿ ಟಿಪ್ಪಣಿಗಳನ್ನು ದಾಖಲಿಸಿ, ಅನಗತ್ಯ ಖರ್ಚುಗಳನ್ನು ವಿಚಾರಿಸಿ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ ಮಾತನಾಡಿ ಎಚ್ಚರಿಸುವ ದೈನಂದಿನ ರೂಪಾಯಿ ಲೆಕ್ಕಪುಸ್ತಕ.",
+  starterPrimaryCta: "ಲೈವ್ ವರ್ಕ್‌ಸ್ಪೇಸ್ ತೆರೆಯಿರಿ (ಲಾಗಿನ್ ಇಲ್ಲ)",
+  starterSecondaryCta: "ನೇರವಾಗಿ 1-ಕ್ಲಿಕ್ ಜಡ್ಜ್ ಮೋಡ್‌ಗೆ ಹೋಗಿ",
+  starterCapabilitiesHeading: "ಒಂದೇ ಲೆಕ್ಕಪುಸ್ತಕದಲ್ಲಿ ಆರು Sarvam AI ಸಾಮರ್ಥ್ಯಗಳು",
+  starterCapDocAi: "ರಸೀದಿ & UPI OCR",
+  starterCapSaaras: "ಮಿಶ್ರ ಧ್ವನಿ STT",
+  starterCapPrism: "ಉದ್ದೇಶ & ವಿಷಾದ ಸ್ಕೋರ್",
+  starterCapChat: "ರಕ್ಷಕ & ಕೋರ್ಟ್ ತರ್ಕ",
+  starterCapBulbul: "ಮಾತೃಭಾಷೆ ಧ್ವನಿ ಉತ್ತರ",
+  starterCapVoiceAgents: "ಲೈವ್ ದ್ವಿಮುಖ ಕರೆ",
+  starterLanguagesHeading: "11 ಭಾಷೆಗಳಲ್ಲಿ ಲಭ್ಯ — ಬದಲಿಸಲು ಒತ್ತಿರಿ",
+  starterNote: "ಲಾಗಿನ್ ಇಲ್ಲ · IST ದೈನಂದಿನ ಮಿತಿ · SHA-256 ನಕಲಿ ರಕ್ಷಣೆ",
+
   footerText: "Sarvam AI ಹ್ಯಾಕಥಾನ್ • ಹಣ ಉಳಿಸಿ • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -1324,6 +1421,22 @@ const mlIN: TranslationKeys = {
   liveCallErrNotConfigured: "സെർവറിൽ ലൈവ് വോയ്‌സ് ഏജന്റ് സജ്ജമാക്കിയിട്ടില്ല (SARVAM_VOICE_AGENT_API_KEY ഇല്ല).",
   liveCallErrAgentUnavailable: "വോയ്‌സ് ഏജന്റ് ലഭ്യമല്ല—കമ്മിറ്റ് ചെയ്ത പതിപ്പ് ഉണ്ടോയെന്ന് പരിശോധിക്കുക.",
   liveCallErrGeneric: "ലൈവ് വോയ്‌സ് ഏജന്റുമായി ബന്ധിപ്പിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.",
+
+  overviewBtn: "ആമുഖം",
+  starterHeadline: "Sarvam AI സാമ്പത്തിക കാവൽക്കാരൻ",
+  starterResolutionLine: "പ്രതിജ്ഞ 03 — കൂടുതൽ പണം ലാഭിക്കുക",
+  starterSubtitle: "GST ബില്ലുകളും UPI സ്ക്രീൻഷോട്ടുകളും സ്കാൻ ചെയ്യുകയും ശബ്ദക്കുറിപ്പുകൾ രേഖപ്പെടുത്തുകയും അനാവശ്യ ചെലവുകളെ വിചാരണ ചെയ്യുകയും നിങ്ങളുടെ ഭാഷയിൽ സംസാരിച്ച് മുന്നറിയിപ്പ് നൽകുകയും ചെയ്യുന്ന ദൈനംദിന രൂപ ലെഡ്ജർ.",
+  starterPrimaryCta: "ലൈവ് വർക്ക്‌സ്‌പേസ് തുറക്കുക (ലോഗിൻ ഇല്ല)",
+  starterSecondaryCta: "നേരിട്ട് 1-ക്ലിക്ക് ജഡ്ജ് മോഡിലേക്ക് പോകുക",
+  starterCapabilitiesHeading: "ഒരു ലെഡ്ജറിൽ ആറ് Sarvam AI ശേഷികൾ",
+  starterCapDocAi: "രസീത് & UPI OCR",
+  starterCapSaaras: "മിശ്രഭാഷാ വോയ്‌സ് STT",
+  starterCapPrism: "ഉദ്ദേശ്യം & ഖേദ സ്കോർ",
+  starterCapChat: "കാവൽ & കോടതി യുക്തി",
+  starterCapBulbul: "മാതൃഭാഷാ ശബ്ദം",
+  starterCapVoiceAgents: "ലൈവ് ടു-വേ ഹോട്ട്‌ലൈൻ",
+  starterLanguagesHeading: "11 ഭാഷകളിൽ ലഭ്യം — മാറ്റാൻ ടാപ്പ് ചെയ്യുക",
+  starterNote: "ലോഗിൻ ഇല്ല · IST ദൈനംദിന പരിധി · SHA-256 തനിപ്പകർപ്പ് കവചം",
 
   footerText: "Sarvam AI ഹാക്കത്തോൺ • പണം ലാഭിക്കുക • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -1511,6 +1624,22 @@ const mrIN: TranslationKeys = {
   liveCallErrAgentUnavailable: "व्हॉइस एजंट उपलब्ध नाही—कमिट केलेली आवृत्ती तपासा.",
   liveCallErrGeneric: "लाईव्ह व्हॉइस एजंटशी संपर्क साधता आला नाही. पुन्हा प्रयत्न करा.",
 
+  overviewBtn: "ओळख",
+  starterHeadline: "Sarvam AI आर्थिक रक्षक",
+  starterResolutionLine: "संकल्प 03 — अधिक पैसे वाचवा",
+  starterSubtitle: "GST बिले आणि UPI स्क्रीनशॉट स्कॅन करणारी, मिश्र भाषेतील व्हॉइस नोट्स नोंदवणारी, अनावश्यक खरेदीची सुनावणी घेणारी आणि तुमच्या भाषेत बोलून सावध करणारी दैनंदिन रुपया वही.",
+  starterPrimaryCta: "लाइव्ह वर्कस्पेस उघडा (लॉगिन नाही)",
+  starterSecondaryCta: "थेट 1-क्लिक जज मोडवर जा",
+  starterCapabilitiesHeading: "एकाच वहीत सहा Sarvam AI क्षमता",
+  starterCapDocAi: "पावती व UPI OCR",
+  starterCapSaaras: "कोड-मिक्स व्हॉइस STT",
+  starterCapPrism: "हेतू व पश्चात्ताप गुण",
+  starterCapChat: "रक्षक व कोर्ट तर्क",
+  starterCapBulbul: "मातृभाषेतील आवाज",
+  starterCapVoiceAgents: "लाइव्ह दुहेरी कॉल लाइन",
+  starterLanguagesHeading: "11 भाषांमध्ये उपलब्ध — बदलण्यासाठी दाबा",
+  starterNote: "लॉगिन नाही · IST दैनिक मर्यादा · SHA-256 डुप्लिकेट सुरक्षा",
+
   footerText: "Sarvam AI हॅकाथॉन • पैसे वाचवा • Document AI, Saaras v4, Prism, 105B आणि Bulbul v4 Flash",
 };
 
@@ -1696,6 +1825,22 @@ const bnIN: TranslationKeys = {
   liveCallErrNotConfigured: "সার্ভারে লাইভ ভয়েস এজেন্ট কনফিগার করা নেই (SARVAM_VOICE_AGENT_API_KEY অনুপস্থিত)।",
   liveCallErrAgentUnavailable: "ভয়েস এজেন্ট উপলব্ধ নয়—কমিট করা সংস্করণ আছে কি না যাচাই করুন।",
   liveCallErrGeneric: "লাইভ ভয়েস এজেন্টে সংযোগ করা যায়নি। আবার চেষ্টা করুন।",
+
+  overviewBtn: "পরিচিতি",
+  starterHeadline: "Sarvam AI আর্থিক প্রহরী",
+  starterResolutionLine: "সংকল্প 03 — বেশি টাকা বাঁচান",
+  starterSubtitle: "একটি বহুভাষিক দৈনিক টাকার খাতা যা GST রসিদ ও UPI স্ক্রিনশট স্ক্যান করে, মিশ্র ভাষার ভয়েস নোট লেখে, অপ্রয়োজনীয় কেনাকাটার বিচার করে এবং আপনার ভাষাতেই কথা বলে সতর্ক করে।",
+  starterPrimaryCta: "লাইভ ওয়ার্কস্পেস খুলুন (লগইন নেই)",
+  starterSecondaryCta: "সরাসরি ১-ক্লিক জাজ মোডে যান",
+  starterCapabilitiesHeading: "একই খাতায় ছয়টি Sarvam AI ক্ষমতা",
+  starterCapDocAi: "রসিদ ও UPI OCR",
+  starterCapSaaras: "মিশ্র ভয়েস STT",
+  starterCapPrism: "উদ্দেশ্য ও অনুতাপ স্কোর",
+  starterCapChat: "প্রহরী ও কোর্ট যুক্তি",
+  starterCapBulbul: "মাতৃভাষায় কণ্ঠস্বর",
+  starterCapVoiceAgents: "লাইভ দ্বিমুখী হটলাইন",
+  starterLanguagesHeading: "১১টি ভাষায় উপলব্ধ — বদলাতে ট্যাপ করুন",
+  starterNote: "লগইন নেই · IST দৈনিক সীমা · SHA-256 ডুপ্লিকেট সুরক্ষা",
 
   footerText: "Sarvam AI হ্যাকাথন • টাকা বাঁচান • Document AI, Saaras v4, Prism, 105B ও Bulbul v4 Flash",
 };
@@ -1883,6 +2028,22 @@ const guIN: TranslationKeys = {
   liveCallErrAgentUnavailable: "વૉઇસ એજન્ટ ઉપલબ્ધ નથી—કમિટ થયેલ વર્ઝન તપાસો.",
   liveCallErrGeneric: "લાઇવ વૉઇસ એજન્ટ સાથે જોડાઈ શકાયું નહીં. ફરી પ્રયાસ કરો.",
 
+  overviewBtn: "પરિચય",
+  starterHeadline: "Sarvam AI નાણાકીય રક્ષક",
+  starterResolutionLine: "સંકલ્પ 03 — વધુ પૈસા બચાવો",
+  starterSubtitle: "GST બિલ અને UPI સ્ક્રીનશૉટ સ્કેન કરતો, મિશ્ર ભાષાની વૉઇસ નોટ નોંધતો, બિનજરૂરી ખરીદીની સુનાવણી કરતો અને તમારી ભાષામાં બોલીને રોકતો દૈનિક રૂપિયાનો ખાતાવહી.",
+  starterPrimaryCta: "લાઇવ વર્કસ્પેસ ખોલો (લોગિન વગર)",
+  starterSecondaryCta: "સીધા 1-ક્લિક જજ મોડ પર જાઓ",
+  starterCapabilitiesHeading: "એક જ ખાતાવહીમાં છ Sarvam AI ક્ષમતાઓ",
+  starterCapDocAi: "રસીદ અને UPI OCR",
+  starterCapSaaras: "મિશ્ર વૉઇસ STT",
+  starterCapPrism: "હેતુ અને અફસોસ સ્કોર",
+  starterCapChat: "રક્ષક અને કોર્ટ તર્ક",
+  starterCapBulbul: "માતૃભાષામાં અવાજ",
+  starterCapVoiceAgents: "લાઇવ ટુ-વે હોટલાઇન",
+  starterLanguagesHeading: "11 ભાષાઓમાં ઉપલબ્ધ — બદલવા ટૅપ કરો",
+  starterNote: "લોગિન વગર · IST દૈનિક મર્યાદા · SHA-256 ડુપ્લિકેટ રક્ષણ",
+
   footerText: "Sarvam AI હેકાથોન • પૈસા બચાવો • Document AI, Saaras v4, Prism, 105B અને Bulbul v4 Flash",
 };
 
@@ -2069,6 +2230,22 @@ const paIN: TranslationKeys = {
   liveCallErrAgentUnavailable: "ਵੌਇਸ ਏਜੰਟ ਉਪਲਬਧ ਨਹੀਂ—ਕਮਿਟ ਕੀਤਾ ਵਰਜ਼ਨ ਜਾਂਚੋ।",
   liveCallErrGeneric: "ਲਾਈਵ ਵੌਇਸ ਏਜੰਟ ਨਾਲ ਜੁੜ ਨਹੀਂ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
 
+  overviewBtn: "ਜਾਣ-ਪਛਾਣ",
+  starterHeadline: "Sarvam AI ਵਿੱਤੀ ਰਾਖਾ",
+  starterResolutionLine: "ਸੰਕਲਪ 03 — ਵੱਧ ਪੈਸੇ ਬਚਾਓ",
+  starterSubtitle: "ਇੱਕ ਬਹੁ-ਭਾਸ਼ਾਈ ਰੋਜ਼ਾਨਾ ਰੁਪਏ ਦੀ ਖਾਤਾ ਵਹੀ ਜੋ GST ਬਿੱਲ ਅਤੇ UPI ਸਕ੍ਰੀਨਸ਼ਾਟ ਸਕੈਨ ਕਰਦੀ ਹੈ, ਮਿਸ਼ਰਤ ਬੋਲੀ ਵਾਲੇ ਖਰਚੇ ਦਰਜ ਕਰਦੀ ਹੈ, ਫਜ਼ੂਲ ਖਰੀਦਦਾਰੀ ਦੀ ਸੁਣਵਾਈ ਕਰਦੀ ਹੈ ਅਤੇ ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ ਬੋਲ ਕੇ ਰੋਕਦੀ ਹੈ।",
+  starterPrimaryCta: "ਲਾਈਵ ਵਰਕਸਪੇਸ ਖੋਲ੍ਹੋ (ਲੌਗਇਨ ਨਹੀਂ)",
+  starterSecondaryCta: "ਸਿੱਧਾ 1-ਕਲਿੱਕ ਜੱਜ ਮੋਡ 'ਤੇ ਜਾਓ",
+  starterCapabilitiesHeading: "ਇੱਕੋ ਖਾਤੇ ਵਿੱਚ ਛੇ Sarvam AI ਸਮਰੱਥਾਵਾਂ",
+  starterCapDocAi: "ਰਸੀਦ ਤੇ UPI OCR",
+  starterCapSaaras: "ਮਿਸ਼ਰਤ ਵੌਇਸ STT",
+  starterCapPrism: "ਇਰਾਦਾ ਤੇ ਪਛਤਾਵਾ ਸਕੋਰ",
+  starterCapChat: "ਰਾਖਾ ਤੇ ਕੋਰਟ ਤਰਕ",
+  starterCapBulbul: "ਮਾਤ-ਭਾਸ਼ਾ ਵਿੱਚ ਆਵਾਜ਼",
+  starterCapVoiceAgents: "ਲਾਈਵ ਟੂ-ਵੇ ਹੌਟਲਾਈਨ",
+  starterLanguagesHeading: "11 ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਉਪਲਬਧ — ਬਦਲਣ ਲਈ ਦਬਾਓ",
+  starterNote: "ਬਿਨਾਂ ਲੌਗਇਨ · IST ਰੋਜ਼ਾਨਾ ਹੱਦ · SHA-256 ਡੁਪਲੀਕੇਟ ਸੁਰੱਖਿਆ",
+
   footerText: "Sarvam AI ਹੈਕਾਥੌਨ • ਪੈਸੇ ਬਚਾਓ • Document AI, Saaras v4, Prism, 105B ਅਤੇ Bulbul v4 Flash",
 };
 
@@ -2254,6 +2431,22 @@ const odIN: TranslationKeys = {
   liveCallErrNotConfigured: "ସର୍ଭର୍‌ରେ ଲାଇଭ୍ ଭଏସ୍ ଏଜେଣ୍ଟ୍ ସେଟ୍ ନାହିଁ (SARVAM_VOICE_AGENT_API_KEY ନାହିଁ)।",
   liveCallErrAgentUnavailable: "ଭଏସ୍ ଏଜେଣ୍ଟ୍ ଉପଲବ୍ଧ ନାହିଁ—କମିଟ୍ ହୋଇଥିବା ଭର୍ସନ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
   liveCallErrGeneric: "ଲାଇଭ୍ ଭଏସ୍ ଏଜେଣ୍ଟ୍ ସହିତ ସଂଯୋଗ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+
+  overviewBtn: "ପରିଚୟ",
+  starterHeadline: "Sarvam AI ଆର୍ଥିକ ରକ୍ଷକ",
+  starterResolutionLine: "ସଂକଳ୍ପ 03 — ଅଧିକ ଟଙ୍କା ସଞ୍ଚୟ କରନ୍ତୁ",
+  starterSubtitle: "GST ବିଲ୍ ଓ UPI ସ୍କ୍ରିନସଟ୍ ସ୍କାନ୍ କରୁଥିବା, ମିଶ୍ର ଭାଷାର ଭଏସ୍ ନୋଟ୍ ଲେଖୁଥିବା, ଅନାବଶ୍ୟକ କିଣାକିଣିର ବିଚାର କରୁଥିବା ଏବଂ ଆପଣଙ୍କ ଭାଷାରେ କହି ସତର୍କ କରୁଥିବା ଦୈନିକ ଟଙ୍କା ଖାତା।",
+  starterPrimaryCta: "ଲାଇଭ୍ ୱାର୍କସ୍ପେସ୍ ଖୋଲନ୍ତୁ (ଲଗଇନ୍ ନାହିଁ)",
+  starterSecondaryCta: "ସିଧା 1-କ୍ଲିକ୍ ଜଜ୍ ମୋଡ୍‌କୁ ଯାଆନ୍ତୁ",
+  starterCapabilitiesHeading: "ଗୋଟିଏ ଖାତାରେ ଛଅଟି Sarvam AI କ୍ଷମତା",
+  starterCapDocAi: "ରସିଦ ଓ UPI OCR",
+  starterCapSaaras: "ମିଶ୍ର ଭଏସ୍ STT",
+  starterCapPrism: "ଉଦ୍ଦେଶ୍ୟ ଓ ପଶ୍ଚାତ୍ତାପ ସ୍କୋର୍",
+  starterCapChat: "ରକ୍ଷକ ଓ କୋର୍ଟ ତର୍କ",
+  starterCapBulbul: "ମାତୃଭାଷାରେ ସ୍ୱର",
+  starterCapVoiceAgents: "ଲାଇଭ୍ ଟୁ-ୱେ ହଟଲାଇନ୍",
+  starterLanguagesHeading: "11ଟି ଭାଷାରେ ଉପଲବ୍ଧ — ବଦଳାଇବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ",
+  starterNote: "ଲଗଇନ୍ ନାହିଁ · IST ଦୈନିକ ସୀମା · SHA-256 ନକଲ ସୁରକ୍ଷା",
 
   footerText: "Sarvam AI ହ୍ୟାକାଥନ୍ • ଟଙ୍କା ସଞ୍ଚୟ କରନ୍ତୁ • Document AI, Saaras v4, Prism, 105B ଓ Bulbul v4 Flash",
 };

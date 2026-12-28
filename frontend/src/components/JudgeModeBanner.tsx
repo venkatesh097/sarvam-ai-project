@@ -27,91 +27,93 @@ export function JudgeModeBanner({
   const isBusy = activeAction !== null || disabled;
 
   return (
-    <section className="glass-card rounded-2xl border-emerald-400/15 p-3.5 sm:px-5 sm:py-4">
-      <div className="space-y-3">
-        {/* Header row */}
+    <section
+      id="judge-mode-section"
+      tabIndex={-1}
+      className="ledger-card scroll-mt-4 rounded-xl p-4 outline-none sm:px-5 sm:py-4"
+    >
+      <div className="space-y-3.5">
+        {/* Compact Deck Header */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 via-emerald-500/10 to-cyan-500/20 text-emerald-300 ring-1 ring-emerald-400/30 shadow-[0_0_24px_-8px_rgba(16,185,129,0.75)]">
-              <Sparkles className="h-4 w-4" />
-            </div>
+          <div className="flex min-w-0 items-start gap-2.5">
+            <Sparkles className="mt-1 h-4 w-4 shrink-0 text-[#0F5132]" aria-hidden="true" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="indic-text text-sm font-semibold tracking-tight text-white">
+                <h2 className="font-display text-base font-semibold tracking-tight text-[#141413]">
                   {t.judgeModeTitle}
                 </h2>
-                <span className="indic-text rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-300">
+                <span className="indic-text rounded-full border border-[#0F5132]/25 bg-[#E8F3ED] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#0F5132]">
                   {t.noMicBadge}
                 </span>
               </div>
-              <p className="indic-text text-xs text-slate-400">{t.judgeModeSubtitle}</p>
+              <p className="indic-text text-xs text-[#57534E]">{t.judgeModeSubtitle}</p>
             </div>
           </div>
         </div>
 
-        {/* Single-row 4-column toolbar on desktop (lg+), clean 2x2 grid on mobile */}
+        {/* 4-button Judge Mode row — strictly 1 desktop row (lg:grid-cols-4), 2x2 mobile */}
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           <button
             type="button"
             onClick={onDemoReceipt}
             disabled={isBusy}
-            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/[0.12] px-2.5 py-2 text-center text-xs font-semibold leading-snug text-balance text-emerald-100 shadow-[inset_0_1px_0_rgba(110,231,183,0.18),0_10px_26px_-16px_rgba(16,185,129,0.65)] transition-all duration-200 hover:border-emerald-300/50 hover:bg-emerald-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
+            className="indic-text group flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-lg border border-[#0F5132]/35 bg-[#E8F3ED] px-3.5 py-2.5 text-left text-xs font-semibold leading-snug text-[#0F5132] transition-colors duration-150 hover:border-[#0F5132] hover:bg-[#0F5132] hover:text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "receipt" ? (
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-emerald-300" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
             ) : (
-              <ReceiptText className="h-4 w-4 shrink-0 text-emerald-300 transition-transform duration-200 group-hover:scale-110" />
+              <ReceiptText className="h-4 w-4 shrink-0" />
             )}
-            <span>{t.demoReceipt}</span>
+            <span className="min-w-0 flex-1">{t.demoReceipt}</span>
           </button>
 
           <button
             type="button"
             onClick={onDemoVoice}
             disabled={isBusy}
-            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-500/[0.11] px-2.5 py-2 text-center text-xs font-semibold leading-snug text-balance text-cyan-100 shadow-[inset_0_1px_0_rgba(103,232,249,0.18),0_10px_26px_-16px_rgba(6,182,212,0.65)] transition-all duration-200 hover:border-cyan-300/50 hover:bg-cyan-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
+            className="indic-text group flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-lg border border-[#0E7490]/35 bg-[#E6F4F7] px-3.5 py-2.5 text-left text-xs font-semibold leading-snug text-[#0E7490] transition-colors duration-150 hover:border-[#0E7490] hover:bg-[#0E7490] hover:text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "voice" ? (
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-cyan-300" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
             ) : (
-              <Mic className="h-4 w-4 shrink-0 text-cyan-300 transition-transform duration-200 group-hover:scale-110" />
+              <Mic className="h-4 w-4 shrink-0" />
             )}
-            <span>{t.demoVoice}</span>
+            <span className="min-w-0 flex-1">{t.demoVoice}</span>
           </button>
 
           <button
             type="button"
             onClick={onDemoDuplicate}
             disabled={isBusy}
-            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/[0.06] px-2.5 py-2 text-center text-xs font-semibold leading-snug text-balance text-amber-200 transition-all duration-200 hover:border-amber-300/60 hover:bg-amber-500/[0.14] hover:text-amber-100 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
+            className="indic-text group flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] px-3.5 py-2.5 text-left text-xs font-semibold leading-snug text-[#92400E] transition-colors duration-150 hover:border-[#B45309] hover:bg-[#B45309] hover:text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "duplicate" ? (
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-amber-300" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
             ) : (
-              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-300 transition-transform duration-200 group-hover:scale-110" />
+              <ShieldAlert className="h-4 w-4 shrink-0" />
             )}
-            <span>{t.testDuplicate}</span>
+            <span className="min-w-0 flex-1">{t.testDuplicate}</span>
           </button>
 
           <button
             type="button"
             onClick={onDemoReset}
             disabled={isBusy}
-            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2 text-center text-xs font-medium leading-snug text-balance text-slate-300 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] hover:text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
+            className="indic-text group flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-lg border border-[#141413]/18 bg-[#F6F3EC] px-3.5 py-2.5 text-left text-xs font-semibold leading-snug text-[#141413] transition-colors duration-150 hover:border-[#141413]/40 hover:bg-[#F0ECE3] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "reset" ? (
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-300" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
             ) : (
-              <RotateCcw className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-hover:-rotate-45 group-hover:text-white" />
+              <RotateCcw className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:-rotate-45" />
             )}
-            <span>{t.resetDemo}</span>
+            <span className="min-w-0 flex-1">{t.resetDemo}</span>
           </button>
         </div>
       </div>
 
       {slowRequestNotice && (
-        <div className="indic-text animate-enter mt-3 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-300" />
+        <div className="indic-text animate-enter mt-3 flex items-center gap-2 rounded-lg border border-[#B45309]/35 bg-[#FEF3C7] px-3 py-2 text-xs font-medium text-[#92400E]">
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#B45309]" />
           <span>{t.wakingUpAi}</span>
         </div>
       )}

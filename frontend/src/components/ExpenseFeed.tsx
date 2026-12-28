@@ -145,14 +145,14 @@ export function ExpenseFeed({
   };
 
   return (
-    <section className="glass-card rounded-2xl p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+    <section className="ledger-card rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#141413]/14 px-5 py-4">
         <div className="min-w-0">
-          <h2 className="indic-text text-xs font-bold uppercase tracking-wider text-slate-300">
+          <h2 className="font-display text-base font-semibold tracking-tight text-[#141413]">
             {t.expenseFeedTitle}
           </h2>
-          <p className="indic-text tabular-nums mt-0.5 text-xs text-slate-400">
-            {expenses.length} {expenses.length === 1 ? t.entrySingular : t.entryPlural} •{" "}
+          <p className="indic-text font-tabular-mono mt-0.5 text-xs text-[#57534E]">
+            {expenses.length} {expenses.length === 1 ? t.entrySingular : t.entryPlural} ·{" "}
             {t.expenseFeedSubtitle}
           </p>
         </div>
@@ -161,25 +161,25 @@ export function ExpenseFeed({
             type="button"
             onClick={onTestLowConfidence}
             disabled={testingLowConfidence}
-            className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/[0.08] px-3 py-1.5 text-[11px] font-medium text-amber-200 transition hover:border-amber-300/50 hover:bg-amber-500/[0.15] disabled:opacity-50"
+            className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] px-3 py-1.5 text-[11px] font-semibold text-[#92400E] transition-colors hover:border-[#B45309] hover:bg-[#B45309] hover:text-white disabled:opacity-50"
           >
             {testingLowConfidence ? (
-              <Loader2 className="h-3 w-3 shrink-0 animate-spin text-amber-300" />
+              <Loader2 className="h-3 w-3 shrink-0 animate-spin" />
             ) : (
-              <AlertTriangle className="h-3 w-3 shrink-0 text-amber-300" />
+              <AlertTriangle className="h-3 w-3 shrink-0" />
             )}
             <span>{t.testLowConfidenceBtn}</span>
           </button>
-          {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-emerald-400" />}
+          {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#0F5132]" />}
         </div>
       </div>
 
       {expenses.length === 0 ? (
-        <div className="indic-text mt-4 rounded-xl border border-dashed border-white/[0.1] bg-black/25 px-4 py-10 text-center text-xs text-slate-400">
+        <div className="indic-text px-5 py-12 text-center text-xs text-[#57534E]">
           {t.noExpensesMessage}
         </div>
       ) : (
-        <ul className="mt-4 space-y-2.5">
+        <ul className="divide-y divide-[#141413]/10">
           {expenses.map((expense) => {
             const isExpanded = expandedId === expense.id;
             const isSplitting = splittingId === expense.id;
@@ -190,66 +190,66 @@ export function ExpenseFeed({
 
             const catBadge =
               category === "essential"
-                ? "border-emerald-400/25 bg-emerald-500/12 text-emerald-200"
+                ? "border-[#0F5132]/30 bg-[#E8F3ED] text-[#0F5132]"
                 : category === "impulse"
-                ? "border-rose-400/30 bg-rose-500/12 text-rose-200"
+                ? "border-[#B91C1C]/35 bg-[#FEE2E2] text-[#B91C1C]"
                 : category
-                ? "border-amber-400/25 bg-amber-500/12 text-amber-200"
+                ? "border-[#B45309]/35 bg-[#FEF3C7] text-[#92400E]"
                 : null;
 
             return (
               <li
                 key={expense.id}
-                className="group rounded-xl bg-white/[0.03] p-4 transition-colors duration-200 hover:bg-white/[0.05]"
+                className="px-5 py-4 transition-colors duration-150 hover:bg-[#F6F3EC]/65"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
-                    <div
-                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
+                    <span
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
                         isVoice
-                          ? "bg-cyan-500/15 text-cyan-300 ring-cyan-400/30"
-                          : "bg-emerald-500/15 text-emerald-300 ring-emerald-400/30"
+                          ? "border-[#0E7490]/35 bg-[#E6F4F7] text-[#0E7490]"
+                          : "border-[#0F5132]/30 bg-[#E8F3ED] text-[#0F5132]"
                       }`}
                     >
                       {isVoice ? (
-                        <Mic className="h-4 w-4" />
+                        <Mic className="h-3.5 w-3.5" />
                       ) : (
-                        <ReceiptText className="h-4 w-4" />
+                        <ReceiptText className="h-3.5 w-3.5" />
                       )}
-                    </div>
+                    </span>
 
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white">
+                      <p className="truncate text-sm font-semibold text-[#141413]">
                         {expense.merchant || t.unknownMerchant}
                       </p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`indic-text rounded-md border px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${
+                          className={`indic-text rounded border px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${
                             isVoice
-                              ? "border-cyan-400/25 bg-cyan-500/10 text-cyan-200"
-                              : "border-white/10 bg-white/[0.05] text-slate-300"
+                              ? "border-[#0E7490]/30 bg-[#E6F4F7] text-[#0E7490]"
+                              : "border-[#141413]/14 bg-[#F0ECE3] text-[#44403C]"
                           }`}
                         >
                           {isVoice ? t.sourceVoice : t.sourceReceipt}
                         </span>
                         {catBadge && (
                           <span
-                            className={`indic-text rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${catBadge}`}
+                            className={`indic-text rounded border px-1.5 py-0.5 text-[10px] font-semibold ${catBadge}`}
                           >
                             {getCategoryLabel(category, t)}
                           </span>
                         )}
                         {expense.regretScore !== null && (
-                          <span className="indic-text tabular-nums rounded-md border border-white/[0.06] bg-black/35 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                          <span className="indic-text font-tabular-mono rounded border border-[#141413]/12 bg-[#F6F3EC] px-1.5 py-0.5 text-[10px] font-medium text-[#44403C]">
                             {tFormat(t.regretChip, { score: expense.regretScore.toFixed(1) })}
                           </span>
                         )}
                         {expense.status === "PENDING_CONFIRMATION" && (
-                          <span className="indic-text rounded-md border border-amber-400/30 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                          <span className="indic-text rounded border border-[#B45309]/40 bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-semibold text-[#92400E]">
                             {t.reviewBadge}
                           </span>
                         )}
-                        <span className="tabular-nums text-[11px] text-slate-400">
+                        <span className="font-tabular-mono text-[11px] text-[#57534E]">
                           {new Date(expense.createdAt).toLocaleTimeString(selectedLanguage, {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -260,16 +260,16 @@ export function ExpenseFeed({
                   </div>
 
                   <div className="text-right">
-                    <p className="tabular-nums text-base font-extrabold tracking-tight text-white">
+                    <p className="font-tabular-mono text-lg font-bold tracking-tight text-[#141413] sm:text-xl">
                       {formatInr(expense.amountInr)}
                     </p>
-                    <p className="tabular-nums font-mono text-[10px] text-slate-400">
+                    <p className="font-tabular-mono text-[10px] text-[#57534E]">
                       #{expense.id}
                     </p>
                   </div>
                 </div>
 
-                {/* Interactive HITL Review Banner for PENDING_CONFIRMATION rows */}
+                {/* Inline HITL Review Banner for PENDING_CONFIRMATION rows */}
                 {expense.status === "PENDING_CONFIRMATION" && (() => {
                   const draft = getReviewDraft(expense);
                   const parsedAmount = Number.parseFloat(draft.amount);
@@ -280,14 +280,14 @@ export function ExpenseFeed({
                       : null;
 
                   return (
-                    <div className="animate-enter mt-3 space-y-3 rounded-xl border border-amber-400/35 bg-amber-500/[0.08] p-3.5">
+                    <div className="animate-enter mt-3 space-y-3 rounded-lg border border-[#B45309]/45 bg-[#FEF3C7] p-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="indic-text inline-flex items-center gap-1.5 text-xs font-bold text-amber-200">
-                          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" />
+                        <span className="indic-text inline-flex items-center gap-1.5 text-xs font-bold text-[#92400E]">
+                          <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309]" />
                           {t.needsReviewBannerTitle}
                         </span>
                         {confPct !== null && (
-                          <span className="indic-text tabular-nums rounded-full border border-amber-400/30 bg-black/35 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
+                          <span className="indic-text font-tabular-mono rounded-full border border-[#B45309]/40 bg-white px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">
                             {tFormat(t.needsReviewConfHint, { pct: confPct })}
                           </span>
                         )}
@@ -295,7 +295,7 @@ export function ExpenseFeed({
 
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-end">
                         <label className="sm:col-span-6">
-                          <span className="indic-text mb-1 block text-[10px] font-semibold uppercase tracking-wider text-amber-100/80">
+                          <span className="indic-text mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#92400E]">
                             {t.confirmMerchantLabel}
                           </span>
                           <input
@@ -305,12 +305,12 @@ export function ExpenseFeed({
                             onChange={(e) =>
                               updateReviewDraft(expense, { merchant: e.target.value })
                             }
-                            className="indic-text h-10 w-full rounded-lg border border-amber-400/35 bg-black/45 px-2.5 text-xs font-medium text-white outline-none transition focus:border-amber-300 focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+                            className="indic-text h-10 w-full rounded-md border border-[#B45309]/40 bg-white px-2.5 text-xs font-medium text-[#141413] outline-none transition focus:border-[#0F5132]"
                           />
                         </label>
 
                         <label className="sm:col-span-3">
-                          <span className="indic-text mb-1 block text-[10px] font-semibold uppercase tracking-wider text-amber-100/80">
+                          <span className="indic-text mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#92400E]">
                             {t.confirmAmountLabel}
                           </span>
                           <input
@@ -321,7 +321,7 @@ export function ExpenseFeed({
                             onChange={(e) =>
                               updateReviewDraft(expense, { amount: e.target.value })
                             }
-                            className="indic-text tabular-nums h-10 w-full rounded-lg border border-amber-400/35 bg-black/45 px-2.5 text-xs font-bold text-white outline-none transition focus:border-amber-300 focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+                            className="indic-text font-tabular-mono h-10 w-full rounded-md border border-[#B45309]/40 bg-white px-2.5 text-xs font-bold text-[#141413] outline-none transition focus:border-[#0F5132]"
                           />
                         </label>
 
@@ -330,7 +330,7 @@ export function ExpenseFeed({
                             type="button"
                             onClick={() => handleConfirmPending(expense)}
                             disabled={amountInvalid || confirmingId === expense.id}
-                            className="indic-text inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3 text-xs font-bold text-slate-950 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+                            className="indic-text inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#0F5132] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0A3D25] disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             {confirmingId === expense.id ? (
                               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -346,7 +346,7 @@ export function ExpenseFeed({
                 })()}
 
                 {/* Actions Row */}
-                <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-white/[0.05] pt-3">
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#141413]/8 pt-3">
                   {expense.amountInr !== null && expense.amountInr > 0 && (
                     <button
                       type="button"
@@ -358,10 +358,10 @@ export function ExpenseFeed({
                           setSplittingId(expense.id);
                         }
                       }}
-                      className={`indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-200 ${
+                      className={`indic-text inline-flex min-h-[34px] items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
                         isSplitting
-                          ? "border-emerald-400/45 bg-emerald-500/20 text-emerald-100"
-                          : "border-white/10 bg-white/[0.04] text-emerald-300 hover:border-emerald-400/35 hover:bg-emerald-500/[0.1]"
+                          ? "border-[#0F5132] bg-[#0F5132] text-white"
+                          : "border-[#0F5132]/30 bg-[#E8F3ED] text-[#0F5132] hover:bg-[#0F5132] hover:text-white"
                       }`}
                     >
                       <Users className="h-3.5 w-3.5 shrink-0" />
@@ -373,11 +373,11 @@ export function ExpenseFeed({
                     <button
                       type="button"
                       onClick={() => handleCopyWhatsApp(expense, splitCount, "badge")}
-                      className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/[0.12] px-2.5 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20"
+                      className="indic-text inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[#141413]/14 bg-[#F6F3EC] px-2.5 py-1 text-xs font-medium text-[#141413] transition-colors hover:border-[#0F5132]/40 hover:bg-[#E8F3ED] hover:text-[#0F5132]"
                     >
                       {copiedTarget === `${expense.id}:badge` ? (
                         <>
-                          <Check className="h-3.5 w-3.5 shrink-0" />
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[#0F5132]" />
                           {t.copied}
                         </>
                       ) : (
@@ -393,7 +393,7 @@ export function ExpenseFeed({
                     <button
                       type="button"
                       onClick={() => setExpandedId(isExpanded ? null : expense.id)}
-                      className="indic-text ml-auto inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
+                      className="indic-text ml-auto inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-[#44403C] transition hover:bg-[#F0ECE3] hover:text-[#141413]"
                     >
                       {isExpanded ? (
                         <>
@@ -410,12 +410,12 @@ export function ExpenseFeed({
 
                 {/* Inline Group-Split Pill Selector */}
                 {isSplitting && expense.amountInr !== null && (
-                  <div className="animate-enter mt-3 rounded-xl bg-black/35 p-3.5">
+                  <div className="ledger-well animate-enter mt-3 rounded-lg p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="indic-text font-medium text-slate-200">
+                      <span className="indic-text font-semibold text-[#141413]">
                         {t.splitQuestion}
                       </span>
-                      <span className="indic-text tabular-nums rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono font-bold text-emerald-300">
+                      <span className="indic-text font-tabular-mono rounded-full border border-[#0F5132]/30 bg-[#E8F3ED] px-2.5 py-0.5 font-bold text-[#0F5132]">
                         {tFormat(t.yourShare, {
                           amount: formatInr(expense.amountInr / selectedCount),
                         })}
@@ -428,10 +428,10 @@ export function ExpenseFeed({
                           key={count}
                           type="button"
                           onClick={() => setSelectedCount(count)}
-                          className={`tabular-nums h-9 min-w-[2.25rem] rounded-full px-2.5 text-xs font-bold transition-all duration-150 active:scale-95 ${
+                          className={`font-tabular-mono h-9 min-w-[2.25rem] rounded-full border px-2.5 text-xs font-bold transition-colors active:scale-95 ${
                             selectedCount === count
-                              ? "bg-emerald-500 text-slate-950 shadow-[0_0_16px_-4px_rgba(16,185,129,0.85)]"
-                              : "border border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20 hover:bg-white/[0.09]"
+                              ? "border-[#0F5132] bg-[#0F5132] text-white"
+                              : "border-[#141413]/14 bg-white text-[#141413] hover:border-[#0F5132]/50 hover:bg-[#E8F3ED]"
                           }`}
                         >
                           {count}
@@ -444,7 +444,7 @@ export function ExpenseFeed({
                         type="button"
                         onClick={() => handleConfirmSplit(expense.id)}
                         disabled={savingSplitId === expense.id}
-                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 disabled:opacity-50"
+                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[#0F5132] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A3D25] disabled:opacity-50"
                       >
                         {savingSplitId === expense.id ? (
                           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -463,11 +463,11 @@ export function ExpenseFeed({
                             "drawer"
                           )
                         }
-                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.1]"
+                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#141413]/18 bg-white px-3 py-1.5 text-xs font-medium text-[#141413] transition-colors hover:border-[#0F5132]/40 hover:bg-[#E8F3ED] hover:text-[#0F5132]"
                       >
                         {copiedTarget === `${expense.id}:drawer` ? (
                           <>
-                            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#0F5132]" />
                             {t.copiedReminder}
                           </>
                         ) : (
@@ -481,21 +481,21 @@ export function ExpenseFeed({
                   </div>
                 )}
 
-                {/* Expanded Roast / Transcript Drawer */}
+                {/* Expanded Roast / Transcript Slip */}
                 {isExpanded && hasDetails && (
-                  <div className="animate-enter mt-3 space-y-2.5 rounded-xl bg-black/30 p-3.5 text-xs">
+                  <div className="animate-enter mt-3 space-y-2 rounded-lg border border-[#141413]/12 bg-[#F6F3EC] p-3.5 text-xs">
                     {expense.transcript && (
-                      <div className="indic-text border-l-2 border-cyan-400/70 pl-3">
-                        <span className="font-semibold text-cyan-300">
+                      <div className="indic-text">
+                        <span className="font-semibold text-[#0E7490]">
                           {t.transcriptLabel}:{" "}
                         </span>
-                        <span className="text-slate-200">{expense.transcript}</span>
+                        <span className="text-[#44403C]">{expense.transcript}</span>
                       </div>
                     )}
                     {expense.roastText && (
-                      <div className="indic-text border-l-2 border-rose-400/70 pl-3">
-                        <span className="font-semibold text-rose-300">{t.roastLabel}: </span>
-                        <span className="text-slate-100">
+                      <div className="indic-text border-t border-[#141413]/8 pt-2 first:border-t-0 first:pt-0">
+                        <span className="font-semibold text-[#B91C1C]">{t.roastLabel}: </span>
+                        <span className="text-[#141413]">
                           {sanitizeRoastText(expense.roastText)}
                         </span>
                       </div>
