@@ -90,15 +90,37 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
   const agentRef = useRef<ConversationAgent | null>(null);
   const activeCallRef = useRef<boolean>(false);
   const mutedRef = useRef<boolean>(false);
-  const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const transcriptScrollRef = useRef<HTMLDivElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
   const entryCounterRef = useRef(0);
   const lastBotTranscriptRef = useRef<string>("");
 
   mutedRef.current = muted;
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = transcriptScrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 80) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [transcript]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (activeCallRef.current) {
+          void stopActiveCall("ended");
+        }
+        setDrawerOpen(false);
+        launcherRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [drawerOpen]);
 
   // Ensure cleanup on unmount (single-use WebSocket URLs cannot be reconnected).
   useEffect(() => {
@@ -342,6 +364,8 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-5 sm:right-5">
       {drawerOpen && (
         <section
+          role="dialog"
+          aria-modal="false"
           aria-label={t.liveCallButton}
           className="glass-card animate-enter flex w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border-emerald-400/25 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.95),0_0_32px_-12px_rgba(16,185,129,0.45)]"
         >
@@ -371,7 +395,7 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                   className={`indic-text mt-0.5 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusBadgeClass}`}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
+                    className={`h-1.5 w-1.5 rounded-full motion-reduce:animate-none ${
                       callStatus === "speaking"
                         ? "animate-pulse bg-emerald-400"
                         : callStatus === "listening"
@@ -397,16 +421,22 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                   void stopActiveCall("ended");
                 }
                 setDrawerOpen(false);
+                launcherRef.current?.focus();
               }}
               aria-label={t.dismissAria}
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+              className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Live Level Bars + Transcript */}
-          <div className="max-h-60 min-h-[140px] space-y-2.5 overflow-y-auto bg-[#070a12]/80 px-4 py-3">
+          <div
+            ref={transcriptScrollRef}
+            aria-live="polite"
+            aria-relevant="additions text"
+            className="max-h-60 min-h-[140px] space-y-2.5 overflow-y-auto bg-[#070a12]/80 px-4 py-3"
+          >
             {isCallActive && (
               <div className="flex h-6 items-center justify-center gap-1" aria-hidden="true">
                 {[0.55, 0.9, 1.0, 0.75, 0.95, 0.65, 0.85].map((weight, idx) => (
@@ -466,7 +496,6 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                 </div>
               ))
             )}
-            <div ref={scrollEndRef} />
           </div>
 
           {/* Controls */}
@@ -499,7 +528,7 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
                 <button
                   type="button"
                   onClick={() => void stopActiveCall("ended")}
-                  className="indic-text inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 px-3 py-2 text-xs font-bold text-white shadow-[0_8px_20px_-8px_rgba(244,63,94,0.8)] transition hover:brightness-110 active:scale-[0.985]"
+                  className="indic-text inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 px-3 py-2 text-xs font-bold text-white shadow-[0_8px_20px_-8px_rgba(225,29,72,0.8)] transition hover:brightness-110 active:scale-[0.985]"
                 >
                   <PhoneOff className="h-3.5 w-3.5 shrink-0" />
                   {t.liveCallEnd}
@@ -521,17 +550,18 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
 
       {/* Always-visible fixed bottom-right launcher button */}
       <button
+        ref={launcherRef}
         type="button"
         onClick={handleLauncherClick}
-        className={`indic-text group inline-flex items-center gap-2.5 rounded-full border px-4 py-3 text-sm font-bold shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9),0_0_28px_-10px_rgba(16,185,129,0.65)] backdrop-blur-md transition-all duration-200 active:scale-95 ${
+        className={`indic-text group inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border px-4 py-3 text-xs font-bold leading-tight shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9),0_0_28px_-10px_rgba(16,185,129,0.65)] backdrop-blur-md transition-all duration-200 active:scale-95 sm:gap-2.5 sm:text-sm ${
           isCallActive
-            ? "border-rose-400/50 bg-gradient-to-r from-rose-600/95 to-rose-500/95 text-white shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9),0_0_28px_-8px_rgba(244,63,94,0.75)] hover:brightness-110"
+            ? "border-rose-400/50 bg-gradient-to-r from-rose-600 to-rose-700 text-white shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9),0_0_28px_-8px_rgba(225,29,72,0.75)] hover:brightness-110"
             : "border-emerald-400/45 bg-gradient-to-r from-[#0d1f1d]/95 via-[#0b1622]/95 to-[#0d2220]/95 text-emerald-100 hover:border-emerald-300/70 hover:text-white"
         }`}
       >
         <span className="relative flex h-2.5 w-2.5 shrink-0">
           <span
-            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
+            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 motion-reduce:animate-none ${
               isCallActive ? "bg-white" : "bg-emerald-400"
             }`}
           />

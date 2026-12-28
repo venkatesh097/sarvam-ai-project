@@ -307,7 +307,7 @@ export function VoiceAssistantPanel({
             type="button"
             onClick={onDemoCourt}
             disabled={isBusy || isRecording}
-            className="indic-text inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/[0.11] px-3 py-1.5 text-xs font-semibold text-amber-100 transition-all duration-200 hover:border-amber-300/60 hover:bg-amber-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
+            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/[0.11] px-3 py-2 text-xs font-semibold text-amber-100 transition-all duration-200 hover:border-amber-300/60 hover:bg-amber-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {activeDemo === "court" ? (
               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-300" />
@@ -321,7 +321,7 @@ export function VoiceAssistantPanel({
             type="button"
             onClick={onDemoAskLedger}
             disabled={isBusy || isRecording}
-            className="indic-text inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/[0.11] px-3 py-1.5 text-xs font-semibold text-emerald-100 transition-all duration-200 hover:border-emerald-300/60 hover:bg-emerald-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
+            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/[0.11] px-3 py-2 text-xs font-semibold text-emerald-100 transition-all duration-200 hover:border-emerald-300/60 hover:bg-emerald-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {activeDemo === "ask-ledger" ? (
               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-emerald-300" />
@@ -335,7 +335,7 @@ export function VoiceAssistantPanel({
             type="button"
             onClick={onNightlyAudit}
             disabled={isBusy || isRecording}
-            className="indic-text inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/[0.14] px-3 py-1.5 text-xs font-semibold text-indigo-100 transition-all duration-200 hover:border-indigo-300/60 hover:bg-indigo-500/[0.22] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
+            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/[0.14] px-3 py-2 text-xs font-semibold text-indigo-100 transition-all duration-200 hover:border-indigo-300/60 hover:bg-indigo-500/[0.22] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {activeDemo === "nightly-audit" ? (
               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-indigo-300" />
@@ -352,7 +352,7 @@ export function VoiceAssistantPanel({
         onSubmit={handleTextSubmit}
         className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={isRecording ? stopRecording : startRecording}
@@ -380,20 +380,20 @@ export function VoiceAssistantPanel({
             role="switch"
             aria-checked={autoDetectLanguage}
             onClick={() => onAutoDetectChange(!autoDetectLanguage)}
-            className={`indic-text inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all duration-200 ${
+            className={`indic-text inline-flex h-auto min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold leading-snug transition-all duration-200 sm:flex-initial ${
               autoDetectLanguage
                 ? "border-emerald-400/45 bg-emerald-500/15 text-emerald-100"
-                : "border-white/10 bg-black/40 text-slate-400 hover:border-white/20 hover:text-slate-200"
+                : "border-white/10 bg-black/40 text-slate-300 hover:border-white/20 hover:text-white"
             }`}
           >
             <Globe2
               className={`h-3.5 w-3.5 shrink-0 ${
-                autoDetectLanguage ? "text-emerald-300" : "text-slate-500"
+                autoDetectLanguage ? "text-emerald-300" : "text-slate-400"
               }`}
             />
-            <span className="whitespace-nowrap">{t.autoDetectLabel}</span>
+            <span className="min-w-0 flex-1">{t.autoDetectLabel}</span>
             <span
-              className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${
+              className={`inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors ${
                 autoDetectLanguage ? "bg-emerald-400" : "bg-slate-600"
               }`}
             >
@@ -413,6 +413,7 @@ export function VoiceAssistantPanel({
             onChange={(e) => setTextQuery(e.target.value)}
             maxLength={MAX_TEXT_CHARS}
             disabled={isBusy || isRecording}
+            aria-label={t.assistantInputPlaceholder}
             placeholder={
               isRecording
                 ? tFormat(t.recordingTimer, {
@@ -423,7 +424,7 @@ export function VoiceAssistantPanel({
                 ? t.convertingWav
                 : t.assistantInputPlaceholder
             }
-            className="indic-text h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-black/45 px-3.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-400/55 focus:bg-black/60 disabled:opacity-60"
+            className="indic-text h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-black/45 px-3.5 text-sm text-white placeholder:text-slate-400 outline-none transition focus:border-cyan-400/55 focus:bg-black/60 focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:opacity-60"
           />
 
           <button
@@ -456,7 +457,9 @@ export function VoiceAssistantPanel({
       {res && !isBusy && (
         <div
           key={activeResult?.receivedAt}
-          className="animate-enter mt-4 space-y-3 rounded-2xl border border-white/[0.09] bg-black/35 p-4"
+          role="status"
+          aria-live="polite"
+          className="animate-enter mt-4 space-y-3 rounded-2xl bg-black/30 p-4"
         >
           {/* Badges row */}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -503,7 +506,7 @@ export function VoiceAssistantPanel({
           </div>
 
           {/* Transcript bubble */}
-          <div className="indic-text rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-xs text-slate-300">
+          <div className="indic-text rounded-xl bg-white/[0.04] px-3 py-2 text-xs text-slate-300">
             <span className="font-semibold text-cyan-300">{t.transcriptLabel}:</span>{" "}
             <span>&ldquo;{res.transcript}&rdquo;</span>
           </div>
@@ -539,7 +542,7 @@ export function VoiceAssistantPanel({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] px-3.5 py-3">
+              <div className="rounded-xl bg-white/[0.035] px-3.5 py-3">
                 <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider">
                   <span className="indic-text text-slate-400">{t.copiumScoreLabel}</span>
                   <span className="tabular-nums font-mono text-sm font-bold text-white">
@@ -558,7 +561,7 @@ export function VoiceAssistantPanel({
                     style={{ width: `${copiumPct}%` }}
                   />
                 </div>
-                <div className="tabular-nums mt-1 flex justify-between font-mono text-[10px] text-slate-500">
+                <div className="tabular-nums mt-1 flex justify-between font-mono text-[10px] text-slate-400">
                   <span>1</span>
                   <span>2</span>
                   <span>3</span>
@@ -570,7 +573,7 @@ export function VoiceAssistantPanel({
           )}
 
           {/* Native-Script Reply + Bulbul v4 Waveform Player */}
-          <div className="rounded-xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-black/40 p-4">
+          <div className="rounded-xl bg-gradient-to-br from-white/[0.045] to-black/35 p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
                 <MessageSquareQuote
@@ -595,7 +598,7 @@ export function VoiceAssistantPanel({
                     window.setTimeout(() => setCopiedReply(false), 2000);
                   }
                 }}
-                className="indic-text inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.1] active:scale-95"
+                className="indic-text inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.1] active:scale-95"
               >
                 {copiedReply ? (
                   <>
@@ -623,12 +626,12 @@ export function VoiceAssistantPanel({
 
           {/* Stage Latency Pills */}
           {latencyPills.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-2.5">
+              <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               {latencyPills.map((pill) => (
                 <span
                   key={pill.key}
-                  className="tabular-nums inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-300"
+                  className="tabular-nums inline-flex items-center gap-1 rounded-full bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-300"
                 >
                   <span className="text-slate-400">{pill.label}:</span>
                   <span className="text-emerald-200">{formatLatency(pill.value)}</span>

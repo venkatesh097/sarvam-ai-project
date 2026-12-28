@@ -22,6 +22,7 @@ import {
 
 interface ExpenseFeedProps {
   t: TranslationKeys;
+  selectedLanguage: string;
   expenses: ExpenseResponse[];
   loading: boolean;
   testingLowConfidence: boolean;
@@ -47,6 +48,7 @@ function getCategoryLabel(category: string, t: TranslationKeys): string {
 
 export function ExpenseFeed({
   t,
+  selectedLanguage,
   expenses,
   loading,
   testingLowConfidence,
@@ -149,7 +151,7 @@ export function ExpenseFeed({
           <h2 className="indic-text text-xs font-bold uppercase tracking-wider text-slate-300">
             {t.expenseFeedTitle}
           </h2>
-          <p className="indic-text tabular-nums mt-0.5 text-xs text-slate-500">
+          <p className="indic-text tabular-nums mt-0.5 text-xs text-slate-400">
             {expenses.length} {expenses.length === 1 ? t.entrySingular : t.entryPlural} •{" "}
             {t.expenseFeedSubtitle}
           </p>
@@ -159,7 +161,7 @@ export function ExpenseFeed({
             type="button"
             onClick={onTestLowConfidence}
             disabled={testingLowConfidence}
-            className="indic-text inline-flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/[0.08] px-2.5 py-1.5 text-[11px] font-medium text-amber-200 transition hover:border-amber-300/50 hover:bg-amber-500/[0.15] disabled:opacity-50"
+            className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/[0.08] px-3 py-1.5 text-[11px] font-medium text-amber-200 transition hover:border-amber-300/50 hover:bg-amber-500/[0.15] disabled:opacity-50"
           >
             {testingLowConfidence ? (
               <Loader2 className="h-3 w-3 shrink-0 animate-spin text-amber-300" />
@@ -198,7 +200,7 @@ export function ExpenseFeed({
             return (
               <li
                 key={expense.id}
-                className="group rounded-xl border border-white/[0.07] bg-white/[0.025] p-4 transition-all duration-200 hover:border-white/[0.14] hover:bg-white/[0.04]"
+                className="group rounded-xl bg-white/[0.03] p-4 transition-colors duration-200 hover:bg-white/[0.05]"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
@@ -247,8 +249,8 @@ export function ExpenseFeed({
                             {t.reviewBadge}
                           </span>
                         )}
-                        <span className="tabular-nums text-[11px] text-slate-500">
-                          {new Date(expense.createdAt).toLocaleTimeString("en-IN", {
+                        <span className="tabular-nums text-[11px] text-slate-400">
+                          {new Date(expense.createdAt).toLocaleTimeString(selectedLanguage, {
                             hour: "2-digit",
                             minute: "2-digit",
                           })}
@@ -261,7 +263,7 @@ export function ExpenseFeed({
                     <p className="tabular-nums text-base font-extrabold tracking-tight text-white">
                       {formatInr(expense.amountInr)}
                     </p>
-                    <p className="tabular-nums font-mono text-[10px] text-slate-500">
+                    <p className="tabular-nums font-mono text-[10px] text-slate-400">
                       #{expense.id}
                     </p>
                   </div>
@@ -303,7 +305,7 @@ export function ExpenseFeed({
                             onChange={(e) =>
                               updateReviewDraft(expense, { merchant: e.target.value })
                             }
-                            className="h-9 w-full rounded-lg border border-amber-400/30 bg-black/45 px-2.5 text-xs font-medium text-white outline-none transition focus:border-amber-300"
+                            className="indic-text h-10 w-full rounded-lg border border-amber-400/35 bg-black/45 px-2.5 text-xs font-medium text-white outline-none transition focus:border-amber-300 focus-visible:ring-2 focus-visible:ring-emerald-400/70"
                           />
                         </label>
 
@@ -319,7 +321,7 @@ export function ExpenseFeed({
                             onChange={(e) =>
                               updateReviewDraft(expense, { amount: e.target.value })
                             }
-                            className="tabular-nums h-9 w-full rounded-lg border border-amber-400/30 bg-black/45 px-2.5 text-xs font-bold text-white outline-none transition focus:border-amber-300"
+                            className="indic-text tabular-nums h-10 w-full rounded-lg border border-amber-400/35 bg-black/45 px-2.5 text-xs font-bold text-white outline-none transition focus:border-amber-300 focus-visible:ring-2 focus-visible:ring-emerald-400/70"
                           />
                         </label>
 
@@ -328,7 +330,7 @@ export function ExpenseFeed({
                             type="button"
                             onClick={() => handleConfirmPending(expense)}
                             disabled={amountInvalid || confirmingId === expense.id}
-                            className="indic-text inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3 text-xs font-bold text-slate-950 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+                            className="indic-text inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3 text-xs font-bold text-slate-950 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             {confirmingId === expense.id ? (
                               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -356,7 +358,7 @@ export function ExpenseFeed({
                           setSplittingId(expense.id);
                         }
                       }}
-                      className={`indic-text inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-200 ${
+                      className={`indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-200 ${
                         isSplitting
                           ? "border-emerald-400/45 bg-emerald-500/20 text-emerald-100"
                           : "border-white/10 bg-white/[0.04] text-emerald-300 hover:border-emerald-400/35 hover:bg-emerald-500/[0.1]"
@@ -371,7 +373,7 @@ export function ExpenseFeed({
                     <button
                       type="button"
                       onClick={() => handleCopyWhatsApp(expense, splitCount, "badge")}
-                      className="indic-text inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/[0.12] px-2.5 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20"
+                      className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/[0.12] px-2.5 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20"
                     >
                       {copiedTarget === `${expense.id}:badge` ? (
                         <>
@@ -391,7 +393,7 @@ export function ExpenseFeed({
                     <button
                       type="button"
                       onClick={() => setExpandedId(isExpanded ? null : expense.id)}
-                      className="indic-text ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
+                      className="indic-text ml-auto inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
                     >
                       {isExpanded ? (
                         <>
@@ -408,7 +410,7 @@ export function ExpenseFeed({
 
                 {/* Inline Group-Split Pill Selector */}
                 {isSplitting && expense.amountInr !== null && (
-                  <div className="animate-enter mt-3 rounded-xl border border-emerald-400/25 bg-black/45 p-3.5">
+                  <div className="animate-enter mt-3 rounded-xl bg-black/35 p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="indic-text font-medium text-slate-200">
                         {t.splitQuestion}
@@ -426,7 +428,7 @@ export function ExpenseFeed({
                           key={count}
                           type="button"
                           onClick={() => setSelectedCount(count)}
-                          className={`tabular-nums h-8 min-w-[2.25rem] rounded-full px-2.5 text-xs font-bold transition-all duration-150 active:scale-95 ${
+                          className={`tabular-nums h-9 min-w-[2.25rem] rounded-full px-2.5 text-xs font-bold transition-all duration-150 active:scale-95 ${
                             selectedCount === count
                               ? "bg-emerald-500 text-slate-950 shadow-[0_0_16px_-4px_rgba(16,185,129,0.85)]"
                               : "border border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20 hover:bg-white/[0.09]"
@@ -442,7 +444,7 @@ export function ExpenseFeed({
                         type="button"
                         onClick={() => handleConfirmSplit(expense.id)}
                         disabled={savingSplitId === expense.id}
-                        className="indic-text inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 disabled:opacity-50"
+                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.75)] transition hover:brightness-110 disabled:opacity-50"
                       >
                         {savingSplitId === expense.id ? (
                           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -461,7 +463,7 @@ export function ExpenseFeed({
                             "drawer"
                           )
                         }
-                        className="indic-text inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.1]"
+                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.1]"
                       >
                         {copiedTarget === `${expense.id}:drawer` ? (
                           <>
@@ -481,7 +483,7 @@ export function ExpenseFeed({
 
                 {/* Expanded Roast / Transcript Drawer */}
                 {isExpanded && hasDetails && (
-                  <div className="animate-enter mt-3 space-y-2.5 rounded-xl border border-white/[0.07] bg-black/45 p-3.5 text-xs">
+                  <div className="animate-enter mt-3 space-y-2.5 rounded-xl bg-black/30 p-3.5 text-xs">
                     {expense.transcript && (
                       <div className="indic-text border-l-2 border-cyan-400/70 pl-3">
                         <span className="font-semibold text-cyan-300">

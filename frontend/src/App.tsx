@@ -102,6 +102,9 @@ function localizedError(err: unknown, t: TranslationKeys): string {
     if (err.status === 0) return t.networkError;
     if (err.status === 413) return t.fileTooLargeError;
     if (err.status === 409) return t.duplicateDefaultMessage;
+    if (err.code === "http_fallback" || (!err.message && err.status >= 400)) {
+      return tFormat(t.httpErrorFallback, { status: err.status });
+    }
     return err.message || t.genericError;
   }
   if (err instanceof Error && err.message.trim()) {
@@ -583,7 +586,11 @@ export default function App() {
 
         {/* Toast / Status Feedback */}
         {statusToast && (
-          <div className="indic-text animate-enter flex items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/[0.11] px-4 py-2.5 text-xs font-medium text-emerald-100 shadow-[0_12px_32px_-16px_rgba(16,185,129,0.55)] backdrop-blur-md">
+          <div
+            role="status"
+            aria-live="polite"
+            className="indic-text animate-enter flex items-center justify-between gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/[0.11] px-4 py-2.5 text-xs font-medium text-emerald-100 shadow-[0_12px_32px_-16px_rgba(16,185,129,0.55)] backdrop-blur-md"
+          >
             <span className="inline-flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               {statusToast}
@@ -591,7 +598,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setStatusToast(null)}
-              className="shrink-0 rounded-lg p-1 text-emerald-300/70 transition hover:bg-emerald-500/15 hover:text-white"
+              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-lg p-1.5 text-emerald-300/80 transition hover:bg-emerald-500/15 hover:text-white"
               aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
@@ -612,7 +619,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setErrorBanner(null)}
-              className="shrink-0 rounded-lg p-1 text-rose-300/70 transition hover:bg-rose-500/15 hover:text-white"
+              className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-lg p-1.5 text-rose-300/80 transition hover:bg-rose-500/15 hover:text-white"
               aria-label={t.dismissAria}
             >
               <X className="h-3.5 w-3.5" />
@@ -672,6 +679,7 @@ export default function App() {
 
         <ExpenseFeed
           t={t}
+          selectedLanguage={selectedLanguage}
           expenses={expenses}
           loading={loadingFeed}
           testingLowConfidence={testingLowConfidence}
@@ -680,7 +688,7 @@ export default function App() {
           onTestLowConfidence={handleTestLowConfidence}
         />
 
-        <footer className="indic-text pb-24 pt-2 text-center text-[11px] tracking-wide text-slate-500 sm:pb-20">
+        <footer className="indic-text pb-24 pt-2 text-center text-[11px] tracking-wide text-slate-400 sm:pb-20">
           {t.footerText}
         </footer>
       </div>

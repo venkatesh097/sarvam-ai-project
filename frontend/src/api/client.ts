@@ -61,22 +61,11 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
     typeof body?.existingExpenseId === "number" ? body.existingExpenseId : undefined;
 
   if (response.status === 429) {
-    return new ApiError(
-      429,
-      "Rate limit reached—please wait a few seconds.",
-      { code: rawCode ?? "rate_limit_exceeded", retryAfter }
-    );
+    return new ApiError(429, "", { code: rawCode ?? "rate_limit_exceeded", retryAfter });
   }
 
-  const fallbackMessage =
-    response.status === 409
-      ? "Duplicate receipt detected. An expense with this image has already been recorded."
-      : response.status === 413
-      ? "Uploaded file is too large (max 10 MB receipt / 5 MB voice)."
-      : `Request failed (HTTP ${response.status}).`;
-
-  return new ApiError(response.status, rawMessage || fallbackMessage, {
-    code: rawCode,
+  return new ApiError(response.status, rawMessage ?? "", {
+    code: rawCode ?? (rawMessage ? undefined : "http_fallback"),
     imageSha256,
     existingExpenseId,
     retryAfter,
@@ -88,10 +77,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(url, init);
   } catch {
-    throw new ApiError(
-      0,
-      "Unable to reach the server. Please check your connection and try again."
-    );
+    throw new ApiError(0, "", { code: "network_error" });
   }
 
   if (!response.ok) {
@@ -292,5 +278,5 @@ export function formatFriendlyError(error: unknown): string {
   if (error instanceof Error && error.message.trim()) {
     return error.message;
   }
-  return "Something went wrong. Please try again.";
+  return "";
 }

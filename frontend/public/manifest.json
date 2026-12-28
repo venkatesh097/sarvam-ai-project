@@ -4,8 +4,8 @@
   "description": "AI-powered daily budget guard with Indic receipt OCR, voice logging, regret scoring, and spoken accountability.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0F19",
-  "theme_color": "#0B0F19",
+  "background_color": "#070A12",
+  "theme_color": "#070A12",
   "icons": [
     {
       "src": "/icon.svg",

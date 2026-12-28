@@ -52,18 +52,18 @@ export function CommandBar({
   };
 
   return (
-    <header className="glass-card rounded-2xl px-4 py-3.5 sm:px-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        {/* Brand + 5-model badge */}
-        <div className="flex min-w-0 items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/25 via-cyan-500/15 to-rose-500/15 ring-1 ring-emerald-400/35 shadow-[0_0_28px_-8px_rgba(16,185,129,0.75)]">
+    <header className="glass-card rounded-2xl p-3.5 sm:px-5 sm:py-3.5">
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+        {/* Brand + 6-model badge */}
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/25 via-cyan-500/15 to-rose-500/15 ring-1 ring-emerald-400/35 shadow-[0_0_28px_-8px_rgba(16,185,129,0.75)] sm:h-11 sm:w-11">
             <Shield className="h-5 w-5 text-emerald-300" />
           </div>
           <div className="min-w-0">
-            <h1 className="indic-text text-base font-extrabold tracking-tight text-white sm:text-lg">
+            <h1 className="indic-text text-base font-bold tracking-tight text-white sm:text-lg">
               {t.appTitle}
             </h1>
-            <p className="mt-1 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-full border border-white/[0.08] bg-black/35 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+            <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-full bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
               <span>Document AI</span>
               <span className="text-slate-600">•</span>
@@ -90,7 +90,7 @@ export function CommandBar({
               value={selectedLanguage}
               onChange={(e) => onLanguageChange(e.target.value)}
               aria-label={t.languageSelectorAria}
-              className="indic-text max-w-[200px] cursor-pointer bg-transparent pr-1 text-xs font-medium text-white outline-none sm:text-sm"
+              className="indic-text max-w-[210px] cursor-pointer rounded-md bg-transparent pr-1 text-xs font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 sm:max-w-[240px] sm:text-sm"
             >
               {languages.map((lang) => (
                 <option
@@ -118,7 +118,7 @@ export function CommandBar({
                   type="button"
                   onClick={() => onPersonaChange(option.id)}
                   aria-pressed={active}
-                  className={`indic-text rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all duration-200 ${
+                  className={`indic-text min-h-[36px] rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all duration-200 ${
                     active
                       ? "bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-400/40 shadow-[0_0_16px_-6px_rgba(16,185,129,0.75)]"
                       : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
@@ -144,20 +144,20 @@ export function CommandBar({
                 value={draftLimit}
                 onChange={(e) => setDraftLimit(e.target.value)}
                 aria-label={t.dailyCapInputAria}
-                className="tabular-nums w-20 bg-transparent text-sm font-bold text-white outline-none"
+                className="tabular-nums w-20 rounded-md bg-transparent px-1 text-sm font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
                 autoFocus
               />
               <button
                 type="submit"
                 disabled={budgetSaving}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/35 transition hover:bg-emerald-500/30 disabled:opacity-50"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/35 transition hover:bg-emerald-500/30 disabled:opacity-50"
                 title={t.save}
                 aria-label={t.save}
               >
                 {budgetSaving ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Check className="h-3.5 w-3.5" />
+                  <Check className="h-4 w-4" />
                 )}
               </button>
               <button
@@ -167,11 +167,11 @@ export function CommandBar({
                   if (budget) setDraftLimit(String(budget.dailyLimitInr));
                 }}
                 disabled={budgetSaving}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.06] text-slate-400 transition hover:bg-white/[0.12] hover:text-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.06] text-slate-300 transition hover:bg-white/[0.12] hover:text-white"
                 title={t.cancel}
                 aria-label={t.cancel}
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             </form>
           ) : (

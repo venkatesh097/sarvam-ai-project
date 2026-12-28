@@ -151,7 +151,7 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
     : t.playRoast;
 
   return (
-    <div className="mt-4 rounded-xl border border-white/[0.08] bg-black/35 p-3">
+    <div className="mt-4 rounded-xl bg-black/30 p-3">
       <audio
         ref={audioRef}
         src={audioSrc}
@@ -246,7 +246,7 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
           onClick={handleReplay}
           aria-label={t.replay}
           title={t.replay}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-300 transition hover:border-white/20 hover:bg-white/[0.09] hover:text-white active:scale-95"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-300 transition hover:border-white/20 hover:bg-white/[0.09] hover:text-white active:scale-95"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
@@ -254,7 +254,7 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
 
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span className="inline-flex items-center gap-1.5 font-medium text-slate-400">
-          <Volume2 className={`h-3.5 w-3.5 shrink-0 ${isPlaying ? "text-emerald-400" : "text-slate-500"}`} />
+          <Volume2 className={`h-3.5 w-3.5 shrink-0 ${isPlaying ? "text-emerald-400" : "text-slate-400"}`} />
           Bulbul v4
         </span>
 

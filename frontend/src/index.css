@@ -24,6 +24,11 @@
     line-height: 1.4;
   }
 
+  :focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+
   body {
     position: relative;
     background-image:
@@ -233,7 +238,9 @@
   .recording-pulse,
   .mic-halo,
   .waveform-bar-active,
-  .pipeline-shimmer {
+  .pipeline-shimmer,
+  .animate-ping,
+  .animate-pulse {
     animation: none !important;
   }
 }

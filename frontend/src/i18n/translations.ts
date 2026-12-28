@@ -146,6 +146,9 @@ export interface TranslationKeys {
   networkError: string;
   fileTooLargeError: string;
   genericError: string;
+  httpErrorFallback: string;
+  pipelineTitle: string;
+  receiptDropzoneAria: string;
 
   // Personas & Multilingual Voice Assistant
   personaSelectorAria: string;
@@ -333,6 +336,9 @@ const enIN: TranslationKeys = {
   networkError: "Unable to reach the server. Please check your connection and try again.",
   fileTooLargeError: "Uploaded file is too large (max 10 MB receipt / 5 MB voice).",
   genericError: "Something went wrong. Please try again.",
+  httpErrorFallback: "Request failed (HTTP {status}).",
+  pipelineTitle: "Sarvam AI Pipeline",
+  receiptDropzoneAria: "Upload receipt photo or PDF",
 
   personaSelectorAria: "Select enforcer persona",
   personaStrictCa: "Strict CA",
@@ -516,6 +522,9 @@ const hiIN: TranslationKeys = {
   networkError: "सर्वर से संपर्क नहीं हो सका। कृपया कनेक्शन जाँचें।",
   fileTooLargeError: "फ़ाइल बहुत बड़ी है (अधिकतम 10 MB रसीद / 5 MB वॉइस)।",
   genericError: "कुछ गड़बड़ हो गई। कृपया दोबारा कोशिश करें।",
+  httpErrorFallback: "अनुरोध विफल रहा (HTTP {status})।",
+  pipelineTitle: "Sarvam AI पाइपलाइन",
+  receiptDropzoneAria: "रसीद फ़ोटो या PDF अपलोड करें",
 
   personaSelectorAria: "व्यक्तित्व चुनें",
   personaStrictCa: "सख्त CA",
@@ -699,6 +708,9 @@ const taIN: TranslationKeys = {
   networkError: "சேவையகத்தைத் தொடர்பு கொள்ள முடியவில்லை. இணைப்பைச் சரிபார்க்கவும்.",
   fileTooLargeError: "கோப்பு மிகப் பெரியது (ரசீது 10 MB / குரல் 5 MB).",
   genericError: "ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயலவும்.",
+  httpErrorFallback: "கோரிக்கை தோல்வியடைந்தது (HTTP {status}).",
+  pipelineTitle: "Sarvam AI பைப்லைன்",
+  receiptDropzoneAria: "ரசீது புகைப்படம் அல்லது PDF பதிவேற்றவும்",
 
   personaSelectorAria: "கண்டிப்பு பாத்திரத்தைத் தேர்ந்தெடு",
   personaStrictCa: "கண்டிப்பான CA",
@@ -882,6 +894,9 @@ const teIN: TranslationKeys = {
   networkError: "సర్వర్‌ను చేరుకోలేకపోయాము. కనెక్షన్‌ను తనిఖీ చేయండి.",
   fileTooLargeError: "ఫైల్ చాలా పెద్దది (రసీదు 10 MB / వాయిస్ 5 MB).",
   genericError: "ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.",
+  httpErrorFallback: "అభ్యర్థన విఫలమైంది (HTTP {status}).",
+  pipelineTitle: "Sarvam AI పైప్‌లైన్",
+  receiptDropzoneAria: "రసీదు ఫోటో లేదా PDF అప్‌లోడ్ చేయండి",
 
   personaSelectorAria: "వ్యక్తిత్వాన్ని ఎంచుకోండి",
   personaStrictCa: "కఠినమైన CA",
@@ -1065,6 +1080,9 @@ const knIN: TranslationKeys = {
   networkError: "ಸರ್ವರ್ ಸಂಪರ್ಕಿಸಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲಿಸಿ.",
   fileTooLargeError: "ಫೈಲ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ (ರಸೀದಿ 10 MB / ಧ್ವನಿ 5 MB).",
   genericError: "ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  httpErrorFallback: "ವಿನಂತಿ ವಿಫಲವಾಗಿದೆ (HTTP {status}).",
+  pipelineTitle: "Sarvam AI ಪೈಪ್‌ಲೈನ್",
+  receiptDropzoneAria: "ರಸೀದಿ ಫೋಟೋ ಅಥವಾ PDF ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
 
   personaSelectorAria: "ವ್ಯಕ್ತಿತ್ವ ಆಯ್ಕೆಮಾಡಿ",
   personaStrictCa: "ಕಟ್ಟುನಿಟ್ಟಿನ CA",
@@ -1248,6 +1266,9 @@ const mlIN: TranslationKeys = {
   networkError: "സെർവറുമായി ബന്ധപ്പെടാനായില്ല. കണക്ഷൻ പരിശോധിക്കുക.",
   fileTooLargeError: "ഫയൽ വളരെ വലുതാണ് (രസീത് 10 MB / ശബ്ദം 5 MB).",
   genericError: "എന്തോ പിശക് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.",
+  httpErrorFallback: "അഭ്യർത്ഥന പരാജയപ്പെട്ടു (HTTP {status}).",
+  pipelineTitle: "Sarvam AI പൈപ്പ്‌ലൈൻ",
+  receiptDropzoneAria: "രസീത് ഫോട്ടോ അല്ലെങ്കിൽ PDF അപ്‌ലോഡ് ചെയ്യുക",
 
   personaSelectorAria: "ശൈലി തിരഞ്ഞെടുക്കുക",
   personaStrictCa: "കർക്കശനായ CA",
@@ -1431,6 +1452,9 @@ const mrIN: TranslationKeys = {
   networkError: "सर्व्हरशी संपर्क होऊ शकला नाही. कनेक्शन तपासा.",
   fileTooLargeError: "फाइल खूप मोठी आहे (पावती 10 MB / आवाज 5 MB).",
   genericError: "काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.",
+  httpErrorFallback: "विनंती अयशस्वी झाली (HTTP {status}).",
+  pipelineTitle: "Sarvam AI पाइपलाइन",
+  receiptDropzoneAria: "पावती फोटो किंवा PDF अपलोड करा",
 
   personaSelectorAria: "व्यक्तिमत्त्व निवडा",
   personaStrictCa: "कडक CA",
@@ -1614,6 +1638,9 @@ const bnIN: TranslationKeys = {
   networkError: "সার্ভারে পৌঁছানো যায়নি। সংযোগ পরীক্ষা করুন।",
   fileTooLargeError: "ফাইল খুব বড় (রসিদ 10 MB / ভয়েস 5 MB)।",
   genericError: "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+  httpErrorFallback: "অনুরোধ ব্যর্থ হয়েছে (HTTP {status})।",
+  pipelineTitle: "Sarvam AI পাইপলাইন",
+  receiptDropzoneAria: "রসিদের ছবি বা PDF আপলোড করুন",
 
   personaSelectorAria: "ব্যক্তিত্ব নির্বাচন করুন",
   personaStrictCa: "কড়া CA",
@@ -1797,6 +1824,9 @@ const guIN: TranslationKeys = {
   networkError: "સર્વર સાથે જોડાઈ શકાયું નથી. કનેક્શન તપાસો.",
   fileTooLargeError: "ફાઇલ બહુ મોટી છે (રસીદ 10 MB / વૉઇસ 5 MB).",
   genericError: "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
+  httpErrorFallback: "વિનંતી નિષ્ફળ ગઈ (HTTP {status}).",
+  pipelineTitle: "Sarvam AI પાઇપલાઇન",
+  receiptDropzoneAria: "રસીદ ફોટો અથવા PDF અપલોડ કરો",
 
   personaSelectorAria: "વ્યક્તિત્વ પસંદ કરો",
   personaStrictCa: "કડક CA",
@@ -1980,6 +2010,9 @@ const paIN: TranslationKeys = {
   networkError: "ਸਰਵਰ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋਇਆ। ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ।",
   fileTooLargeError: "ਫਾਈਲ ਬਹੁਤ ਵੱਡੀ ਹੈ (ਰਸੀਦ 10 MB / ਵੌਇਸ 5 MB)।",
   genericError: "ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  httpErrorFallback: "ਬੇਨਤੀ ਅਸਫਲ ਰਹੀ (HTTP {status})।",
+  pipelineTitle: "Sarvam AI ਪਾਈਪਲਾਈਨ",
+  receiptDropzoneAria: "ਰਸੀਦ ਫ਼ੋਟੋ ਜਾਂ PDF ਅੱਪਲੋਡ ਕਰੋ",
 
   personaSelectorAria: "ਅੰਦਾਜ਼ ਚੁਣੋ",
   personaStrictCa: "ਸਖ਼ਤ CA",
@@ -2163,6 +2196,9 @@ const odIN: TranslationKeys = {
   networkError: "ସର୍ଭର୍ ସହିତ ଯୋଡ଼ି ହୋଇପାରିଲା ନାହିଁ। କନେକ୍ସନ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
   fileTooLargeError: "ଫାଇଲ୍ ବହୁତ ବଡ଼ (ରସିଦ 10 MB / ଭଏସ୍ 5 MB)।",
   genericError: "କିଛି ଭୁଲ୍ ହେଲା। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  httpErrorFallback: "ଅନୁରୋଧ ବିଫଳ ହେଲା (HTTP {status})।",
+  pipelineTitle: "Sarvam AI ପାଇପଲାଇନ୍",
+  receiptDropzoneAria: "ରସିଦ ଫଟୋ କିମ୍ବା PDF ଅପଲୋଡ୍ କରନ୍ତୁ",
 
   personaSelectorAria: "ବ୍ୟକ୍ତିତ୍ୱ ବାଛନ୍ତୁ",
   personaStrictCa: "କଠୋର CA",

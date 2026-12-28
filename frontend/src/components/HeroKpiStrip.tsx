@@ -53,9 +53,9 @@ export function HeroKpiStrip({ t, budget, streak, loading }: HeroKpiStripProps) 
       <div className={`${meterCardClass} rounded-2xl p-5 sm:p-6 lg:col-span-7`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="indic-text tabular-nums text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <h2 className="indic-text tabular-nums text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               {t.dailyBudgetMeter} {budget?.asOfDate ? `• ${budget.asOfDate}` : ""}
-            </p>
+            </h2>
             <div className="mt-2.5 flex flex-wrap items-baseline gap-2.5">
               <span className="tabular-nums text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
                 {loading && !budget ? "…" : formatInr(spent)}
@@ -116,7 +116,7 @@ export function HeroKpiStrip({ t, budget, streak, loading }: HeroKpiStripProps) 
             />
           </div>
 
-          <div className="indic-text tabular-nums relative mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+          <div className="indic-text tabular-nums relative mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-400">
             <span className="text-emerald-400/80">{t.safeLabel}</span>
             <span className="text-amber-300/80">{t.cautionLabel}</span>
             <span className="text-slate-400">
@@ -130,9 +130,9 @@ export function HeroKpiStrip({ t, budget, streak, loading }: HeroKpiStripProps) 
       <div className="glass-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="indic-text text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <h2 className="indic-text text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               {t.savingsStreak}
-            </p>
+            </h2>
             <div className="mt-2.5 flex items-center gap-3.5">
               <div
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-all duration-300 ${streakIconStyle}`}
@@ -140,7 +140,7 @@ export function HeroKpiStrip({ t, budget, streak, loading }: HeroKpiStripProps) 
                 <Flame className="h-6 w-6" />
               </div>
               <div className="min-w-0">
-                <p className="indic-text tabular-nums text-3xl font-extrabold tracking-tight text-white">
+                <p className="indic-text tabular-nums text-3xl font-bold tracking-tight text-white">
                   {streakDays} {streakDays === 1 ? t.daySingular : t.dayPlural}
                 </p>
                 <p className="indic-text text-xs text-slate-400">{t.streakSubtitle}</p>
@@ -170,7 +170,7 @@ export function HeroKpiStrip({ t, budget, streak, loading }: HeroKpiStripProps) 
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3.5 transition hover:border-emerald-400/25">
+          <div className="rounded-xl bg-white/[0.035] p-3.5 transition hover:bg-white/[0.05]">
             <p className="indic-text text-[11px] font-medium text-slate-400">
               {t.savedToday}
             </p>
@@ -182,7 +182,7 @@ export function HeroKpiStrip({ t, budget, streak, loading }: HeroKpiStripProps) 
               {formatInr(savedToday)}
             </p>
           </div>
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3.5 transition hover:border-amber-400/25">
+          <div className="rounded-xl bg-white/[0.035] p-3.5 transition hover:bg-white/[0.05]">
             <p className="indic-text text-[11px] font-medium text-slate-400">
               {t.totalSaved}
             </p>

@@ -58,21 +58,23 @@ interface PipelineStage {
 
 function PipelineStepper({
   stages,
+  pipelineTitle,
   totalLabel,
   totalMs,
   isLoading,
 }: {
   stages: PipelineStage[];
+  pipelineTitle: string;
   totalLabel: string;
   totalMs: number | null;
   isLoading: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-black/30 p-3">
+    <div className="rounded-xl bg-black/25 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
         <span className="indic-text inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
           <Clock3 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-          Sarvam AI Pipeline
+          {pipelineTitle}
         </span>
         {totalMs !== null && !isLoading && (
           <span className="indic-text tabular-nums rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-200">
@@ -91,12 +93,12 @@ function PipelineStepper({
           return (
             <div key={stage.id} className="flex min-w-0 flex-1 items-center gap-1.5">
               <div
-                className={`relative flex min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-lg border px-2.5 py-2 transition-all duration-300 ${
+                className={`relative flex min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-lg px-2.5 py-2 transition-all duration-300 ${
                   isDone
-                    ? "border-emerald-400/25 bg-emerald-500/[0.08]"
+                    ? "bg-emerald-500/[0.1] ring-1 ring-emerald-400/25"
                     : isRunning
-                    ? "border-cyan-400/35 bg-cyan-500/[0.09]"
-                    : "border-white/[0.07] bg-white/[0.02]"
+                    ? "bg-cyan-500/[0.1] ring-1 ring-cyan-400/35"
+                    : "bg-white/[0.03]"
                 }`}
               >
                 {isRunning && (
@@ -226,6 +228,7 @@ export function EnforcementCard({
 
         <PipelineStepper
           stages={idleStages}
+          pipelineTitle={t.pipelineTitle}
           totalLabel={t.latencyTotal}
           totalMs={null}
           isLoading={isRunning}
@@ -330,6 +333,8 @@ export function EnforcementCard({
   return (
     <section
       key={active.receivedAt}
+      role="status"
+      aria-live="polite"
       className={`${cardSurfaceClass} animate-enter space-y-4 rounded-2xl p-5`}
     >
       {/* Header */}
@@ -373,6 +378,7 @@ export function EnforcementCard({
       {/* 5-Model Sarvam Pipeline Strip */}
       <PipelineStepper
         stages={pipelineStages}
+        pipelineTitle={t.pipelineTitle}
         totalLabel={t.latencyTotal}
         totalMs={endToEndTotalMs}
         isLoading={false}
@@ -399,7 +405,7 @@ export function EnforcementCard({
       {/* Dramatic Native-script Roast Quote Highlight + Custom Bulbul v4 Waveform Player */}
       {enforcement ? (
         <div
-          className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br p-4 pl-5 ${quoteWash}`}
+          className={`relative overflow-hidden rounded-2xl bg-gradient-to-br p-4 pl-5 ${quoteWash}`}
         >
           <span
             aria-hidden="true"
@@ -429,7 +435,7 @@ export function EnforcementCard({
                   window.setTimeout(() => setCopiedRoast(false), 2000);
                 }
               }}
-              className="indic-text inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.12] active:scale-95"
+              className="indic-text inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.12] active:scale-95"
             >
               {copiedRoast ? (
                 <>
@@ -464,7 +470,7 @@ export function EnforcementCard({
       {/* Sarvam Prism Classification & Regret Score (0-5) Meter */}
       {(category || regretScore !== null) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+          <div className="rounded-xl bg-white/[0.03] p-3.5">
             <p className="indic-text text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               {t.prismClassification}
             </p>
@@ -478,14 +484,14 @@ export function EnforcementCard({
                 </span>
               )}
               {confidencePct !== null && (
-                <span className="indic-text tabular-nums rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold text-slate-200">
+                <span className="indic-text tabular-nums rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs font-semibold text-slate-200">
                   {tFormat(t.confidenceLabel, { pct: confidencePct })}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+          <div className="rounded-xl bg-white/[0.03] p-3.5">
             <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider">
               <span className="indic-text text-slate-400">{t.regretScore}</span>
               <span className="tabular-nums font-mono text-sm font-bold text-white">
@@ -498,7 +504,7 @@ export function EnforcementCard({
                 style={{ width: `${regretPct}%` }}
               />
             </div>
-            <div className="tabular-nums mt-1.5 flex justify-between font-mono text-[10px] text-slate-500">
+            <div className="tabular-nums mt-1.5 flex justify-between font-mono text-[10px] text-slate-400">
               <span>0</span>
               <span>1</span>
               <span>2</span>

@@ -38,9 +38,9 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
           </div>
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="indic-text text-sm font-bold tracking-tight text-amber-100">
+              <h2 className="indic-text text-sm font-bold tracking-tight text-amber-100">
                 {t.duplicateTitle}
-              </h3>
+              </h2>
               <span className="indic-text tabular-nums rounded-full border border-rose-400/35 bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-rose-200">
                 {t.duplicateConflictBadge}
               </span>
@@ -55,7 +55,7 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
                   <button
                     type="button"
                     onClick={handleCopyHash}
-                    className="rounded p-0.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                    className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-md p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
                     title={t.copyHashTitle}
                     aria-label={t.copyHashTitle}
                   >
@@ -79,7 +79,7 @@ export function DuplicateGuardCard({ t, duplicate, onDismiss }: DuplicateGuardCa
         <button
           type="button"
           onClick={onDismiss}
-          className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+          className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
           aria-label={t.dismissAria}
         >
           <X className="h-4 w-4" />

@@ -194,11 +194,17 @@ export function CapturePanel({
         </h2>
 
         {/* Segmented control pill */}
-        <div className="inline-flex rounded-xl border border-white/[0.08] bg-black/45 p-1">
+        <div
+          role="tablist"
+          aria-label={t.liveCapture}
+          className="inline-flex rounded-xl bg-black/45 p-1"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "receipt"}
             onClick={() => setTab("receipt")}
-            className={`indic-text inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+            className={`indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
               tab === "receipt"
                 ? "bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-400/40 shadow-[0_0_16px_-6px_rgba(16,185,129,0.75)]"
                 : "text-slate-400 hover:text-white"
@@ -209,8 +215,10 @@ export function CapturePanel({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "voice"}
             onClick={() => setTab("voice")}
-            className={`indic-text inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+            className={`indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
               tab === "voice"
                 ? "bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-400/40 shadow-[0_0_16px_-6px_rgba(6,182,212,0.75)]"
                 : "text-slate-400 hover:text-white"
@@ -224,72 +232,87 @@ export function CapturePanel({
 
       {tab === "receipt" ? (
         <div className="mt-4 flex flex-1 flex-col justify-between gap-3.5">
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleReceiptDrop}
-            onClick={() => receiptInputRef.current?.click()}
-            className={`group flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition-all duration-200 ${
-              isDragging
-                ? "scale-[1.01] border-emerald-400 bg-emerald-500/[0.1] shadow-[0_0_32px_-12px_rgba(16,185,129,0.7)]"
-                : "border-white/[0.12] bg-black/30 hover:border-emerald-400/50 hover:bg-emerald-500/[0.04]"
-            }`}
-          >
-            <input
-              ref={receiptInputRef}
-              type="file"
-              accept="image/*,application/pdf"
-              className="hidden"
-              onChange={(e) => selectReceipt(e.target.files?.[0] ?? null)}
-            />
+          <div className="flex flex-1 flex-col gap-2.5">
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label={t.receiptDropzoneAria}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleReceiptDrop}
+              onClick={() => receiptInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  receiptInputRef.current?.click();
+                }
+              }}
+              className={`group flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 ${
+                isDragging
+                  ? "scale-[1.01] border-emerald-400 bg-emerald-500/[0.1] shadow-[0_0_32px_-12px_rgba(16,185,129,0.7)]"
+                  : "border-white/[0.14] bg-black/30 hover:border-emerald-400/50 hover:bg-emerald-500/[0.04]"
+              }`}
+            >
+              <input
+                ref={receiptInputRef}
+                type="file"
+                accept="image/*,application/pdf"
+                className="hidden"
+                onChange={(e) => selectReceipt(e.target.files?.[0] ?? null)}
+              />
 
-            {receiptFile ? (
-              <div className="animate-enter flex flex-col items-center gap-3">
-                {receiptPreviewUrl ? (
-                  <img
-                    src={receiptPreviewUrl}
-                    alt={t.receiptPreviewAlt}
-                    className="max-h-44 rounded-xl object-contain ring-1 ring-white/15 shadow-lg"
-                  />
-                ) : (
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/35">
-                    <FileText className="h-8 w-8" />
+              {receiptFile ? (
+                <div className="animate-enter flex flex-col items-center gap-3">
+                  {receiptPreviewUrl ? (
+                    <img
+                      src={receiptPreviewUrl}
+                      alt={t.receiptPreviewAlt}
+                      className="max-h-44 rounded-xl object-contain ring-1 ring-white/15 shadow-lg"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/35">
+                      <FileText className="h-8 w-8" />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2.5 py-4">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.05] text-emerald-400 shadow-[0_0_24px_-10px_rgba(16,185,129,0.5)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:bg-emerald-500/10">
+                    <UploadCloud className="h-6 w-6" />
                   </div>
-                )}
-                <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
-                  <span className="max-w-[220px] truncate font-medium text-white">
+                  <p className="indic-text text-sm font-semibold text-slate-100">
+                    {t.dropReceiptPrompt}
+                  </p>
+                  <p className="indic-text text-xs text-slate-400">{t.receiptFormatsHint}</p>
+                </div>
+              )}
+            </div>
+
+            {receiptFile && (
+              <div className="animate-enter flex items-center justify-between gap-2 rounded-xl bg-black/35 px-3 py-1.5 text-xs text-slate-300">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate font-medium text-white">
                     {receiptFile.name}
                   </span>
-                  <span className="tabular-nums text-slate-500">
+                  <span className="tabular-nums shrink-0 text-slate-400">
                     ({(receiptFile.size / 1024).toFixed(0)} KB)
                   </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      selectReceipt(null);
-                      if (receiptInputRef.current) receiptInputRef.current.value = "";
-                    }}
-                    className="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-rose-300"
-                    title={t.removeFileTitle}
-                    aria-label={t.removeFileTitle}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
                 </div>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-2.5 py-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-emerald-400 shadow-[0_0_24px_-10px_rgba(16,185,129,0.5)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:border-emerald-400/35 group-hover:bg-emerald-500/10">
-                  <UploadCloud className="h-6 w-6" />
-                </div>
-                <p className="indic-text text-sm font-semibold text-slate-100">
-                  {t.dropReceiptPrompt}
-                </p>
-                <p className="indic-text text-xs text-slate-500">{t.receiptFormatsHint}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectReceipt(null);
+                    if (receiptInputRef.current) receiptInputRef.current.value = "";
+                  }}
+                  className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-rose-300"
+                  title={t.removeFileTitle}
+                  aria-label={t.removeFileTitle}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
             )}
           </div>
@@ -376,13 +399,13 @@ export function CapturePanel({
                   {t.tapMicPrompt}
                 </p>
               )}
-              <p className="indic-text mt-1 text-xs text-slate-500">
+              <p className="indic-text mt-1 text-xs text-slate-400">
                 {t.voiceExampleHint}
               </p>
             </div>
 
             {voiceFile && voicePreviewUrl && (
-              <div className="animate-enter w-full space-y-2 rounded-xl border border-white/[0.08] bg-black/50 p-3">
+              <div className="animate-enter w-full space-y-2 rounded-xl bg-black/45 p-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="tabular-nums truncate font-medium text-cyan-200">
                     {voiceFile.name} ({(voiceFile.size / 1024).toFixed(0)} KB)
@@ -393,11 +416,11 @@ export function CapturePanel({
                       selectVoiceFile(null);
                       if (voiceInputRef.current) voiceInputRef.current.value = "";
                     }}
-                    className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-rose-300"
+                    className="inline-flex min-h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-rose-300"
                     title={t.clearAudioTitle}
                     aria-label={t.clearAudioTitle}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
                 <audio controls src={voicePreviewUrl} className="h-9 w-full" />

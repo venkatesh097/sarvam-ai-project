@@ -27,8 +27,8 @@ export function JudgeModeBanner({
   const isBusy = activeAction !== null || disabled;
 
   return (
-    <section className="glass-card rounded-2xl border-emerald-400/15 px-4 py-4 sm:px-5">
-      <div className="space-y-3.5">
+    <section className="glass-card rounded-2xl border-emerald-400/15 p-3.5 sm:px-5 sm:py-4">
+      <div className="space-y-3">
         {/* Header row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
@@ -55,7 +55,7 @@ export function JudgeModeBanner({
             type="button"
             onClick={onDemoReceipt}
             disabled={isBusy}
-            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/[0.12] px-3 py-2 text-center text-xs font-semibold leading-snug text-emerald-100 shadow-[inset_0_1px_0_rgba(110,231,183,0.18),0_10px_26px_-16px_rgba(16,185,129,0.65)] transition-all duration-200 hover:border-emerald-300/50 hover:bg-emerald-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px] lg:whitespace-nowrap"
+            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/[0.12] px-2.5 py-2 text-center text-xs font-semibold leading-snug text-balance text-emerald-100 shadow-[inset_0_1px_0_rgba(110,231,183,0.18),0_10px_26px_-16px_rgba(16,185,129,0.65)] transition-all duration-200 hover:border-emerald-300/50 hover:bg-emerald-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "receipt" ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin text-emerald-300" />
@@ -69,7 +69,7 @@ export function JudgeModeBanner({
             type="button"
             onClick={onDemoVoice}
             disabled={isBusy}
-            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-500/[0.11] px-3 py-2 text-center text-xs font-semibold leading-snug text-cyan-100 shadow-[inset_0_1px_0_rgba(103,232,249,0.18),0_10px_26px_-16px_rgba(6,182,212,0.65)] transition-all duration-200 hover:border-cyan-300/50 hover:bg-cyan-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px] lg:whitespace-nowrap"
+            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-500/[0.11] px-2.5 py-2 text-center text-xs font-semibold leading-snug text-balance text-cyan-100 shadow-[inset_0_1px_0_rgba(103,232,249,0.18),0_10px_26px_-16px_rgba(6,182,212,0.65)] transition-all duration-200 hover:border-cyan-300/50 hover:bg-cyan-500/[0.2] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "voice" ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin text-cyan-300" />
@@ -83,7 +83,7 @@ export function JudgeModeBanner({
             type="button"
             onClick={onDemoDuplicate}
             disabled={isBusy}
-            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/[0.06] px-3 py-2 text-center text-xs font-semibold leading-snug text-amber-200 transition-all duration-200 hover:border-amber-300/60 hover:bg-amber-500/[0.14] hover:text-amber-100 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px] lg:whitespace-nowrap"
+            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/[0.06] px-2.5 py-2 text-center text-xs font-semibold leading-snug text-balance text-amber-200 transition-all duration-200 hover:border-amber-300/60 hover:bg-amber-500/[0.14] hover:text-amber-100 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "duplicate" ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin text-amber-300" />
@@ -97,7 +97,7 @@ export function JudgeModeBanner({
             type="button"
             onClick={onDemoReset}
             disabled={isBusy}
-            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-xs font-medium leading-snug text-slate-300 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] hover:text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px] lg:whitespace-nowrap"
+            className="indic-text group inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2 text-center text-xs font-medium leading-snug text-balance text-slate-300 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] hover:text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "reset" ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-300" />
