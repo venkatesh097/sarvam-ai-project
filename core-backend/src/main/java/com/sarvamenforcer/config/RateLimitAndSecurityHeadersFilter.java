@@ -18,10 +18,23 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
 
     private static final int MAX_REQUESTS_PER_WINDOW = 15;
+    private static final int MAX_WIDGET_READ_REQUESTS_PER_WINDOW = 30;
     private static final long WINDOW_MILLIS = 60_000L;
     private static final int CLEANUP_THRESHOLD = 1024;
     private static final String RATE_LIMIT_BODY =
             "{\"error\":\"rate_limit_exceeded\",\"message\":\"Too many requests. Please retry shortly.\"}";
+    private static final String PERMISSIONS_POLICY = "microphone=(self)";
+    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self' https://cdn.jsdelivr.net",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+            "font-src 'self' https://fonts.gstatic.com data:",
+            "img-src 'self' data: blob: https://*.sarvam.ai",
+            "media-src 'self' data: blob: https://*.sarvam.ai",
+            "connect-src 'self' https://apps.sarvam.ai https://*.sarvam.ai wss://*.sarvam.ai https://*.livekit.cloud wss://*.livekit.cloud https://cdn.jsdelivr.net",
+            "frame-src 'self' https://apps.sarvam.ai https://*.sarvam.ai",
+            "worker-src 'self' blob:"
+    );
 
     private final ConcurrentHashMap<String, Deque<Long>> requestWindows = new ConcurrentHashMap<>();
 
@@ -34,28 +47,38 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("X-Frame-Options", "DENY");
         response.setHeader("Referrer-Policy", "no-referrer");
+        response.setHeader("Permissions-Policy", PERMISSIONS_POLICY);
+        response.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
 
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        if ("POST".equalsIgnoreCase(request.getMethod())
+        String method = request.getMethod();
+        boolean isSarvamProxy = path.equals("/api/sarvam") || path.startsWith("/api/sarvam/");
+        boolean isStandardMutatingApi = "POST".equalsIgnoreCase(method)
                 && (path.startsWith("/api/expenses/")
                 || path.startsWith("/api/demo/")
                 || path.startsWith("/api/assistant/")
-                || path.startsWith("/api/audit/"))) {
-            long retryAfterSeconds = checkRateLimit(request.getRemoteAddr());
-            if (retryAfterSeconds > 0) {
-                response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-                response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
-                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                response.getWriter().write(RATE_LIMIT_BODY);
-                return;
-            }
+                || path.startsWith("/api/audit/"));
+
+        long retryAfterSeconds = 0L;
+        if (isStandardMutatingApi || (isSarvamProxy && ("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method)))) {
+            retryAfterSeconds = checkRateLimit(request.getRemoteAddr(), MAX_REQUESTS_PER_WINDOW);
+        } else if (isSarvamProxy && "GET".equalsIgnoreCase(method)) {
+            retryAfterSeconds = checkRateLimit("sarvam-read:" + request.getRemoteAddr(), MAX_WIDGET_READ_REQUESTS_PER_WINDOW);
+        }
+
+        if (retryAfterSeconds > 0) {
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.getWriter().write(RATE_LIMIT_BODY);
+            return;
         }
 
         filterChain.doFilter(request, response);
     }
 
-    private long checkRateLimit(String clientIp) {
-        String key = (clientIp != null && !clientIp.isBlank()) ? clientIp : "unknown";
+    private long checkRateLimit(String bucketKey, int maxRequests) {
+        String key = (bucketKey != null && !bucketKey.isBlank()) ? bucketKey : "unknown";
         long now = System.currentTimeMillis();
         long cutoff = now - WINDOW_MILLIS;
 
@@ -68,7 +91,7 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
             while (!timestamps.isEmpty() && timestamps.peekFirst() <= cutoff) {
                 timestamps.pollFirst();
             }
-            if (timestamps.size() >= MAX_REQUESTS_PER_WINDOW) {
+            if (timestamps.size() >= maxRequests) {
                 long oldest = timestamps.peekFirst();
                 long remainingMillis = Math.max(1L, (oldest + WINDOW_MILLIS) - now);
                 return (remainingMillis + 999L) / 1000L;

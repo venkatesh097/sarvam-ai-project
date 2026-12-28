@@ -242,6 +242,14 @@ audio {
   color-scheme: dark;
 }
 
+/* Keep the floating Sarvam Voice Agent launcher above glass cards without causing overflow */
+sarvam-widget {
+  position: relative;
+  z-index: 40;
+  color-scheme: dark;
+  max-width: 100vw;
+}
+
 /* Subtle dark scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

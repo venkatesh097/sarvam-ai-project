@@ -678,7 +678,7 @@ export default function App() {
           onTestLowConfidence={handleTestLowConfidence}
         />
 
-        <footer className="indic-text pb-4 pt-2 text-center text-[11px] tracking-wide text-slate-500">
+        <footer className="indic-text pb-24 pt-2 text-center text-[11px] tracking-wide text-slate-500 sm:pb-20">
           {t.footerText}
         </footer>
       </div>

@@ -74,6 +74,8 @@ export function CommandBar({
               <span>105B</span>
               <span className="text-slate-600">•</span>
               <span>Bulbul v4</span>
+              <span className="text-slate-600">•</span>
+              <span>Voice Agents</span>
             </p>
           </div>
         </div>

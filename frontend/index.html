@@ -18,9 +18,18 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script src="https://cdn.jsdelivr.net/npm/@sarvam/voice-agents-embed@1.0.0"></script>
   </head>
   <body class="bg-[#070A12] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
     <div id="root"></div>
+    <sarvam-widget
+      session-endpoint="/api/sarvam/"
+      app-id="Conversatio-1f12b9c3-a368"
+      org-id="01a18d97-686f-7d22-b0fc-c946c0a12a77"
+      workspace-id="01a18d97-6875-75a6-93e5-e470352ad0d2"
+      user-id="demo-user"
+      button-text="Live Call Enforcer"
+    ></sarvam-widget>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
