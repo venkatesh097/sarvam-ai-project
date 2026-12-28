@@ -1,6 +1,9 @@
 package com.sarvamenforcer.service;
 
 import com.sarvamenforcer.dto.AiLanguagesResponse;
+import com.sarvamenforcer.dto.AssistantRespondRequest;
+import com.sarvamenforcer.dto.AssistantRespondResponse;
+import com.sarvamenforcer.dto.AssistantTranscribeRouteResponse;
 import com.sarvamenforcer.dto.EvaluateRoastRequest;
 import com.sarvamenforcer.dto.EvaluateRoastResponse;
 import com.sarvamenforcer.dto.LanguageOption;
@@ -150,7 +153,75 @@ public class AiClientService {
         }
     }
 
+    public AssistantTranscribeRouteResponse transcribeAndRouteAssistant(
+            MultipartFile file,
+            String textOverride,
+            String languageCode,
+            boolean autoDetectLanguage
+    ) {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        if (file != null && !file.isEmpty()) {
+            byte[] fileBytes;
+            try {
+                fileBytes = file.getBytes();
+            } catch (IOException ex) {
+                throw new IllegalArgumentException("Failed to read uploaded audio file.", ex);
+            }
+            addMultipartFilePart(body, fileBytes, file.getOriginalFilename(), DEFAULT_VOICE_FILENAME, file.getContentType());
+        }
+        if (textOverride != null && !textOverride.isBlank()) {
+            body.add("text_override", textOverride.trim());
+        }
+        String safeLanguage = (languageCode != null && !languageCode.isBlank())
+                ? languageCode.trim()
+                : "hi-IN";
+        body.add("language_code", safeLanguage);
+        body.add("auto_detect_language", Boolean.toString(autoDetectLanguage));
+
+        return postMultipart("/ai/assistant/transcribe-and-route", body, AssistantTranscribeRouteResponse.class);
+    }
+
+    public AssistantRespondResponse respondAssistant(AssistantRespondRequest request) {
+        try {
+            AssistantRespondResponse response = aiRestClient.post()
+                    .uri("/ai/assistant/respond")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .body(AssistantRespondResponse.class);
+
+            if (response == null) {
+                throw new AiServiceException(
+                        HttpStatus.BAD_GATEWAY,
+                        "AI service returned an empty response."
+                );
+            }
+            return response;
+        } catch (RestClientResponseException ex) {
+            throw translateUpstreamError("/ai/assistant/respond", ex);
+        } catch (ResourceAccessException ex) {
+            log.warn("Failed to reach AI service for /ai/assistant/respond: {}", ex.getMessage());
+            throw new AiServiceException(
+                    HttpStatus.GATEWAY_TIMEOUT,
+                    "AI service timed out or is unreachable.",
+                    ex
+            );
+        }
+    }
+
     private MultiValueMap<String, Object> buildMultipartFileBody(
+            byte[] fileBytes,
+            String originalFilename,
+            String fallbackFilename,
+            String contentType
+    ) {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        addMultipartFilePart(body, fileBytes, originalFilename, fallbackFilename, contentType);
+        return body;
+    }
+
+    private void addMultipartFilePart(
+            MultiValueMap<String, Object> body,
             byte[] fileBytes,
             String originalFilename,
             String fallbackFilename,
@@ -171,9 +242,7 @@ public class AiClientService {
         fileHeaders.setContentType(resolveMediaType(contentType));
 
         // Use LinkedMultiValueMap + HttpEntity instead of MultipartBodyBuilder (avoids reactive-streams dependency).
-        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("file", new HttpEntity<>(fileResource, fileHeaders));
-        return body;
     }
 
     private <T> T postMultipart(String uri, MultiValueMap<String, Object> body, Class<T> responseType) {

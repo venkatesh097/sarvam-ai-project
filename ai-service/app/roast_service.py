@@ -7,10 +7,12 @@ from sarvamai import AsyncSarvamAI
 
 from app.config import Settings
 from app.languages import LanguageConfig, get_language_config
+from app.personas import DEFAULT_PERSONA, PersonaConfig, get_persona_config
 from app.security import (
     MAX_MERCHANT_CHARS,
     UNTRUSTED_DATA_INSTRUCTION,
     sanitize_untrusted_text,
+    strip_expense_data_tags,
     wrap_expense_data,
 )
 
@@ -67,6 +69,7 @@ def _build_roast_messages(
     category: str,
     regret_score: float,
     lang: LanguageConfig,
+    persona: PersonaConfig,
 ) -> list[dict[str, str]]:
     is_over_budget = spent_today_inr > daily_budget_inr
     over_by = max(0.0, round(spent_today_inr - daily_budget_inr, 2))
@@ -93,12 +96,13 @@ def _build_roast_messages(
         )
 
     system_prompt = (
-        "You are a concise, witty Indian personal finance enforcer whose reply will be spoken aloud by TTS. "
+        "You are a concise Indian personal finance enforcer whose reply will be spoken aloud by TTS. "
+        f"{persona.prompt_instruction} "
         f"{UNTRUSTED_DATA_INSTRUCTION} "
         f"{tone} "
         f"{script_rule} "
         "Keep it to 1-2 short sentences and strictly under 35 words. "
-        "Do not use emojis, markdown, bullet points, or quotation marks."
+        "Do not use emojis, markdown, XML tags, bullet points, or quotation marks."
     )
 
     budget_note = (
@@ -128,7 +132,8 @@ def _build_roast_messages(
 def _clean_roast_text(raw: str | None) -> str:
     if not raw:
         return ""
-    cleaned = raw.replace("*", "").replace("#", "").strip()
+    cleaned = strip_expense_data_tags(raw)
+    cleaned = cleaned.replace("*", "").replace("#", "").strip()
     cleaned = " ".join(cleaned.split())
     return _QUOTE_WRAP_RE.sub("", cleaned).strip()
 
@@ -165,11 +170,13 @@ async def evaluate_and_roast(
     spent_today_inr: float,
     language_code: str,
     settings: Settings,
+    persona: str = DEFAULT_PERSONA,
     client: AsyncSarvamAI | None = None,
 ) -> dict[str, Any]:
     """Run Prism classification/regret scoring, 105B native-script roast, and Bulbul v4 TTS."""
     total_started = time.perf_counter()
     lang = get_language_config(language_code)
+    persona_cfg = get_persona_config(persona)
     safe_merchant = sanitize_untrusted_text(merchant, MAX_MERCHANT_CHARS) or "Unknown Merchant"
     sarvam_client = client or AsyncSarvamAI(api_subscription_key=settings.sarvam_api_key)
 
@@ -204,6 +211,7 @@ async def evaluate_and_roast(
             category=category,
             regret_score=regret_score,
             lang=lang,
+            persona=persona_cfg,
         ),
     )
     chat_ms = int((time.perf_counter() - chat_started) * 1000)

@@ -1,8 +1,10 @@
 import type {
+  AssistantResponse,
   BudgetSummaryResponse,
   DemoResetResponse,
   ExpenseListResponse,
   LanguagesResponse,
+  PersonaId,
   ReceiptUploadResponse,
   SplitExpenseRequest,
   SplitExpenseResponse,
@@ -12,6 +14,7 @@ import type {
 
 export const DEFAULT_USER_ID = "demo-user";
 export const DEFAULT_LANGUAGE_CODE = "hi-IN";
+export const DEFAULT_PERSONA: PersonaId = "strict_ca";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -117,13 +120,15 @@ export function uploadReceipt(
   file: File,
   languageCode: string,
   userId = DEFAULT_USER_ID,
-  ocrLanguage = "en-IN"
+  ocrLanguage = "en-IN",
+  persona: PersonaId = DEFAULT_PERSONA
 ): Promise<ReceiptUploadResponse> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("userId", userId);
   formData.append("language", ocrLanguage);
   formData.append("languageCode", languageCode);
+  formData.append("persona", persona);
 
   return requestJson<ReceiptUploadResponse>("/api/expenses/receipt", {
     method: "POST",
@@ -134,12 +139,14 @@ export function uploadReceipt(
 export function uploadVoice(
   file: File,
   languageCode: string,
-  userId = DEFAULT_USER_ID
+  userId = DEFAULT_USER_ID,
+  persona: PersonaId = DEFAULT_PERSONA
 ): Promise<VoiceUploadResponse> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("userId", userId);
   formData.append("languageCode", languageCode);
+  formData.append("persona", persona);
 
   return requestJson<VoiceUploadResponse>("/api/expenses/voice", {
     method: "POST",
@@ -160,9 +167,10 @@ export function splitExpense(
 
 export function runDemoReceipt(
   languageCode: string,
-  userId = DEFAULT_USER_ID
+  userId = DEFAULT_USER_ID,
+  persona: PersonaId = DEFAULT_PERSONA
 ): Promise<ReceiptUploadResponse> {
-  const params = new URLSearchParams({ userId, languageCode });
+  const params = new URLSearchParams({ userId, languageCode, persona });
   return requestJson<ReceiptUploadResponse>(`/api/demo/receipt?${params.toString()}`, {
     method: "POST",
   });
@@ -170,17 +178,69 @@ export function runDemoReceipt(
 
 export function runDemoVoice(
   languageCode: string,
-  userId = DEFAULT_USER_ID
+  userId = DEFAULT_USER_ID,
+  persona: PersonaId = DEFAULT_PERSONA
 ): Promise<VoiceUploadResponse> {
-  const params = new URLSearchParams({ userId, languageCode });
+  const params = new URLSearchParams({ userId, languageCode, persona });
   return requestJson<VoiceUploadResponse>(`/api/demo/voice?${params.toString()}`, {
     method: "POST",
   });
 }
 
-export function runDemoDuplicate(userId = DEFAULT_USER_ID): Promise<ReceiptUploadResponse> {
-  const params = new URLSearchParams({ userId });
+export function runDemoDuplicate(
+  userId = DEFAULT_USER_ID,
+  persona: PersonaId = DEFAULT_PERSONA
+): Promise<ReceiptUploadResponse> {
+  const params = new URLSearchParams({ userId, persona });
   return requestJson<ReceiptUploadResponse>(`/api/demo/duplicate?${params.toString()}`, {
+    method: "POST",
+  });
+}
+
+export function sendAssistantQuery(options: {
+  file?: File;
+  textQuery?: string;
+  languageCode: string;
+  persona: PersonaId;
+  autoDetectLanguage: boolean;
+  userId?: string;
+}): Promise<AssistantResponse> {
+  const formData = new FormData();
+  if (options.file) {
+    formData.append("file", options.file);
+  }
+  if (options.textQuery && options.textQuery.trim()) {
+    formData.append("textQuery", options.textQuery.trim());
+  }
+  formData.append("userId", options.userId ?? DEFAULT_USER_ID);
+  formData.append("languageCode", options.languageCode);
+  formData.append("persona", options.persona);
+  formData.append("autoDetectLanguage", String(options.autoDetectLanguage));
+
+  return requestJson<AssistantResponse>("/api/assistant/voice", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export function runDemoCourt(
+  languageCode: string,
+  persona: PersonaId,
+  userId = DEFAULT_USER_ID
+): Promise<AssistantResponse> {
+  const params = new URLSearchParams({ userId, languageCode, persona });
+  return requestJson<AssistantResponse>(`/api/demo/court?${params.toString()}`, {
+    method: "POST",
+  });
+}
+
+export function runDemoAskLedger(
+  languageCode: string,
+  persona: PersonaId,
+  userId = DEFAULT_USER_ID
+): Promise<AssistantResponse> {
+  const params = new URLSearchParams({ userId, languageCode, persona });
+  return requestJson<AssistantResponse>(`/api/demo/ask-ledger?${params.toString()}`, {
     method: "POST",
   });
 }

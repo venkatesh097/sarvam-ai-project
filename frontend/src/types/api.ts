@@ -1,5 +1,8 @@
 export type ExpenseStatus = "CONFIRMED" | "PENDING_CONFIRMATION";
 export type ExpenseSourceType = "RECEIPT" | "VOICE";
+export type PersonaId = "strict_ca" | "indian_parent" | "sarcastic_friend";
+export type AssistantIntent = "log_expense" | "ask_ledger" | "judge_impulse" | "update_budget";
+export type CourtVerdict = "approved" | "denied";
 
 export interface LanguageOption {
   code: string;
@@ -128,4 +131,21 @@ export interface ActiveEnforcementView {
   needsReview: boolean;
   isDemo: boolean;
   receivedAt: number;
+}
+
+export interface AssistantResponse {
+  transcript: string;
+  detectedLanguageCode: string | null;
+  effectiveLanguageCode: string;
+  intent: AssistantIntent;
+  intentConfidence: number;
+  persona: PersonaId;
+  verdict: CourtVerdict | null;
+  copiumScore: number | null;
+  replyText: string;
+  audioBase64: string | null;
+  budget: BudgetSummaryResponse;
+  streak: StreakSummaryResponse;
+  createdExpense: ExpenseResponse | null;
+  latencyMs: Record<string, number> | null;
 }

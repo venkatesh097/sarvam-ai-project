@@ -34,9 +34,10 @@ public class ExpenseController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "userId", defaultValue = BudgetSeeder.DEMO_USER_ID) String userId,
             @RequestParam(value = "language", defaultValue = "en-IN") String language,
-            @RequestParam(value = "languageCode", defaultValue = ExpenseService.DEFAULT_ROAST_LANGUAGE) String languageCode
+            @RequestParam(value = "languageCode", defaultValue = ExpenseService.DEFAULT_ROAST_LANGUAGE) String languageCode,
+            @RequestParam(value = "persona", defaultValue = ExpenseService.DEFAULT_PERSONA) String persona
     ) {
-        ReceiptUploadResponse response = expenseService.ingestReceipt(file, userId, language, languageCode);
+        ReceiptUploadResponse response = expenseService.ingestReceipt(file, userId, language, languageCode, persona);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -44,9 +45,10 @@ public class ExpenseController {
     public ResponseEntity<VoiceUploadResponse> uploadVoice(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "userId", defaultValue = BudgetSeeder.DEMO_USER_ID) String userId,
-            @RequestParam(value = "languageCode", defaultValue = ExpenseService.DEFAULT_ROAST_LANGUAGE) String languageCode
+            @RequestParam(value = "languageCode", defaultValue = ExpenseService.DEFAULT_ROAST_LANGUAGE) String languageCode,
+            @RequestParam(value = "persona", defaultValue = ExpenseService.DEFAULT_PERSONA) String persona
     ) {
-        VoiceUploadResponse response = expenseService.ingestVoice(file, userId, languageCode);
+        VoiceUploadResponse response = expenseService.ingestVoice(file, userId, languageCode, persona);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

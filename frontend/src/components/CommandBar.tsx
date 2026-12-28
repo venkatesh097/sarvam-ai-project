@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Edit3, Globe2, Loader2, Shield, X } from "lucide-react";
 import type { TranslationKeys } from "../i18n/translations";
-import type { BudgetSummaryResponse, LanguageOption } from "../types/api";
+import type { BudgetSummaryResponse, LanguageOption, PersonaId } from "../types/api";
 import { formatInr } from "../utils/audio";
 
 interface CommandBarProps {
@@ -9,6 +9,8 @@ interface CommandBarProps {
   languages: LanguageOption[];
   selectedLanguage: string;
   onLanguageChange: (code: string) => void;
+  selectedPersona: PersonaId;
+  onPersonaChange: (persona: PersonaId) => void;
   budget: BudgetSummaryResponse | null;
   onUpdateBudget: (newLimitInr: number) => Promise<boolean>;
   budgetSaving: boolean;
@@ -19,10 +21,17 @@ export function CommandBar({
   languages,
   selectedLanguage,
   onLanguageChange,
+  selectedPersona,
+  onPersonaChange,
   budget,
   onUpdateBudget,
   budgetSaving,
 }: CommandBarProps) {
+  const personaOptions: { id: PersonaId; label: string }[] = [
+    { id: "strict_ca", label: t.personaStrictCa },
+    { id: "indian_parent", label: t.personaIndianParent },
+    { id: "sarcastic_friend", label: t.personaSarcasticFriend },
+  ];
   const [editingBudget, setEditingBudget] = useState(false);
   const [draftLimit, setDraftLimit] = useState("500");
 
@@ -92,6 +101,32 @@ export function CommandBar({
               ))}
             </select>
           </label>
+
+          {/* 3-Persona Pill Switcher */}
+          <div
+            role="group"
+            aria-label={t.personaSelectorAria}
+            className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-white/10 bg-black/45 p-1"
+          >
+            {personaOptions.map((option) => {
+              const active = selectedPersona === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => onPersonaChange(option.id)}
+                  aria-pressed={active}
+                  className={`indic-text rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all duration-200 ${
+                    active
+                      ? "bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-400/40 shadow-[0_0_16px_-6px_rgba(16,185,129,0.75)]"
+                      : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
 
           {/* Inline Daily Budget Cap Editor */}
           {editingBudget ? (

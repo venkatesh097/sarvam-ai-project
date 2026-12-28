@@ -81,6 +81,7 @@ class EvaluateAndRoastRequest(BaseModel):
     daily_budget_inr: float = Field(..., ge=0)
     spent_today_inr: float = Field(..., ge=0)
     language_code: str = "hi-IN"
+    persona: str = "strict_ca"
 
 
 class RoastLatencyMs(BaseModel):
@@ -97,3 +98,63 @@ class EvaluateAndRoastResponse(BaseModel):
     roast_text: str
     audio_base64: str
     latency_ms: RoastLatencyMs
+
+
+AssistantIntent = Literal["log_expense", "ask_ledger", "judge_impulse", "update_budget"]
+
+
+class AssistantExtractedFields(BaseModel):
+    merchant: str | None = None
+    amount_inr: float | None = None
+    item_cost_inr: float | None = None
+    new_daily_limit_inr: float | None = None
+    split_note: str | None = None
+
+
+class AssistantRouteLatencyMs(BaseModel):
+    stt_ms: int
+    prism_ms: int
+    extract_ms: int
+    total_ms: int
+
+
+class AssistantTranscribeAndRouteResponse(BaseModel):
+    transcript: str
+    detected_language_code: str | None = None
+    effective_language_code: str
+    intent: AssistantIntent
+    intent_confidence: float
+    extracted: AssistantExtractedFields
+    latency_ms: AssistantRouteLatencyMs
+
+
+class AssistantRespondRequest(BaseModel):
+    intent: AssistantIntent
+    transcript: str = Field(..., min_length=1, max_length=500)
+    language_code: str = "hi-IN"
+    persona: str = "strict_ca"
+    daily_budget_inr: float = Field(..., ge=0)
+    spent_today_inr: float = Field(..., ge=0)
+    remaining_budget_inr: float
+    impulse_spent_today_inr: float = Field(default=0.0, ge=0)
+    expense_count_today: int = Field(default=0, ge=0)
+    streak_days: int = Field(default=0, ge=0)
+    item_cost_inr: float | None = Field(default=None, ge=0)
+    merchant: str | None = None
+
+
+class AssistantRespondLatencyMs(BaseModel):
+    prism_ms: int
+    chat_ms: int
+    tts_ms: int
+    total_ms: int
+
+
+class AssistantRespondResponse(BaseModel):
+    reply_text: str
+    audio_base64: str
+    language_code: str
+    persona: str
+    verdict: Literal["approved", "denied"] | None = None
+    copium_score: float | None = None
+    latency_ms: AssistantRespondLatencyMs

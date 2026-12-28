@@ -38,6 +38,22 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             @Param("endOfDay") Instant endOfDay
     );
 
+    @Query("""
+            SELECT COALESCE(SUM(e.amountInr), 0)
+            FROM Expense e
+            WHERE e.userId = :userId
+              AND LOWER(COALESCE(e.category, '')) = 'impulse'
+              AND e.createdAt >= :startOfDay
+              AND e.createdAt < :endOfDay
+            """)
+    BigDecimal sumImpulseAmountByUserIdAndCreatedAtBetween(
+            @Param("userId") String userId,
+            @Param("startOfDay") Instant startOfDay,
+            @Param("endOfDay") Instant endOfDay
+    );
+
+    long countByUserIdAndCreatedAtBetween(String userId, Instant startOfDay, Instant endOfDay);
+
     @Query(value = """
             SELECT CAST(e.created_at AT TIME ZONE 'Asia/Kolkata' AS DATE) AS istDate,
                    COALESCE(SUM(e.amount_inr), 0) AS totalSpent

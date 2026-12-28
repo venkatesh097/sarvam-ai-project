@@ -90,6 +90,15 @@ _NORMALIZED_LOOKUP: dict[str, LanguageConfig] = {
 }
 
 
+def resolve_supported_language_code(language_code: str | None) -> str | None:
+    """Return canonical BCP-47 code if supported, else None."""
+    if not language_code:
+        return None
+    normalized = language_code.strip().replace("_", "-").lower()
+    cfg = _NORMALIZED_LOOKUP.get(normalized)
+    return cfg.code if cfg else None
+
+
 def get_language_config(language_code: str | None) -> LanguageConfig:
     """Return language config for a BCP-47 code, defaulting safely to hi-IN."""
     if not language_code:

@@ -45,6 +45,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 @Slf4j
@@ -55,10 +56,14 @@ public class ExpenseService {
     public static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
     public static final String DEFAULT_ROAST_LANGUAGE = "hi-IN";
     public static final String DEFAULT_OCR_LANGUAGE = "en-IN";
+    public static final String DEFAULT_PERSONA = "strict_ca";
 
     private static final HexFormat HEX_FORMAT = HexFormat.of();
     private static final String UNKNOWN_MERCHANT = "Unknown Merchant";
     private static final Pattern USER_ID_PATTERN = Pattern.compile("^[a-zA-Z0-9_-]{1,64}$");
+    private static final Set<String> SUPPORTED_PERSONAS = Set.of(
+            "strict_ca", "indian_parent", "sarcastic_friend"
+    );
     private static final Map<String, String> SUPPORTED_LANGUAGES = Map.ofEntries(
             Map.entry("hi-in", "hi-IN"),
             Map.entry("ta-in", "ta-IN"),
@@ -83,6 +88,16 @@ public class ExpenseService {
             String ocrLanguage,
             String languageCode
     ) {
+        return ingestReceipt(file, userId, ocrLanguage, languageCode, DEFAULT_PERSONA);
+    }
+
+    public ReceiptUploadResponse ingestReceipt(
+            MultipartFile file,
+            String userId,
+            String ocrLanguage,
+            String languageCode,
+            String persona
+    ) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded receipt file must not be empty.");
         }
@@ -90,6 +105,7 @@ public class ExpenseService {
         String normalizedUserId = normalizeUserId(userId);
         String normalizedOcrLanguage = normalizeLanguageCode(ocrLanguage, DEFAULT_OCR_LANGUAGE, "language");
         String normalizedLanguageCode = normalizeLanguageCode(languageCode, DEFAULT_ROAST_LANGUAGE, "languageCode");
+        String normalizedPersona = normalizePersona(persona);
         byte[] fileBytes = readBytes(file);
         String imageSha256 = sha256Hex(fileBytes);
 
@@ -130,7 +146,7 @@ public class ExpenseService {
         }
 
         BudgetSummaryResponse budgetSummary = buildBudgetSummary(normalizedUserId);
-        EnforcementOutcome outcome = applyEnforcement(saved, budgetSummary, normalizedLanguageCode);
+        EnforcementOutcome outcome = applyEnforcement(saved, budgetSummary, normalizedLanguageCode, normalizedPersona);
         AiExtractionSummary aiSummary = new AiExtractionSummary(
                 parsed.minConfidence(),
                 parsed.needsReview(),
@@ -146,12 +162,22 @@ public class ExpenseService {
     }
 
     public VoiceUploadResponse ingestVoice(MultipartFile file, String userId, String languageCode) {
+        return ingestVoice(file, userId, languageCode, DEFAULT_PERSONA);
+    }
+
+    public VoiceUploadResponse ingestVoice(
+            MultipartFile file,
+            String userId,
+            String languageCode,
+            String persona
+    ) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded voice file must not be empty.");
         }
 
         String normalizedUserId = normalizeUserId(userId);
         String normalizedLanguageCode = normalizeLanguageCode(languageCode, DEFAULT_ROAST_LANGUAGE, "languageCode");
+        String normalizedPersona = normalizePersona(persona);
 
         // Voice expenses skip SHA-256 image deduplication and store imageSha256 = null.
         ParseVoiceResponse parsed = aiClientService.parseVoice(file);
@@ -171,7 +197,7 @@ public class ExpenseService {
 
         Expense saved = expenseRepository.save(expense);
         BudgetSummaryResponse budgetSummary = buildBudgetSummary(normalizedUserId);
-        EnforcementOutcome outcome = applyEnforcement(saved, budgetSummary, normalizedLanguageCode);
+        EnforcementOutcome outcome = applyEnforcement(saved, budgetSummary, normalizedLanguageCode, normalizedPersona);
         VoiceExtractionSummary aiSummary = new VoiceExtractionSummary(
                 parsed.transcript(),
                 parsed.needsReview(),
@@ -305,10 +331,51 @@ public class ExpenseService {
         return buildBudgetSummary(normalizedUserId);
     }
 
+    public Expense saveAssistantVoiceExpense(
+            String userId,
+            String transcript,
+            String merchant,
+            BigDecimal amountInr,
+            String splitNote,
+            String languageCode
+    ) {
+        String label = blankToNull(merchant);
+        String cleanSplit = blankToNull(splitNote);
+        if (cleanSplit != null) {
+            if (label == null) {
+                label = "Expense (" + cleanSplit + ")";
+            } else if (!label.toLowerCase(Locale.ROOT).contains("split")) {
+                label = label + " (" + cleanSplit + ")";
+            }
+        }
+        Expense expense = Expense.builder()
+                .userId(userId)
+                .sourceType(ExpenseSourceType.VOICE)
+                .transcript(blankToNull(transcript))
+                .merchant(label)
+                .amountInr(scaleAmount(amountInr))
+                .expenseDate(LocalDate.now(IST_ZONE))
+                .paymentMode("unknown")
+                .imageSha256(null)
+                .languageCode(languageCode)
+                .status(amountInr != null && amountInr.compareTo(BigDecimal.ZERO) > 0
+                        ? ExpenseStatus.CONFIRMED
+                        : ExpenseStatus.PENDING_CONFIRMATION)
+                .build();
+        return expenseRepository.save(expense);
+    }
+
+    public Expense attachAssistantReply(Expense expense, String replyText, String languageCode) {
+        expense.setRoastText(blankToNull(replyText));
+        expense.setLanguageCode(languageCode);
+        return expenseRepository.save(expense);
+    }
+
     private EnforcementOutcome applyEnforcement(
             Expense saved,
             BudgetSummaryResponse budgetSummary,
-            String languageCode
+            String languageCode,
+            String persona
     ) {
         BigDecimal amount = saved.getAmountInr();
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
@@ -325,7 +392,8 @@ public class ExpenseService {
                 amount,
                 budgetSummary.dailyLimitInr(),
                 budgetSummary.spentTodayInr(),
-                languageCode
+                languageCode,
+                normalizePersona(persona)
         );
 
         try {
@@ -348,7 +416,7 @@ public class ExpenseService {
         }
     }
 
-    private BudgetSummaryResponse buildBudgetSummary(String userId) {
+    public BudgetSummaryResponse buildBudgetSummary(String userId) {
         LocalDate todayIst = LocalDate.now(IST_ZONE);
         Instant startOfDay = todayIst.atStartOfDay(IST_ZONE).toInstant();
         Instant endOfDay = todayIst.plusDays(1).atStartOfDay(IST_ZONE).toInstant();
@@ -369,7 +437,7 @@ public class ExpenseService {
         return new BudgetSummaryResponse(userId, dailyLimit, spentToday, remaining, todayIst);
     }
 
-    private StreakSummaryResponse buildStreakSummary(String userId, BudgetSummaryResponse budgetSummary) {
+    public StreakSummaryResponse buildStreakSummary(String userId, BudgetSummaryResponse budgetSummary) {
         BigDecimal dailyLimit = budgetSummary.dailyLimitInr();
         BigDecimal spentToday = budgetSummary.spentTodayInr();
         LocalDate todayIst = budgetSummary.asOfDate();
@@ -418,7 +486,7 @@ public class ExpenseService {
         );
     }
 
-    private String normalizeUserId(String userId) {
+    public String normalizeUserId(String userId) {
         if (userId == null || userId.isBlank()) {
             return BudgetSeeder.DEMO_USER_ID;
         }
@@ -431,7 +499,15 @@ public class ExpenseService {
         return trimmed;
     }
 
-    private String normalizeLanguageCode(String languageCode, String defaultCode, String paramName) {
+    public String normalizePersona(String persona) {
+        if (persona == null || persona.isBlank()) {
+            return DEFAULT_PERSONA;
+        }
+        String normalized = persona.trim().toLowerCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        return SUPPORTED_PERSONAS.contains(normalized) ? normalized : DEFAULT_PERSONA;
+    }
+
+    public String normalizeLanguageCode(String languageCode, String defaultCode, String paramName) {
         if (languageCode == null || languageCode.isBlank()) {
             return defaultCode;
         }

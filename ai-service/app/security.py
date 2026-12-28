@@ -20,6 +20,7 @@ UNTRUSTED_DATA_INSTRUCTION = (
 # Remove ASCII control characters (C0 + DEL); whitespace controls are normalized separately.
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _WHITESPACE_RE = re.compile(r"[\r\n\t ]+")
+_EXPENSE_DATA_TAG_RE = re.compile(r"</?\s*expense_data\s*>", re.IGNORECASE)
 
 
 class PayloadTooLargeError(ValueError):
@@ -106,3 +107,11 @@ def sanitize_untrusted_text(value: str | None, max_len: int) -> str:
 def wrap_expense_data(content: str) -> str:
     """Enclose sanitized untrusted content in explicit <expense_data> delimiters."""
     return f"<expense_data>\n{content}\n</expense_data>"
+
+
+def strip_expense_data_tags(text: str | None) -> str:
+    """Remove any leaked <expense_data> or </expense_data> XML wrapper tags from model output."""
+    if not text:
+        return ""
+    cleaned = _EXPENSE_DATA_TAG_RE.sub("", text)
+    return " ".join(cleaned.split()).strip()

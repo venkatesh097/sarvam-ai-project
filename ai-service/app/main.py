@@ -7,11 +7,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sarvamai.core.api_error import ApiError
 
+from app.assistant_service import (
+    MAX_TEXT_OVERRIDE_CHARS,
+    respond_assistant,
+    transcribe_and_route,
+)
 from app.config import Settings, get_settings
 from app.doc_ai_service import DocAiJobError, extract_receipt
 from app.languages import DEFAULT_LANGUAGE_CODE, list_languages
 from app.roast_service import evaluate_and_roast
 from app.schemas import (
+    AssistantRespondRequest,
+    AssistantRespondResponse,
+    AssistantTranscribeAndRouteResponse,
     EvaluateAndRoastRequest,
     EvaluateAndRoastResponse,
     HealthResponse,
@@ -174,6 +182,7 @@ async def evaluate_and_roast_endpoint(
             daily_budget_inr=payload.daily_budget_inr,
             spent_today_inr=payload.spent_today_inr,
             language_code=payload.language_code,
+            persona=payload.persona,
             settings=settings,
         )
     except ApiError as exc:
@@ -188,3 +197,113 @@ async def evaluate_and_roast_endpoint(
         raise HTTPException(status_code=500, detail="Internal server error.")
 
     return EvaluateAndRoastResponse(**result)
+
+
+@app.post(
+    "/ai/assistant/transcribe-and-route",
+    response_model=AssistantTranscribeAndRouteResponse,
+    dependencies=[Depends(require_internal_api_key)],
+)
+async def assistant_transcribe_and_route(
+    file: UploadFile | None = File(default=None),
+    text_override: str | None = Form(default=None),
+    language_code: str = Form("hi-IN"),
+    auto_detect_language: bool = Form(False),
+) -> AssistantTranscribeAndRouteResponse:
+    settings = _require_api_key()
+
+    audio_bytes: bytes | None = None
+    filename: str | None = None
+    content_type: str | None = None
+    clean_override: str | None = None
+
+    if file is not None and (file.filename or file.content_type):
+        filename = file.filename or "assistant.wav"
+        raw_bytes = await file.read(MAX_VOICE_BYTES + 1)
+        if raw_bytes:
+            try:
+                content_type = validate_audio_payload(raw_bytes, filename=filename)
+            except PayloadTooLargeError as exc:
+                raise HTTPException(status_code=413, detail=str(exc)) from exc
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+            audio_bytes = raw_bytes
+
+    if audio_bytes is None:
+        if text_override is None or not text_override.strip():
+            raise HTTPException(
+                status_code=400,
+                detail="Provide either a valid audio file or non-empty text_override.",
+            )
+        if len(text_override.strip()) > MAX_TEXT_OVERRIDE_CHARS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"text_override must not exceed {MAX_TEXT_OVERRIDE_CHARS} characters.",
+            )
+        clean_override = text_override.strip()
+
+    try:
+        result = await transcribe_and_route(
+            audio_bytes=audio_bytes,
+            filename=filename,
+            content_type=content_type,
+            text_override=clean_override,
+            language_code=language_code,
+            auto_detect_language=auto_detect_language,
+            settings=settings,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ApiError as exc:
+        logger.warning(
+            "Sarvam API error in assistant/transcribe-and-route (status=%s): %s",
+            exc.status_code,
+            exc.body,
+        )
+        raise HTTPException(status_code=502, detail="Upstream AI service request failed.")
+    except Exception:
+        logger.exception("Unexpected error in assistant/transcribe-and-route")
+        raise HTTPException(status_code=500, detail="Internal server error.")
+
+    return AssistantTranscribeAndRouteResponse(**result)
+
+
+@app.post(
+    "/ai/assistant/respond",
+    response_model=AssistantRespondResponse,
+    dependencies=[Depends(require_internal_api_key)],
+)
+async def assistant_respond(
+    payload: AssistantRespondRequest,
+) -> AssistantRespondResponse:
+    settings = _require_api_key()
+    try:
+        result = await respond_assistant(
+            intent=payload.intent,
+            transcript=payload.transcript,
+            language_code=payload.language_code,
+            persona=payload.persona,
+            daily_budget_inr=payload.daily_budget_inr,
+            spent_today_inr=payload.spent_today_inr,
+            remaining_budget_inr=payload.remaining_budget_inr,
+            impulse_spent_today_inr=payload.impulse_spent_today_inr,
+            expense_count_today=payload.expense_count_today,
+            streak_days=payload.streak_days,
+            item_cost_inr=payload.item_cost_inr,
+            merchant=payload.merchant,
+            settings=settings,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ApiError as exc:
+        logger.warning(
+            "Sarvam API error in assistant/respond (status=%s): %s",
+            exc.status_code,
+            exc.body,
+        )
+        raise HTTPException(status_code=502, detail="Upstream AI service request failed.")
+    except Exception:
+        logger.exception("Unexpected error in assistant/respond")
+        raise HTTPException(status_code=500, detail="Internal server error.")
+
+    return AssistantRespondResponse(**result)

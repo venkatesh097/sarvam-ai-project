@@ -147,6 +147,29 @@ export interface TranslationKeys {
   fileTooLargeError: string;
   genericError: string;
 
+  // Personas & Multilingual Voice Assistant
+  personaSelectorAria: string;
+  personaStrictCa: string;
+  personaIndianParent: string;
+  personaSarcasticFriend: string;
+  assistantTitle: string;
+  assistantSubtitle: string;
+  autoDetectLabel: string;
+  detectedLanguageBadge: string;
+  demoCourtBtn: string;
+  demoAskLedgerBtn: string;
+  assistantInputPlaceholder: string;
+  assistantSendBtn: string;
+  assistantProcessing: string;
+  intentExpenseLogged: string;
+  intentLedgerAnswer: string;
+  intentImpulseCourt: string;
+  intentBudgetUpdated: string;
+  courtVerdictLabel: string;
+  verdictApproved: string;
+  verdictDenied: string;
+  copiumScoreLabel: string;
+
   // Footer
   footerText: string;
 }
@@ -276,6 +299,28 @@ const enIN: TranslationKeys = {
   fileTooLargeError: "Uploaded file is too large (max 10 MB receipt / 5 MB voice).",
   genericError: "Something went wrong. Please try again.",
 
+  personaSelectorAria: "Select enforcer persona",
+  personaStrictCa: "Strict CA",
+  personaIndianParent: "Indian Parent",
+  personaSarcasticFriend: "Sarcastic Friend",
+  assistantTitle: "Multilingual Voice Assistant",
+  assistantSubtitle: "Log expenses, ask your ledger, plead an impulse buy, or change your daily budget in 11 languages.",
+  autoDetectLabel: "Auto-Detect Spoken Language",
+  detectedLanguageBadge: "Detected: {language} ({code})",
+  demoCourtBtn: "⚖️ Demo: Plead Impulse (₹6,000 Keyboard)",
+  demoAskLedgerBtn: "📊 Demo: Ask My Ledger",
+  assistantInputPlaceholder: "Speak or type (e.g. \"Spent 250 on Swiggy\", \"How much left today?\", \"Set budget 800\")…",
+  assistantSendBtn: "Ask",
+  assistantProcessing: "Routing intent with Prism, querying live ledger & speaking via Bulbul v4…",
+  intentExpenseLogged: "Expense Logged",
+  intentLedgerAnswer: "Ledger Answer",
+  intentImpulseCourt: "Impulse Court",
+  intentBudgetUpdated: "Budget Updated",
+  courtVerdictLabel: "Court Verdict",
+  verdictApproved: "APPROVED",
+  verdictDenied: "DENIED",
+  copiumScoreLabel: "Copium Score",
+
   footerText: "Sarvam AI Year-End Hackathon • Save More Money • Powered by Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -403,6 +448,28 @@ const hiIN: TranslationKeys = {
   networkError: "सर्वर से संपर्क नहीं हो सका। कृपया कनेक्शन जाँचें।",
   fileTooLargeError: "फ़ाइल बहुत बड़ी है (अधिकतम 10 MB रसीद / 5 MB वॉइस)।",
   genericError: "कुछ गड़बड़ हो गई। कृपया दोबारा कोशिश करें।",
+
+  personaSelectorAria: "व्यक्तित्व चुनें",
+  personaStrictCa: "सख्त CA",
+  personaIndianParent: "भारतीय माता-पिता",
+  personaSarcasticFriend: "ताना मारने वाला दोस्त",
+  assistantTitle: "बहुभाषी वॉइस असिस्टेंट",
+  assistantSubtitle: "11 भाषाओं में खर्च दर्ज करें, आज का हिसाब पूछें, इम्पल्स खरीदारी की अपील करें या दैनिक बजट बदलें।",
+  autoDetectLabel: "बोली गई भाषा अपने आप पहचानें",
+  detectedLanguageBadge: "पहचानी गई भाषा: {language} ({code})",
+  demoCourtBtn: "⚖️ डेमो: इम्पल्स अपील (₹6,000 कीबोर्ड)",
+  demoAskLedgerBtn: "📊 डेमो: मेरा हिसाब पूछें",
+  assistantInputPlaceholder: "बोलें या लिखें (जैसे \"Swiggy पर 250 खर्च किए\", \"आज कितना बचा है?\", \"बजट 800 करो\")…",
+  assistantSendBtn: "पूछें",
+  assistantProcessing: "Prism से इरादा समझा जा रहा है, लाइव लेजर जाँचकर Bulbul v4 बोल रहा है…",
+  intentExpenseLogged: "खर्च दर्ज हुआ",
+  intentLedgerAnswer: "हिसाब जवाब",
+  intentImpulseCourt: "इम्पल्स कोर्ट",
+  intentBudgetUpdated: "बजट अपडेट हुआ",
+  courtVerdictLabel: "कोर्ट का फैसला",
+  verdictApproved: "मंज़ूर",
+  verdictDenied: "नामंज़ूर",
+  copiumScoreLabel: "बहाना स्कोर (Copium)",
 
   footerText: "Sarvam AI ईयर-एंड हैकाथॉन • पैसे बचाएँ • Document AI, Saaras v4, Prism, 105B और Bulbul v4 Flash द्वारा संचालित",
 };
@@ -532,6 +599,28 @@ const taIN: TranslationKeys = {
   fileTooLargeError: "கோப்பு மிகப் பெரியது (ரசீது 10 MB / குரல் 5 MB).",
   genericError: "ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயலவும்.",
 
+  personaSelectorAria: "கண்டிப்பு பாத்திரத்தைத் தேர்ந்தெடு",
+  personaStrictCa: "கண்டிப்பான CA",
+  personaIndianParent: "இந்திய பெற்றோர்",
+  personaSarcasticFriend: "கிண்டல் நண்பன்",
+  assistantTitle: "பன்மொழி குரல் உதவியாளர்",
+  assistantSubtitle: "11 மொழிகளில் செலவைப் பதிவு செய்ய, கணக்கைக் கேட்க, அவசரக் கொள்முதல் அனுமதி பெற அல்லது பட்ஜெட்டை மாற்றலாம்.",
+  autoDetectLabel: "பேசும் மொழியை தானாகக் கண்டறி",
+  detectedLanguageBadge: "கண்டறியப்பட்டது: {language} ({code})",
+  demoCourtBtn: "⚖️ டெமோ: அவசரக் கொள்முதல் (₹6,000 கீபோர்டு)",
+  demoAskLedgerBtn: "📊 டெமோ: என் கணக்கைக் கேள்",
+  assistantInputPlaceholder: "பேசவும் அல்லது தட்டச்சு செய்யவும் (எ.கா. \"Swiggy 250\", \"இன்று எவ்வளவு மீதம்?\", \"பட்ஜெட் 800\")…",
+  assistantSendBtn: "கேள்",
+  assistantProcessing: "Prism மூலம் நோக்கத்தைக் கண்டறிந்து Bulbul v4-இல் பதில் உருவாக்குகிறது…",
+  intentExpenseLogged: "செலவு பதிவானது",
+  intentLedgerAnswer: "கணக்குப் பதில்",
+  intentImpulseCourt: "அவசரச் செலவு நீதிமன்றம்",
+  intentBudgetUpdated: "பட்ஜெட் புதுப்பிக்கப்பட்டது",
+  courtVerdictLabel: "நீதிமன்றத் தீர்ப்பு",
+  verdictApproved: "அனுமதி",
+  verdictDenied: "நிராகரிப்பு",
+  copiumScoreLabel: "சாக்கு மதிப்பெண் (Copium)",
+
   footerText: "Sarvam AI ஹேக்கத்தான் • பணத்தைச் சேமியுங்கள் • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -659,6 +748,28 @@ const teIN: TranslationKeys = {
   networkError: "సర్వర్‌ను చేరుకోలేకపోయాము. కనెక్షన్‌ను తనిఖీ చేయండి.",
   fileTooLargeError: "ఫైల్ చాలా పెద్దది (రసీదు 10 MB / వాయిస్ 5 MB).",
   genericError: "ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.",
+
+  personaSelectorAria: "వ్యక్తిత్వాన్ని ఎంచుకోండి",
+  personaStrictCa: "కఠినమైన CA",
+  personaIndianParent: "భారతీయ తల్లిదండ్రులు",
+  personaSarcasticFriend: "వ్యంగ్య స్నేహితుడు",
+  assistantTitle: "బహుభాషా వాయిస్ అసిస్టెంట్",
+  assistantSubtitle: "11 భాషల్లో ఖర్చులు నమోదు చేయండి, లెడ్జర్ అడగండి, అనవసర కొనుగోలు అనుమతి కోరండి లేదా బడ్జెట్ మార్చండి.",
+  autoDetectLabel: "మాట్లాడే భాషను ఆటో-డిటెక్ట్ చేయండి",
+  detectedLanguageBadge: "గుర్తించబడింది: {language} ({code})",
+  demoCourtBtn: "⚖️ డెమో: ఇంపల్స్ అప్పీల్ (₹6,000 కీబోర్డ్)",
+  demoAskLedgerBtn: "📊 డెమో: నా లెడ్జర్ అడుగు",
+  assistantInputPlaceholder: "మాట్లాడండి లేదా టైప్ చేయండి (ఉదా. \"Swiggy 250\", \"ఈరోజు ఎంత మిగిలింది?\", \"బడ్జెట్ 800\")…",
+  assistantSendBtn: "అడుగు",
+  assistantProcessing: "Prism తో ఉద్దేశ్యం గుర్తించి Bulbul v4 ద్వారా సమాధానం సిద్ధమవుతోంది…",
+  intentExpenseLogged: "ఖర్చు నమోదైంది",
+  intentLedgerAnswer: "లెడ్జర్ సమాధానం",
+  intentImpulseCourt: "ఇంపల్స్ కోర్ట్",
+  intentBudgetUpdated: "బడ్జెట్ అప్‌డేట్ అయింది",
+  courtVerdictLabel: "కోర్ట్ తీర్పు",
+  verdictApproved: "ఆమోదం",
+  verdictDenied: "తిరస్కరణ",
+  copiumScoreLabel: "సాకుల స్కోర్ (Copium)",
 
   footerText: "Sarvam AI హ్యాకథాన్ • డబ్బు ఆదా చేయండి • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -788,6 +899,28 @@ const knIN: TranslationKeys = {
   fileTooLargeError: "ಫೈಲ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ (ರಸೀದಿ 10 MB / ಧ್ವನಿ 5 MB).",
   genericError: "ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
 
+  personaSelectorAria: "ವ್ಯಕ್ತಿತ್ವ ಆಯ್ಕೆಮಾಡಿ",
+  personaStrictCa: "ಕಟ್ಟುನಿಟ್ಟಿನ CA",
+  personaIndianParent: "ಭಾರತೀಯ ಪೋಷಕರು",
+  personaSarcasticFriend: "ವ್ಯಂಗ್ಯ ಗೆಳೆಯ",
+  assistantTitle: "ಬಹುಭಾಷಾ ಧ್ವನಿ ಸಹಾಯಕ",
+  assistantSubtitle: "11 ಭಾಷೆಗಳಲ್ಲಿ ವೆಚ್ಚ ದಾಖಲಿಸಿ, ಲೆಕ್ಕ ಕೇಳಿ, ಅನಗತ್ಯ ಖರೀದಿ ಅನುಮತಿ ಕೋರಿ ಅಥವಾ ದೈನಂದಿನ ಬಜೆಟ್ ಬದಲಾಯಿಸಿ.",
+  autoDetectLabel: "ಮಾತನಾಡುವ ಭಾಷೆಯನ್ನು ಸ್ವಯಂ ಪತ್ತೆಹಚ್ಚಿ",
+  detectedLanguageBadge: "ಪತ್ತೆಯಾಗಿದೆ: {language} ({code})",
+  demoCourtBtn: "⚖️ ಡೆಮೊ: ಇಂಪಲ್ಸ್ ಮನವಿ (₹6,000 ಕೀಬೋರ್ಡ್)",
+  demoAskLedgerBtn: "📊 ಡೆಮೊ: ನನ್ನ ಲೆಕ್ಕ ಕೇಳಿ",
+  assistantInputPlaceholder: "ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ (ಉದಾ. \"Swiggy 250\", \"ಇಂದು ಎಷ್ಟು ಬಾಕಿ?\", \"ಬಜೆಟ್ 800\")…",
+  assistantSendBtn: "ಕೇಳಿ",
+  assistantProcessing: "Prism ಮೂಲಕ ಉದ್ದೇಶ ಪತ್ತೆಹಚ್ಚಿ Bulbul v4 ನಲ್ಲಿ ಉತ್ತರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…",
+  intentExpenseLogged: "ವೆಚ್ಚ ದಾಖಲಾಗಿದೆ",
+  intentLedgerAnswer: "ಲೆಕ್ಕದ ಉತ್ತರ",
+  intentImpulseCourt: "ಇಂಪಲ್ಸ್ ಕೋರ್ಟ್",
+  intentBudgetUpdated: "ಬಜೆಟ್ ನವೀಕರಿಸಲಾಗಿದೆ",
+  courtVerdictLabel: "ಕೋರ್ಟ್ ತೀರ್ಪು",
+  verdictApproved: "ಅನುಮೋದನೆ",
+  verdictDenied: "ತಿರಸ್ಕಾರ",
+  copiumScoreLabel: "ನೆಪ ಸ್ಕೋರ್ (Copium)",
+
   footerText: "Sarvam AI ಹ್ಯಾಕಥಾನ್ • ಹಣ ಉಳಿಸಿ • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
 
@@ -915,6 +1048,28 @@ const mlIN: TranslationKeys = {
   networkError: "സെർവറുമായി ബന്ധപ്പെടാനായില്ല. കണക്ഷൻ പരിശോധിക്കുക.",
   fileTooLargeError: "ഫയൽ വളരെ വലുതാണ് (രസീത് 10 MB / ശബ്ദം 5 MB).",
   genericError: "എന്തോ പിശക് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.",
+
+  personaSelectorAria: "ശൈലി തിരഞ്ഞെടുക്കുക",
+  personaStrictCa: "കർക്കശനായ CA",
+  personaIndianParent: "ഇന്ത്യൻ മാതാപിതാക്കൾ",
+  personaSarcasticFriend: "കളിയാക്കുന്ന സുഹൃത്ത്",
+  assistantTitle: "ബഹുഭാഷാ വോയ്‌സ് അസിസ്റ്റന്റ്",
+  assistantSubtitle: "11 ഭാഷകളിൽ ചെലവുകൾ രേഖപ്പെടുത്താം, കണക്ക് ചോദിക്കാം, വാങ്ങൽ അനുമതി തേടാം അല്ലെങ്കിൽ ബജറ്റ് മാറ്റാം.",
+  autoDetectLabel: "സംസാരിക്കുന്ന ഭാഷ സ്വയം തിരിച്ചറിയുക",
+  detectedLanguageBadge: "തിരിച്ചറിഞ്ഞു: {language} ({code})",
+  demoCourtBtn: "⚖️ ഡെമോ: ഇംപൾസ് അപേക്ഷ (₹6,000 കീബോർഡ്)",
+  demoAskLedgerBtn: "📊 ഡെമോ: എന്റെ കണക്ക് ചോദിക്കുക",
+  assistantInputPlaceholder: "സംസാരിക്കുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക (ഉദാ. \"Swiggy 250\", \"ഇന്ന് എത്ര ബാക്കി?\")…",
+  assistantSendBtn: "ചോദിക്കുക",
+  assistantProcessing: "Prism വഴി ഉദ്ദേശ്യം കണ്ടെത്തി Bulbul v4 വഴി മറുപടി തയ്യാറാക്കുന്നു…",
+  intentExpenseLogged: "ചെലവ് രേഖപ്പെടുത്തി",
+  intentLedgerAnswer: "കണക്ക് മറുപടി",
+  intentImpulseCourt: "ഇംപൾസ് കോടതി",
+  intentBudgetUpdated: "ബജറ്റ് പുതുക്കി",
+  courtVerdictLabel: "കോടതി വിധി",
+  verdictApproved: "അംഗീകരിച്ചു",
+  verdictDenied: "നിരസിച്ചു",
+  copiumScoreLabel: "ഒഴികഴിവ് സ്കോർ (Copium)",
 
   footerText: "Sarvam AI ഹാക്കത്തോൺ • പണം ലാഭിക്കുക • Document AI, Saaras v4, Prism, 105B & Bulbul v4 Flash",
 };
@@ -1044,6 +1199,28 @@ const mrIN: TranslationKeys = {
   fileTooLargeError: "फाइल खूप मोठी आहे (पावती 10 MB / आवाज 5 MB).",
   genericError: "काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.",
 
+  personaSelectorAria: "व्यक्तिमत्त्व निवडा",
+  personaStrictCa: "कडक CA",
+  personaIndianParent: "भारतीय पालक",
+  personaSarcasticFriend: "टोमणे मारणारा मित्र",
+  assistantTitle: "बहुभाषिक व्हॉइस असिस्टंट",
+  assistantSubtitle: "11 भाषांमध्ये खर्च नोंदवा, आजचा हिशोब विचारा, खरेदीची परवानगी घ्या किंवा दैनंदिन बजेट बदला.",
+  autoDetectLabel: "बोललेली भाषा आपोआप ओळखा",
+  detectedLanguageBadge: "ओळखलेली भाषा: {language} ({code})",
+  demoCourtBtn: "⚖️ डेमो: इम्पल्स अर्ज (₹6,000 कीबोर्ड)",
+  demoAskLedgerBtn: "📊 डेमो: माझा हिशोब विचारा",
+  assistantInputPlaceholder: "बोला किंवा टाईप करा (उदा. \"Swiggy वर 250\", \"आज किती उरले?\", \"बजेट 800 करा\")…",
+  assistantSendBtn: "विचारा",
+  assistantProcessing: "Prism द्वारे हेतू ओळखून Bulbul v4 मध्ये उत्तर तयार होत आहे…",
+  intentExpenseLogged: "खर्च नोंदवला",
+  intentLedgerAnswer: "हिशोबाचे उत्तर",
+  intentImpulseCourt: "इम्पल्स कोर्ट",
+  intentBudgetUpdated: "बजेट अपडेट झाले",
+  courtVerdictLabel: "कोर्टाचा निकाल",
+  verdictApproved: "मंजूर",
+  verdictDenied: "नामंजूर",
+  copiumScoreLabel: "बहाणा स्कोर (Copium)",
+
   footerText: "Sarvam AI हॅकाथॉन • पैसे वाचवा • Document AI, Saaras v4, Prism, 105B आणि Bulbul v4 Flash",
 };
 
@@ -1171,6 +1348,28 @@ const bnIN: TranslationKeys = {
   networkError: "সার্ভারে পৌঁছানো যায়নি। সংযোগ পরীক্ষা করুন।",
   fileTooLargeError: "ফাইল খুব বড় (রসিদ 10 MB / ভয়েস 5 MB)।",
   genericError: "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+
+  personaSelectorAria: "ব্যক্তিত্ব নির্বাচন করুন",
+  personaStrictCa: "কড়া CA",
+  personaIndianParent: "ভারতীয় মা-বাবা",
+  personaSarcasticFriend: "রসিক বন্ধু",
+  assistantTitle: "বহুভাষিক ভয়েস অ্যাসিস্ট্যান্ট",
+  assistantSubtitle: "11টি ভাষায় খরচ লিখুন, আজকের হিসাব জানুন, কেনাকাটার অনুমতি নিন বা দৈনিক বাজেট বদলান।",
+  autoDetectLabel: "বলা ভাষা স্বয়ংক্রিয়ভাবে শনাক্ত করুন",
+  detectedLanguageBadge: "শনাক্ত ভাষা: {language} ({code})",
+  demoCourtBtn: "⚖️ ডেমো: ইম্পালস আবেদন (₹6,000 কিবোর্ড)",
+  demoAskLedgerBtn: "📊 ডেমো: আমার হিসাব দেখুন",
+  assistantInputPlaceholder: "বলুন বা টাইপ করুন (যেমন \"Swiggy তে 250\", \"আজ কত বাকি?\", \"বাজেট 800\")…",
+  assistantSendBtn: "জিজ্ঞাসা",
+  assistantProcessing: "Prism দিয়ে উদ্দেশ্য বুঝে Bulbul v4-এ উত্তর তৈরি হচ্ছে…",
+  intentExpenseLogged: "খরচ নথিভুক্ত",
+  intentLedgerAnswer: "হিসাবের উত্তর",
+  intentImpulseCourt: "ইম্পালস কোর্ট",
+  intentBudgetUpdated: "বাজেট আপডেট হয়েছে",
+  courtVerdictLabel: "আদালতের রায়",
+  verdictApproved: "অনুমোদিত",
+  verdictDenied: "প্রত্যাখ্যাত",
+  copiumScoreLabel: "অজুহাত স্কোর (Copium)",
 
   footerText: "Sarvam AI হ্যাকাথন • টাকা বাঁচান • Document AI, Saaras v4, Prism, 105B ও Bulbul v4 Flash",
 };
@@ -1300,6 +1499,28 @@ const guIN: TranslationKeys = {
   fileTooLargeError: "ફાઇલ બહુ મોટી છે (રસીદ 10 MB / વૉઇસ 5 MB).",
   genericError: "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
 
+  personaSelectorAria: "વ્યક્તિત્વ પસંદ કરો",
+  personaStrictCa: "કડક CA",
+  personaIndianParent: "ભારતીય માતા-પિતા",
+  personaSarcasticFriend: "કટાક્ષી મિત્ર",
+  assistantTitle: "બહુભાષી વૉઇસ આસિસ્ટન્ટ",
+  assistantSubtitle: "11 ભાષામાં ખર્ચ નોંધો, આજનો હિસાબ પૂછો, ખરીદીની મંજૂરી માગો અથવા દૈનિક બજેટ બદલો.",
+  autoDetectLabel: "બોલાતી ભાષા આપમેળે ઓળખો",
+  detectedLanguageBadge: "ઓળખાયેલ ભાષા: {language} ({code})",
+  demoCourtBtn: "⚖️ ડેમો: ઇમ્પલ્સ અપીલ (₹6,000 કીબોર્ડ)",
+  demoAskLedgerBtn: "📊 ડેમો: મારો હિસાબ પૂછો",
+  assistantInputPlaceholder: "બોલો અથવા ટાઇપ કરો (જેમ કે \"Swiggy 250\", \"આજે કેટલું બાકી?\", \"બજેટ 800\")…",
+  assistantSendBtn: "પૂછો",
+  assistantProcessing: "Prism થી ઇરાદો ઓળખી Bulbul v4 માં જવાબ તૈયાર થઈ રહ્યો છે…",
+  intentExpenseLogged: "ખર્ચ નોંધાયો",
+  intentLedgerAnswer: "હિસાબનો જવાબ",
+  intentImpulseCourt: "ઇમ્પલ્સ કોર્ટ",
+  intentBudgetUpdated: "બજેટ અપડેટ થયું",
+  courtVerdictLabel: "કોર્ટનો ચુકાદો",
+  verdictApproved: "મંજૂર",
+  verdictDenied: "નામંજૂર",
+  copiumScoreLabel: "બહાના સ્કોર (Copium)",
+
   footerText: "Sarvam AI હેકાથોન • પૈસા બચાવો • Document AI, Saaras v4, Prism, 105B અને Bulbul v4 Flash",
 };
 
@@ -1428,6 +1649,28 @@ const paIN: TranslationKeys = {
   fileTooLargeError: "ਫਾਈਲ ਬਹੁਤ ਵੱਡੀ ਹੈ (ਰਸੀਦ 10 MB / ਵੌਇਸ 5 MB)।",
   genericError: "ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
 
+  personaSelectorAria: "ਅੰਦਾਜ਼ ਚੁਣੋ",
+  personaStrictCa: "ਸਖ਼ਤ CA",
+  personaIndianParent: "ਭਾਰਤੀ ਮਾਪੇ",
+  personaSarcasticFriend: "ਮਜ਼ਾਕੀਆ ਦੋਸਤ",
+  assistantTitle: "ਬਹੁ-ਭਾਸ਼ਾਈ ਵੌਇਸ ਅਸਿਸਟੈਂਟ",
+  assistantSubtitle: "11 ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਖਰਚ ਦਰਜ ਕਰੋ, ਹਿਸਾਬ ਪੁੱਛੋ, ਖਰੀਦ ਲਈ ਇਜਾਜ਼ਤ ਲਓ ਜਾਂ ਰੋਜ਼ਾਨਾ ਬਜਟ ਬਦਲੋ।",
+  autoDetectLabel: "ਬੋਲੀ ਗਈ ਭਾਸ਼ਾ ਆਪਣੇ ਆਪ ਪਛਾਣੋ",
+  detectedLanguageBadge: "ਪਛਾਣੀ ਗਈ: {language} ({code})",
+  demoCourtBtn: "⚖️ ਡੈਮੋ: ਇਮਪਲਸ ਅਪੀਲ (₹6,000 ਕੀਬੋਰਡ)",
+  demoAskLedgerBtn: "📊 ਡੈਮੋ: ਮੇਰਾ ਹਿਸਾਬ ਪੁੱਛੋ",
+  assistantInputPlaceholder: "ਬੋਲੋ ਜਾਂ ਲਿਖੋ (ਜਿਵੇਂ \"Swiggy 250\", \"ਅੱਜ ਕਿੰਨਾ ਬਚਿਆ?\", \"ਬਜਟ 800 ਕਰੋ\")…",
+  assistantSendBtn: "ਪੁੱਛੋ",
+  assistantProcessing: "Prism ਨਾਲ ਮਕਸਦ ਸਮਝ ਕੇ Bulbul v4 ਵਿੱਚ ਜਵਾਬ ਬਣ ਰਿਹਾ ਹੈ…",
+  intentExpenseLogged: "ਖਰਚ ਦਰਜ ਹੋਇਆ",
+  intentLedgerAnswer: "ਹਿਸਾਬ ਦਾ ਜਵਾਬ",
+  intentImpulseCourt: "ਇਮਪਲਸ ਕੋਰਟ",
+  intentBudgetUpdated: "ਬਜਟ ਅੱਪਡੇਟ ਹੋਇਆ",
+  courtVerdictLabel: "ਕੋਰਟ ਦਾ ਫ਼ੈਸਲਾ",
+  verdictApproved: "ਮਨਜ਼ੂਰ",
+  verdictDenied: "ਨਾ-ਮਨਜ਼ੂਰ",
+  copiumScoreLabel: "ਬਹਾਨਾ ਸਕੋਰ (Copium)",
+
   footerText: "Sarvam AI ਹੈਕਾਥੌਨ • ਪੈਸੇ ਬਚਾਓ • Document AI, Saaras v4, Prism, 105B ਅਤੇ Bulbul v4 Flash",
 };
 
@@ -1555,6 +1798,28 @@ const odIN: TranslationKeys = {
   networkError: "ସର୍ଭର୍ ସହିତ ଯୋଡ଼ି ହୋଇପାରିଲା ନାହିଁ। କନେକ୍ସନ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
   fileTooLargeError: "ଫାଇଲ୍ ବହୁତ ବଡ଼ (ରସିଦ 10 MB / ଭଏସ୍ 5 MB)।",
   genericError: "କିଛି ଭୁଲ୍ ହେଲା। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+
+  personaSelectorAria: "ବ୍ୟକ୍ତିତ୍ୱ ବାଛନ୍ତୁ",
+  personaStrictCa: "କଠୋର CA",
+  personaIndianParent: "ଭାରତୀୟ ପିତାମାତା",
+  personaSarcasticFriend: "ମଜାକିଆ ବନ୍ଧୁ",
+  assistantTitle: "ବହୁଭାଷୀ ଭଏସ୍ ଆସିଷ୍ଟାଣ୍ଟ",
+  assistantSubtitle: "11 ଭାଷାରେ ଖର୍ଚ୍ଚ ଲେଖନ୍ତୁ, ହିସାବ ପଚାରନ୍ତୁ, କିଣିବା ପାଇଁ ଅନୁମତି ନିଅନ୍ତୁ କିମ୍ବା ଦୈନିକ ବଜେଟ୍ ବଦଳାନ୍ତୁ।",
+  autoDetectLabel: "କହିଥିବା ଭାଷା ସ୍ୱୟଂ ଚିହ୍ନଟ କରନ୍ତୁ",
+  detectedLanguageBadge: "ଚିହ୍ନଟ ହେଲା: {language} ({code})",
+  demoCourtBtn: "⚖️ ଡେମୋ: ଇମ୍ପଲ୍ସ ଅପିଲ୍ (₹6,000 କିବୋର୍ଡ)",
+  demoAskLedgerBtn: "📊 ଡେମୋ: ମୋ ହିସାବ ପଚାର",
+  assistantInputPlaceholder: "କୁହନ୍ତୁ କିମ୍ବା ଟାଇପ୍ କରନ୍ତୁ (ଯଥା \"Swiggy 250\", \"ଆଜି କେତେ ବାକି?\", \"ବଜେଟ୍ 800\")…",
+  assistantSendBtn: "ପଚାର",
+  assistantProcessing: "Prism ଦ୍ୱାରା ଉଦ୍ଦେଶ୍ୟ ବୁଝି Bulbul v4 ରେ ଉତ୍ତର ପ୍ରସ୍ତୁତ ହେଉଛି…",
+  intentExpenseLogged: "ଖର୍ଚ୍ଚ ଦାଖଲ ହେଲା",
+  intentLedgerAnswer: "ହିସାବ ଉତ୍ତର",
+  intentImpulseCourt: "ଇମ୍ପଲ୍ସ କୋର୍ଟ",
+  intentBudgetUpdated: "ବଜେଟ୍ ଅପଡେଟ୍ ହେଲା",
+  courtVerdictLabel: "କୋର୍ଟ ରାୟ",
+  verdictApproved: "ମଞ୍ଜୁର",
+  verdictDenied: "ନାମଞ୍ଜୁର",
+  copiumScoreLabel: "ବାହାନା ସ୍କୋର୍ (Copium)",
 
   footerText: "Sarvam AI ହ୍ୟାକାଥନ୍ • ଟଙ୍କା ସଞ୍ଚୟ କରନ୍ତୁ • Document AI, Saaras v4, Prism, 105B ଓ Bulbul v4 Flash",
 };

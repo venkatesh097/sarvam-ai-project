@@ -12,6 +12,16 @@ public record EvaluateRoastRequest(
         @JsonProperty("amount_inr") BigDecimal amountInr,
         @JsonProperty("daily_budget_inr") BigDecimal dailyBudgetInr,
         @JsonProperty("spent_today_inr") BigDecimal spentTodayInr,
-        @JsonProperty("language_code") String languageCode
+        @JsonProperty("language_code") String languageCode,
+        @JsonProperty("persona") String persona
 ) {
+    public EvaluateRoastRequest(
+            String merchant,
+            BigDecimal amountInr,
+            BigDecimal dailyBudgetInr,
+            BigDecimal spentTodayInr,
+            String languageCode
+    ) {
+        this(merchant, amountInr, dailyBudgetInr, spentTodayInr, languageCode, "strict_ca");
+    }
 }

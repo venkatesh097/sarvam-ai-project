@@ -2,13 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 import {
   ApiError,
+  DEFAULT_PERSONA,
   DEFAULT_USER_ID,
   fetchExpenses,
   fetchLanguages,
+  runDemoAskLedger,
+  runDemoCourt,
   runDemoDuplicate,
   runDemoReceipt,
   runDemoReset,
   runDemoVoice,
+  sendAssistantQuery,
   splitExpense,
   updateBudget,
   uploadReceipt,
@@ -22,6 +26,10 @@ import { ExpenseFeed } from "./components/ExpenseFeed";
 import { HeroKpiStrip } from "./components/HeroKpiStrip";
 import { JudgeModeBanner, type DemoAction } from "./components/JudgeModeBanner";
 import {
+  VoiceAssistantPanel,
+  type AssistantDemoAction,
+} from "./components/VoiceAssistantPanel";
+import {
   DEFAULT_UI_LANGUAGE,
   LANGUAGE_STORAGE_KEY,
   getTranslations,
@@ -31,10 +39,12 @@ import {
 } from "./i18n/translations";
 import type {
   ActiveEnforcementView,
+  AssistantResponse,
   BudgetSummaryResponse,
   DuplicateReceiptInfo,
   ExpenseResponse,
   LanguageOption,
+  PersonaId,
   ReceiptUploadResponse,
   StreakSummaryResponse,
   VoiceUploadResponse,
@@ -54,6 +64,20 @@ const FALLBACK_LANGUAGES: LanguageOption[] = [
   { code: "pa-IN", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ" },
   { code: "od-IN", name: "Odia", nativeName: "ଓଡ଼ିଆ" },
 ];
+
+const PERSONA_STORAGE_KEY = "sarvam-enforcer-persona";
+
+function loadInitialPersona(): PersonaId {
+  try {
+    const stored = window.localStorage.getItem(PERSONA_STORAGE_KEY);
+    if (stored === "strict_ca" || stored === "indian_parent" || stored === "sarcastic_friend") {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access issues.
+  }
+  return DEFAULT_PERSONA;
+}
 
 function loadInitialLanguage(): string {
   try {
@@ -84,6 +108,8 @@ function localizedError(err: unknown, t: TranslationKeys): string {
 export default function App() {
   const [languages, setLanguages] = useState<LanguageOption[]>(FALLBACK_LANGUAGES);
   const [selectedLanguage, setSelectedLanguage] = useState<string>(loadInitialLanguage);
+  const [selectedPersona, setSelectedPersona] = useState<PersonaId>(loadInitialPersona);
+  const [autoDetectLanguage, setAutoDetectLanguage] = useState<boolean>(false);
 
   const t = useMemo(() => getTranslations(selectedLanguage), [selectedLanguage]);
 
@@ -93,6 +119,12 @@ export default function App() {
   const [loadingFeed, setLoadingFeed] = useState<boolean>(true);
 
   const [activeDemo, setActiveDemo] = useState<DemoAction | null>(null);
+  const [assistantBusy, setAssistantBusy] = useState<boolean>(false);
+  const [assistantDemo, setAssistantDemo] = useState<AssistantDemoAction | null>(null);
+  const [assistantResult, setAssistantResult] = useState<{
+    data: AssistantResponse;
+    receivedAt: number;
+  } | null>(null);
   const [submittingCapture, setSubmittingCapture] = useState<boolean>(false);
   const [captureSource, setCaptureSource] = useState<"RECEIPT" | "VOICE" | null>(null);
   const [budgetSaving, setBudgetSaving] = useState<boolean>(false);
@@ -116,6 +148,14 @@ export default function App() {
       // Ignore storage write issues.
     }
   }, [selectedLanguage]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PERSONA_STORAGE_KEY, selectedPersona);
+    } catch {
+      // Ignore storage write issues.
+    }
+  }, [selectedPersona]);
 
   const clearSlowTimer = () => {
     if (slowTimerRef.current !== null) {
@@ -240,13 +280,79 @@ export default function App() {
     }
   };
 
+  const applyAssistantResult = async (res: AssistantResponse) => {
+    setBudget(res.budget);
+    setStreak(res.streak);
+    setErrorBanner(null);
+    setAssistantResult({ data: res, receivedAt: Date.now() });
+    if (res.intent === "log_expense" || res.intent === "update_budget") {
+      await refreshExpenses(false);
+    }
+  };
+
+  const handleAssistantSubmit = async (payload: { file?: File; textQuery?: string }) => {
+    setAssistantBusy(true);
+    setErrorBanner(null);
+    startSlowTimer();
+    try {
+      const res = await sendAssistantQuery({
+        file: payload.file,
+        textQuery: payload.textQuery,
+        languageCode: selectedLanguage,
+        persona: selectedPersona,
+        autoDetectLanguage,
+        userId: DEFAULT_USER_ID,
+      });
+      await applyAssistantResult(res);
+    } catch (err) {
+      setErrorBanner(localizedError(err, t));
+    } finally {
+      clearSlowTimer();
+      setAssistantBusy(false);
+    }
+  };
+
+  const handleDemoCourt = async () => {
+    setAssistantBusy(true);
+    setAssistantDemo("court");
+    setErrorBanner(null);
+    startSlowTimer();
+    try {
+      const res = await runDemoCourt(selectedLanguage, selectedPersona, DEFAULT_USER_ID);
+      await applyAssistantResult(res);
+    } catch (err) {
+      setErrorBanner(localizedError(err, t));
+    } finally {
+      clearSlowTimer();
+      setAssistantDemo(null);
+      setAssistantBusy(false);
+    }
+  };
+
+  const handleDemoAskLedger = async () => {
+    setAssistantBusy(true);
+    setAssistantDemo("ask-ledger");
+    setErrorBanner(null);
+    startSlowTimer();
+    try {
+      const res = await runDemoAskLedger(selectedLanguage, selectedPersona, DEFAULT_USER_ID);
+      await applyAssistantResult(res);
+    } catch (err) {
+      setErrorBanner(localizedError(err, t));
+    } finally {
+      clearSlowTimer();
+      setAssistantDemo(null);
+      setAssistantBusy(false);
+    }
+  };
+
   const handleDemoReceipt = async () => {
     setActiveDemo("receipt");
     setErrorBanner(null);
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await runDemoReceipt(selectedLanguage, DEFAULT_USER_ID);
+      const res = await runDemoReceipt(selectedLanguage, DEFAULT_USER_ID, selectedPersona);
       applyReceiptResult(res, true);
       await refreshExpenses(false);
     } catch (err) {
@@ -263,7 +369,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await runDemoVoice(selectedLanguage, DEFAULT_USER_ID);
+      const res = await runDemoVoice(selectedLanguage, DEFAULT_USER_ID, selectedPersona);
       applyVoiceResult(res, true);
       await refreshExpenses(false);
     } catch (err) {
@@ -280,7 +386,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await runDemoDuplicate(DEFAULT_USER_ID);
+      const res = await runDemoDuplicate(DEFAULT_USER_ID, selectedPersona);
       // Fallback in case the seed row was absent and upload succeeded instead of returning 409.
       applyReceiptResult(res, true);
       await refreshExpenses(false);
@@ -303,6 +409,7 @@ export default function App() {
       setStreak(res.streak);
       setExpenses([]);
       setActiveEnforcement(null);
+      setAssistantResult(null);
       await refreshExpenses(false);
       showToast(t.demoResetToast);
     } catch (err) {
@@ -319,7 +426,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await uploadReceipt(file, selectedLanguage, DEFAULT_USER_ID);
+      const res = await uploadReceipt(file, selectedLanguage, DEFAULT_USER_ID, "en-IN", selectedPersona);
       applyReceiptResult(res, false);
       await refreshExpenses(false);
     } catch (err) {
@@ -338,7 +445,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await uploadVoice(file, selectedLanguage, DEFAULT_USER_ID);
+      const res = await uploadVoice(file, selectedLanguage, DEFAULT_USER_ID, selectedPersona);
       applyVoiceResult(res, false);
       await refreshExpenses(false);
     } catch (err) {
@@ -395,6 +502,8 @@ export default function App() {
           languages={languages}
           selectedLanguage={selectedLanguage}
           onLanguageChange={setSelectedLanguage}
+          selectedPersona={selectedPersona}
+          onPersonaChange={setSelectedPersona}
           budget={budget}
           onUpdateBudget={handleUpdateBudget}
           budgetSaving={budgetSaving}
@@ -408,7 +517,7 @@ export default function App() {
           onDemoVoice={handleDemoVoice}
           onDemoDuplicate={handleDemoDuplicate}
           onDemoReset={handleDemoReset}
-          disabled={submittingCapture}
+          disabled={submittingCapture || assistantBusy}
         />
 
         {/* Toast / Status Feedback */}
@@ -461,6 +570,21 @@ export default function App() {
 
         <HeroKpiStrip t={t} budget={budget} streak={streak} loading={loadingFeed} />
 
+        <VoiceAssistantPanel
+          t={t}
+          languages={languages}
+          selectedPersona={selectedPersona}
+          autoDetectLanguage={autoDetectLanguage}
+          onAutoDetectChange={setAutoDetectLanguage}
+          activeResult={assistantResult}
+          submitting={assistantBusy}
+          activeDemo={assistantDemo}
+          onSubmitVoiceOrText={handleAssistantSubmit}
+          onDemoCourt={handleDemoCourt}
+          onDemoAskLedger={handleDemoAskLedger}
+          onError={setErrorBanner}
+        />
+
         {/* Main 2-column command grid */}
         <main className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -468,7 +592,7 @@ export default function App() {
               t={t}
               onSubmitReceipt={handleUploadReceipt}
               onSubmitVoice={handleUploadVoice}
-              submitting={submittingCapture || activeDemo !== null}
+              submitting={submittingCapture || activeDemo !== null || assistantBusy}
               onError={setErrorBanner}
             />
           </div>

@@ -15,11 +15,15 @@ SHARED JSON CONTRACTS (DO NOT DEVIATE):
    Returns: { "merchant": str, "amount_inr": float, "date": "YYYY-MM-DD", "payment_mode": str, "min_confidence": float, "needs_review": bool, "latency_ms": int }
 2. POST /ai/parse-voice (multipart/form-data: file)
    Returns: { "transcript": str, "merchant": str, "amount_inr": float, "needs_review": bool, "latency_ms": int }
-3. POST /ai/evaluate-and-roast (application/json: merchant, amount_inr, daily_budget_inr, spent_today_inr, language_code)
+3. POST /ai/evaluate-and-roast (application/json: merchant, amount_inr, daily_budget_inr, spent_today_inr, language_code, persona="strict_ca")
+   - Supported personas: "strict_ca" (default), "indian_parent", "sarcastic_friend"
    Returns: { "category": "essential|impulse|recurring", "prism_confidence": float, "regret_score": float, "roast_text": str, "audio_base64": str, "latency_ms": dict }
-4. RESERVED FOR DAY 4 (Option A - Impulse Justification Court):
-   POST /ai/judge-excuse (multipart/form-data: file, item_cost_inr, remaining_budget_inr, language_code)
-   Returns: { "transcript": str, "verdict": "approved|denied", "copium_score": float, "verdict_text": str, "audio_base64": str, "latency_ms": dict }
+4. POST /ai/assistant/transcribe-and-route (multipart/form-data: file optional OR text_override optional (<=400 chars), language_code="hi-IN", auto_detect_language=false)
+   Returns: { "transcript": str, "detected_language_code": str|null, "effective_language_code": str, "intent": "log_expense|ask_ledger|judge_impulse|update_budget", "intent_confidence": float, "extracted": { "merchant": str|null, "amount_inr": float|null, "item_cost_inr": float|null, "new_daily_limit_inr": float|null, "split_note": str|null }, "latency_ms": { "stt_ms": int, "prism_ms": int, "extract_ms": int, "total_ms": int } }
+5. POST /ai/assistant/respond (application/json: intent, transcript, language_code="hi-IN", persona="strict_ca", daily_budget_inr, spent_today_inr, remaining_budget_inr, impulse_spent_today_inr=0, expense_count_today=0, streak_days=0, item_cost_inr=null, merchant=null)
+   Returns: { "reply_text": str, "audio_base64": str, "language_code": str, "persona": str, "verdict": "approved|denied|null", "copium_score": float|null, "latency_ms": { "prism_ms": int, "chat_ms": int, "tts_ms": int, "total_ms": int } }
+   - For intent="judge_impulse", runs Sarvam Prism with both `verdict` (choice: approved|denied) and `copium` (score 1..5).
+   - Server-side strips any leaked `<expense_data>` / `</expense_data>` tags from LLM output before returning and synthesizing Bulbul v4 audio.
 
 CRITICAL SARVAM PYTHON SDK GUARDRAILS (PREVENT HALLUCINATIONS):
 
