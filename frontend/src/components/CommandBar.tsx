@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BookOpen, Check, Edit3, Globe2, Loader2, Moon, Sun, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { BookOpen, Check, Edit3, Loader2, Moon, Sun, X } from "lucide-react";
 import { tFormat, type TranslationKeys } from "../i18n/translations";
 import type {
   AuthStatusResponse,
@@ -9,7 +9,9 @@ import type {
 } from "../types/api";
 import { formatInr } from "../utils/audio";
 import { extractFirstName } from "../utils/user";
+import { AppLink } from "./AppLink";
 import { GoogleAuthControl } from "./GoogleAuthControl";
+import { LanguageDropdown } from "./LanguageDropdown";
 
 interface CommandBarProps {
   t: TranslationKeys;
@@ -55,6 +57,38 @@ export function CommandBar({
   ];
   const [editingBudget, setEditingBudget] = useState(false);
   const [draftLimit, setDraftLimit] = useState("500");
+  const personaGroupRef = useRef<HTMLDivElement | null>(null);
+  const personaBtnRefs = useRef<Partial<Record<PersonaId, HTMLButtonElement | null>>>({});
+  const [thumbStyle, setThumbStyle] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  const measureActivePersona = useCallback(() => {
+    const activeBtn = personaBtnRefs.current[selectedPersona];
+    if (!activeBtn) return;
+    setThumbStyle({
+      left: activeBtn.offsetLeft,
+      width: activeBtn.offsetWidth,
+      ready: true,
+    });
+  }, [selectedPersona]);
+
+  useLayoutEffect(() => {
+    measureActivePersona();
+  }, [measureActivePersona, selectedLanguage]);
+
+  useEffect(() => {
+    const group = personaGroupRef.current;
+    if (!group || typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measureActivePersona);
+      return () => window.removeEventListener("resize", measureActivePersona);
+    }
+    const ro = new ResizeObserver(measureActivePersona);
+    ro.observe(group);
+    return () => ro.disconnect();
+  }, [measureActivePersona]);
 
   useEffect(() => {
     if (budget && !editingBudget) {
@@ -78,14 +112,14 @@ export function CommandBar({
       : null;
 
   return (
-    <header className="ledger-bar rounded-xl px-3.5 py-3 sm:px-5">
+    <header className="ledger-bar relative z-30 rounded-xl px-3.5 py-3 sm:px-5">
       <div className="flex flex-col gap-3">
         {/* Top masthead row: Seal + Wordmark + Overview / Theme / Google Auth */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+          <AppLink to="/" className="flex min-w-0 items-center gap-3">
             <img
               src="/icon-192.png?v=2"
-              alt="Sarvam AI Financial Enforcer"
+              alt="Financial Enforcer"
               className="h-10 w-10 shrink-0 object-contain"
             />
             <div className="min-w-0">
@@ -101,20 +135,20 @@ export function CommandBar({
               </div>
               <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] font-medium tracking-wide text-[var(--ink-muted)] sm:text-[11px]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--green-ink)]" aria-hidden="true" />
-                <span>Document AI</span>
+                <span>Receipt OCR</span>
                 <span className="opacity-40" aria-hidden="true">·</span>
-                <span>Saaras v4</span>
+                <span>Voice STT</span>
                 <span className="opacity-40" aria-hidden="true">·</span>
-                <span>Prism</span>
+                <span>Classifier</span>
                 <span className="opacity-40" aria-hidden="true">·</span>
-                <span>105B</span>
+                <span>AI Coach</span>
                 <span className="opacity-40" aria-hidden="true">·</span>
-                <span>Bulbul v4</span>
+                <span>Voice Reply</span>
                 <span className="opacity-40" aria-hidden="true">·</span>
-                <span>Voice Agents</span>
+                <span>Live Call</span>
               </p>
             </div>
-          </div>
+          </AppLink>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -150,48 +184,50 @@ export function CommandBar({
         {/* Ledger Control Dock */}
         <div className="ledger-well flex flex-wrap items-center justify-between gap-2 rounded-lg p-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            {/* 11-Language Selector */}
-            <label className="flex min-h-[36px] items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[var(--ink-secondary)] transition-colors hover:bg-[var(--card)] focus-within:bg-[var(--card)]">
-              <Globe2 className="h-4 w-4 shrink-0 text-[var(--green-ink)]" />
-              <span className="sr-only">{t.languageSelectorAria}</span>
-              <select
-                value={selectedLanguage}
-                onChange={(e) => onLanguageChange(e.target.value)}
-                aria-label={t.languageSelectorAria}
-                className="indic-text max-w-[185px] cursor-pointer rounded bg-transparent pr-1 text-xs font-semibold text-[var(--ink)] outline-none sm:max-w-[220px]"
-              >
-                {languages.map((lang) => (
-                  <option
-                    key={lang.code}
-                    value={lang.code}
-                    className="bg-[var(--card)] text-[var(--ink)]"
-                  >
-                    {lang.nativeName} — {lang.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {/* 11-Language Custom Dropdown */}
+            <LanguageDropdown
+              languages={languages}
+              selectedLanguage={selectedLanguage}
+              onLanguageChange={onLanguageChange}
+              ariaLabel={t.languageSelectorAria}
+            />
 
             <span className="hidden h-5 w-px bg-[var(--border)] sm:block" aria-hidden="true" />
 
-            {/* 3-Persona Segmented Switch */}
+            {/* 3-Persona Sliding Segmented Switch */}
             <div
+              ref={personaGroupRef}
               role="group"
               aria-label={t.personaSelectorAria}
-              className="inline-flex flex-wrap items-center gap-0.5 rounded-md bg-[var(--card)] p-0.5 ring-1 ring-[var(--border-subtle)]"
+              className="relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-[var(--card)] p-0.5 ring-1 ring-[var(--border-subtle)]"
             >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: `${thumbStyle.width}px`,
+                  transform: `translate3d(${thumbStyle.left}px, 0, 0)`,
+                }}
+                className={`pointer-events-none absolute inset-y-0.5 left-0 rounded-[6px] bg-[var(--green)] shadow-sm motion-reduce:transition-none ${
+                  thumbStyle.ready
+                    ? "opacity-100 transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    : "opacity-0"
+                }`}
+              />
               {personaOptions.map((option) => {
                 const active = selectedPersona === option.id;
                 return (
                   <button
                     key={option.id}
+                    ref={(el) => {
+                      personaBtnRefs.current[option.id] = el;
+                    }}
                     type="button"
                     onClick={() => onPersonaChange(option.id)}
                     aria-pressed={active}
-                    className={`indic-text min-h-[34px] rounded-[5px] px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 ${
+                    className={`indic-text relative z-10 min-h-[34px] shrink-0 whitespace-nowrap rounded-[6px] px-3 py-1 text-[11px] font-semibold transition-colors duration-200 ${
                       active
-                        ? "bg-[var(--green)] text-white"
-                        : "text-[var(--ink-secondary)] hover:bg-[var(--well)] hover:text-[var(--ink)]"
+                        ? `${thumbStyle.ready ? "bg-transparent" : "bg-[var(--green)]"} text-[var(--green-fg)]`
+                        : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
                     }`}
                   >
                     {option.label}
@@ -221,7 +257,7 @@ export function CommandBar({
               <button
                 type="submit"
                 disabled={budgetSaving}
-                className="inline-flex h-8 w-8 items-center justify-center rounded bg-[var(--green)] text-white transition hover:bg-[var(--green-hover)] disabled:opacity-50"
+                className="inline-flex h-8 w-8 items-center justify-center rounded bg-[var(--green)] text-[var(--green-fg)] transition hover:bg-[var(--green-hover)] disabled:opacity-50"
                 title={t.save}
                 aria-label={t.save}
               >

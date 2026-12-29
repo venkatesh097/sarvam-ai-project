@@ -258,10 +258,10 @@ export function VoiceAssistantPanel({
     isCourt ? (isApproved ? "emerald" : "rose") : "cyan";
 
   const latencyPills = [
-    { key: "stt_ms", label: "Saaras v4", value: latency.stt_ms },
+    { key: "stt_ms", label: "Voice STT", value: latency.stt_ms },
     {
       key: "prism_ms",
-      label: "Prism",
+      label: "Classifier",
       value:
         typeof latency.prism_ms === "number" && latency.prism_ms > 0
           ? latency.prism_ms
@@ -269,13 +269,13 @@ export function VoiceAssistantPanel({
     },
     {
       key: "chat_ms",
-      label: "105B",
+      label: "AI Coach",
       value:
         typeof latency.chat_ms === "number" && typeof latency.extract_ms === "number"
           ? latency.chat_ms + latency.extract_ms
           : latency.chat_ms,
     },
-    { key: "tts_ms", label: "Bulbul v4", value: latency.tts_ms },
+    { key: "tts_ms", label: "Voice Reply", value: latency.tts_ms },
     { key: "total_ms", label: t.latencyTotal, value: latency.total_ms },
   ].filter((p) => typeof p.value === "number" && p.value > 0);
 
@@ -316,7 +316,7 @@ export function VoiceAssistantPanel({
             type="button"
             onClick={onDemoAskLedger}
             disabled={isBusy || isRecording}
-            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[var(--green-border)] bg-[var(--green-wash)] px-3.5 py-2 text-xs font-semibold text-[var(--green-ink)] transition-colors duration-150 hover:border-[var(--green)] hover:bg-[var(--green)] hover:text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+            className="indic-text inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[var(--green-border)] bg-[var(--green-wash)] px-3.5 py-2 text-xs font-semibold text-[var(--green-ink)] transition-colors duration-150 hover:border-[var(--green)] hover:bg-[var(--green)] hover:text-[var(--green-fg)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {activeDemo === "ask-ledger" ? (
               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -419,7 +419,7 @@ export function VoiceAssistantPanel({
           <button
             type="submit"
             disabled={!textQuery.trim() || isBusy || isRecording}
-            className="indic-text inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--green)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+            className="indic-text inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--green)] px-4 text-sm font-semibold text-[var(--green-fg)] transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting && !activeDemo ? (
               <Loader2 className="h-4 w-4 animate-spin" />

@@ -10,9 +10,11 @@ import {
   Sun,
   Volume2,
 } from "lucide-react";
-import { type TranslationKeys } from "../i18n/translations";
+import type { TranslationKeys } from "../i18n/translations";
 import type { AuthStatusResponse, LanguageOption } from "../types/api";
+import { AppLink } from "./AppLink";
 import { GoogleAuthControl } from "./GoogleAuthControl";
+import { SiteFooter } from "./SiteFooter";
 
 interface StarterScreenProps {
   t: TranslationKeys;
@@ -46,12 +48,12 @@ export function StarterScreen({
   const isSignedIn = Boolean(authStatus?.authEnabled && authStatus.authenticated && authStatus.user);
 
   const capabilities = [
-    { name: "Document AI", desc: t.starterCapDocAi, icon: ScanText, color: "text-[var(--green-ink)]" },
-    { name: "Saaras v4", desc: t.starterCapSaaras, icon: Mic, color: "text-[var(--teal-ink)]" },
-    { name: "Prism", desc: t.starterCapPrism, icon: ShieldCheck, color: "text-[var(--brass-ink)]" },
-    { name: "105B", desc: t.starterCapChat, icon: Brain, color: "text-[var(--vermilion-ink)]" },
-    { name: "Bulbul v4", desc: t.starterCapBulbul, icon: Volume2, color: "text-[var(--green-ink)]" },
-    { name: "Voice Agents", desc: t.starterCapVoiceAgents, icon: Phone, color: "text-[var(--indigo-ink)]" },
+    { name: "Receipt OCR", desc: t.starterCapDocAi, icon: ScanText, color: "text-[var(--green-ink)]" },
+    { name: "Voice STT", desc: t.starterCapSaaras, icon: Mic, color: "text-[var(--teal-ink)]" },
+    { name: "Classifier", desc: t.starterCapPrism, icon: ShieldCheck, color: "text-[var(--brass-ink)]" },
+    { name: "AI Coach", desc: t.starterCapChat, icon: Brain, color: "text-[var(--vermilion-ink)]" },
+    { name: "Voice Reply", desc: t.starterCapBulbul, icon: Volume2, color: "text-[var(--green-ink)]" },
+    { name: "Live Call", desc: t.starterCapVoiceAgents, icon: Phone, color: "text-[var(--indigo-ink)]" },
   ];
 
   return (
@@ -81,7 +83,7 @@ export function StarterScreen({
             <div className="flex items-center gap-3">
               <img
                 src="/icon-192.png?v=2"
-                alt="Sarvam AI Financial Enforcer"
+                alt="Financial Enforcer"
                 className="h-10 w-10 shrink-0 object-contain"
               />
               <span className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
@@ -89,7 +91,21 @@ export function StarterScreen({
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <nav aria-label={t.primaryNavAria} className="hidden items-center gap-1 sm:flex">
+                <AppLink
+                  to="/faq"
+                  className="indic-text rounded-md px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--well)] hover:text-[var(--green-ink)]"
+                >
+                  {t.navFaq}
+                </AppLink>
+                <AppLink
+                  to="/privacy"
+                  className="indic-text rounded-md px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--well)] hover:text-[var(--green-ink)]"
+                >
+                  {t.navPrivacy}
+                </AppLink>
+              </nav>
               <span className="indic-text rounded-full border border-[var(--green-border)] bg-[var(--green-wash)] px-3 py-1 text-[11px] font-semibold text-[var(--green-ink)]">
                 {t.noMicBadge}
               </span>
@@ -151,16 +167,15 @@ export function StarterScreen({
               </div>
             </div>
           ) : (
-            <div className="mt-7 space-y-3 sm:mt-8">
+            <div className="mt-7 space-y-3.5 sm:mt-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-                <button
-                  type="button"
-                  onClick={onEnterWorkspace}
-                  className="indic-text inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-[var(--green)] px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[var(--green-hover)] active:scale-[0.99] sm:text-[15px]"
+                <AppLink
+                  to="/app"
+                  className="indic-text inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-[var(--green)] px-6 py-3 text-sm font-semibold text-[var(--green-fg)] transition-colors duration-150 hover:bg-[var(--green-hover)] active:scale-[0.99] sm:text-[15px]"
                 >
                   <span>{t.starterPrimaryCta}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" />
-                </button>
+                </AppLink>
 
                 {authStatus?.authEnabled && (
                   <GoogleAuthControl
@@ -175,14 +190,32 @@ export function StarterScreen({
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={onJumpToJudgeMode}
-                className="indic-text group inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-1 py-1.5 text-sm font-semibold text-[var(--green-ink)] underline decoration-[var(--green-border)] decoration-1 transition-colors hover:opacity-85 sm:justify-start"
-              >
-                <Sparkles className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105" />
-                <span>{t.starterSecondaryCta}</span>
-              </button>
+              {/* Clean account & info quick links */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <button
+                  type="button"
+                  onClick={onJumpToJudgeMode}
+                  className="indic-text group inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg px-0.5 py-1 text-sm font-semibold text-[var(--green-ink)] underline decoration-[var(--green-border)] decoration-1 transition-colors hover:opacity-85"
+                >
+                  <Sparkles className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105" />
+                  <span>{t.starterSecondaryCta}</span>
+                </button>
+
+                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                  <AppLink
+                    to="/create-account"
+                    className="indic-text rounded-md border border-[var(--border)] bg-[var(--well)] px-3 py-1.5 text-[var(--ink)] transition-colors hover:border-[var(--green-border)] hover:text-[var(--green-ink)]"
+                  >
+                    {t.navCreateAccount}
+                  </AppLink>
+                  <AppLink
+                    to="/signin"
+                    className="indic-text rounded-md border border-[var(--border)] bg-[var(--well)] px-3 py-1.5 text-[var(--ink)] transition-colors hover:border-[var(--green-border)] hover:text-[var(--green-ink)]"
+                  >
+                    {t.navSignIn}
+                  </AppLink>
+                </div>
+              </div>
             </div>
           )}
 
@@ -191,7 +224,7 @@ export function StarterScreen({
             {t.authGuestHint}
           </p>
 
-          {/* Ruled 6-Sarvam-Product Capability Index */}
+          {/* Ruled 6-Capability Index */}
           <section
             aria-labelledby="starter-capabilities-heading"
             className="mt-8 border-t border-[var(--border)] pt-6"
@@ -248,7 +281,7 @@ export function StarterScreen({
                     aria-pressed={active}
                     className={`indic-text min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
                       active
-                        ? "border-[var(--green)] bg-[var(--green)] text-white"
+                        ? "border-[var(--green)] bg-[var(--green)] text-[var(--green-fg)]"
                         : "border-[var(--border)] bg-[var(--well)] text-[var(--ink)] hover:border-[var(--green-border)] hover:bg-[var(--green-wash)] hover:text-[var(--green-ink)]"
                     }`}
                   >
@@ -259,11 +292,9 @@ export function StarterScreen({
             </div>
           </section>
 
-          {/* Double-ruled passbook footer */}
-          <footer className="passbook-double-rule indic-text mt-8 flex flex-wrap items-center justify-between gap-2 pt-4 text-[11px] font-medium text-[var(--ink-muted)]">
-            <span>{t.starterNote}</span>
-            <span className="font-tabular-mono">11 LOCALES · 6 APIS</span>
-          </footer>
+          <div className="mt-8">
+            <SiteFooter t={t} currentRoute="home" />
+          </div>
         </article>
       </main>
     </div>

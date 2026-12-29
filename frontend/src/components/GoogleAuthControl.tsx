@@ -158,7 +158,7 @@ export function GoogleAuthControl({
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--green)] text-sm font-bold text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--green)] text-sm font-bold text-[var(--green-fg)]"
             >
               {initial}
             </span>
@@ -175,7 +175,7 @@ export function GoogleAuthControl({
             <button
               type="button"
               onClick={onContinue}
-              className="indic-text inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[var(--green)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99] sm:text-sm"
+              className="indic-text inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[var(--green)] px-4 py-2 text-xs font-semibold text-[var(--green-fg)] transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99] sm:text-sm"
             >
               {firstName
                 ? tFormat(t.authContinueAs, { name: firstName })
@@ -212,7 +212,7 @@ export function GoogleAuthControl({
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--green)] text-xs font-bold text-white"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--green)] text-xs font-bold text-[var(--green-fg)]"
           >
             {initial}
           </span>
@@ -243,6 +243,8 @@ export function GoogleAuthControl({
     <div
       style={{ colorScheme: theme }}
       className={`inline-flex max-w-full items-center overflow-hidden rounded-full ${
+        theme === "dark" ? "bg-[#131314]" : "bg-transparent"
+      } ${
         variant === "starter" ? "min-h-[44px]" : "min-h-[36px]"
       } ${busy ? "pointer-events-none opacity-60" : ""}`}
       aria-label={t.authSignInGoogle}

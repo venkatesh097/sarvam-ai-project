@@ -329,7 +329,7 @@ export function ExpenseFeed({
                             type="button"
                             onClick={() => handleConfirmPending(expense)}
                             disabled={amountInvalid || confirmingId === expense.id}
-                            className="indic-text inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[var(--green)] px-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--green-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+                            className="indic-text inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[var(--green)] px-3 text-xs font-semibold text-[var(--green-fg)] transition-colors hover:bg-[var(--green-hover)] disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             {confirmingId === expense.id ? (
                               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
@@ -358,8 +358,8 @@ export function ExpenseFeed({
                       }}
                       className={`indic-text inline-flex min-h-[34px] items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
                         isSplitting
-                          ? "border-[var(--green)] bg-[var(--green)] text-white"
-                          : "border-[var(--green-border)] bg-[var(--green-wash)] text-[var(--green-ink)] hover:bg-[var(--green)] hover:text-white"
+                          ? "border-[var(--green)] bg-[var(--green)] text-[var(--green-fg)]"
+                          : "border-[var(--green-border)] bg-[var(--green-wash)] text-[var(--green-ink)] hover:bg-[var(--green)] hover:text-[var(--green-fg)]"
                       }`}
                     >
                       <Users className="h-3.5 w-3.5 shrink-0" />
@@ -427,7 +427,7 @@ export function ExpenseFeed({
                           onClick={() => setSelectedCount(count)}
                           className={`font-tabular-mono h-9 min-w-[2.25rem] rounded-full border px-2.5 text-xs font-bold transition-colors active:scale-95 ${
                             selectedCount === count
-                              ? "border-[var(--green)] bg-[var(--green)] text-white"
+                              ? "border-[var(--green)] bg-[var(--green)] text-[var(--green-fg)]"
                               : "border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--green-border)] hover:bg-[var(--green-wash)]"
                           }`}
                         >
@@ -441,7 +441,7 @@ export function ExpenseFeed({
                         type="button"
                         onClick={() => handleConfirmSplit(expense.id)}
                         disabled={savingSplitId === expense.id}
-                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[var(--green)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--green-hover)] disabled:opacity-50"
+                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[var(--green)] px-3.5 py-1.5 text-xs font-semibold text-[var(--green-fg)] transition-colors hover:bg-[var(--green-hover)] disabled:opacity-50"
                       >
                         {savingSplitId === expense.id ? (
                           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />

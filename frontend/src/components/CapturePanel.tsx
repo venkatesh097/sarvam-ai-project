@@ -203,7 +203,7 @@ export function CapturePanel({
             onClick={() => setTab("receipt")}
             className={`indic-text inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
               tab === "receipt"
-                ? "bg-[var(--green)] text-white"
+                ? "bg-[var(--green)] text-[var(--green-fg)]"
                 : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
@@ -318,7 +318,7 @@ export function CapturePanel({
             type="button"
             onClick={handleSendReceipt}
             disabled={!receiptFile || submitting}
-            className="indic-text inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--green)] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+            className="indic-text inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--green)] px-4 py-2.5 text-center text-sm font-semibold text-[var(--green-fg)] transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? (
               <>

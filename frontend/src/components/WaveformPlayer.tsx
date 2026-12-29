@@ -124,7 +124,7 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
       ? "bg-[var(--brass)] text-white hover:bg-[var(--brass-hover)]"
       : accent === "cyan"
       ? "bg-[var(--teal)] text-white hover:bg-[var(--teal-hover)]"
-      : "bg-[var(--green)] text-white hover:bg-[var(--green-hover)]";
+      : "bg-[var(--green)] text-[var(--green-fg)] hover:bg-[var(--green-hover)]";
 
   const activeBarColor =
     accent === "rose"
@@ -258,7 +258,7 @@ export function WaveformPlayer({ t, audioSrc, accent, receivedAt }: WaveformPlay
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-muted)]">
           <Volume2 className={`h-3.5 w-3.5 shrink-0 ${isPlaying ? iconActiveColor : "text-[var(--ink-muted)]"}`} />
-          Bulbul v4
+          Voice Reply
         </span>
 
         {autoplayBlocked && (

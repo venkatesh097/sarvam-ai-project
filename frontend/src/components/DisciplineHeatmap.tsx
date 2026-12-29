@@ -269,20 +269,34 @@ export function DisciplineHeatmap({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[10px] font-medium text-[var(--ink-muted)]">
-          <span className="indic-text">{t.heatmapLess}</span>
-          {([0, 1, 2, 3, 4] as const).map((lvl) => (
+        <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium text-[var(--ink-muted)]">
+          <span className="inline-flex items-center gap-1">
             <span
-              key={lvl}
               aria-hidden="true"
               style={{
-                backgroundColor: HEAT_STYLE_VARS[lvl].bg,
-                borderColor: HEAT_STYLE_VARS[lvl].border,
+                backgroundColor: HEAT_STYLE_VARS[1].bg,
+                borderColor: HEAT_STYLE_VARS[1].border,
               }}
               className="h-[11px] w-[11px] rounded-[2px] border"
             />
-          ))}
-          <span className="indic-text">{t.heatmapMore}</span>
+            <span className="indic-text">{t.heatmapTooltipOver}</span>
+          </span>
+          <span className="opacity-40" aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1">
+            <span className="indic-text">{t.heatmapLess}</span>
+            {([0, 2, 3, 4] as const).map((lvl) => (
+              <span
+                key={lvl}
+                aria-hidden="true"
+                style={{
+                  backgroundColor: HEAT_STYLE_VARS[lvl].bg,
+                  borderColor: HEAT_STYLE_VARS[lvl].border,
+                }}
+                className="h-[11px] w-[11px] rounded-[2px] border"
+              />
+            ))}
+            <span className="indic-text">{t.heatmapMore}</span>
+          </span>
         </div>
       </div>
     </section>

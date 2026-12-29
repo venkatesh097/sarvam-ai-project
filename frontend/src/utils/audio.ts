@@ -41,7 +41,7 @@ function encodePcm16Wav(samples: Float32Array, sampleRate: number): Blob {
 
 /**
  * Converts a browser MediaRecorder blob (WebM/Opus, Ogg, MP4) into a 16 kHz mono
- * 16-bit PCM WAV file so Saaras v4 REST always receives a clean, valid WAV payload.
+ * 16-bit PCM WAV file so speech-to-text always receives a clean, valid WAV payload.
  */
 export async function blobTo16kMonoWav(blob: Blob, filename = "voice-recording.wav"): Promise<File> {
   const arrayBuffer = await blob.arrayBuffer();
@@ -115,7 +115,7 @@ export function buildWhatsAppSplitMessage(
       .replace(/\{count\}/g, String(splitCount))
       .replace(/\{share\}/g, shareText);
   }
-  return `Hey! Reminder for ${cleanLabel} (split ${splitCount} ways). Please UPI your share of ${shareText} when you get a chance. Sent via Sarvam AI Financial Enforcer.`;
+  return `Hey! Reminder for ${cleanLabel} (split ${splitCount} ways). Please UPI your share of ${shareText} when you get a chance. Sent via Financial Enforcer.`;
 }
 
 /**

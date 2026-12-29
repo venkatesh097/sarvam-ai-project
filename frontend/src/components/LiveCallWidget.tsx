@@ -560,7 +560,7 @@ export function LiveCallWidget({
               <button
                 type="button"
                 onClick={() => void startCall()}
-                className="indic-text inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--green)] px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99]"
+                className="indic-text inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--green)] px-3 py-2.5 text-xs font-semibold text-[var(--green-fg)] transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99]"
               >
                 <Phone className="h-4 w-4 shrink-0" />
                 {t.liveCallStartAgain}
@@ -575,15 +575,23 @@ export function LiveCallWidget({
         ref={launcherRef}
         type="button"
         onClick={handleLauncherClick}
-        className={`indic-text group inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border px-4 py-3 text-xs font-semibold leading-tight text-white shadow-[var(--fab-shadow)] transition-colors duration-150 active:scale-95 sm:gap-2.5 sm:text-sm ${
+        className={`indic-text group inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border px-4 py-3 text-xs font-semibold leading-tight shadow-[var(--fab-shadow)] transition-colors duration-150 active:scale-95 sm:gap-2.5 sm:text-sm ${
           isCallActive
-            ? "border-[var(--vermilion-hover)] bg-[var(--vermilion)] hover:bg-[var(--vermilion-hover)]"
-            : "border-[var(--green-hover)] bg-[var(--green)] hover:bg-[var(--green-hover)]"
+            ? "border-[var(--vermilion-hover)] bg-[var(--vermilion)] text-white hover:bg-[var(--vermilion-hover)]"
+            : "border-[var(--green-hover)] bg-[var(--green)] text-[var(--green-fg)] hover:bg-[var(--green-hover)]"
         }`}
       >
         <span className="relative flex h-2 w-2 shrink-0">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70 motion-reduce:animate-none" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+          <span
+            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-70 motion-reduce:animate-none ${
+              isCallActive ? "bg-white" : "bg-[var(--green-fg)]"
+            }`}
+          />
+          <span
+            className={`relative inline-flex h-2 w-2 rounded-full ${
+              isCallActive ? "bg-white" : "bg-[var(--green-fg)]"
+            }`}
+          />
         </span>
         {isCallActive ? (
           <PhoneOff className="h-4 w-4 shrink-0" />

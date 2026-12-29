@@ -1,6 +1,6 @@
 {
-  "name": "Sarvam AI Financial Enforcer",
-  "short_name": "Sarvam Enforcer",
+  "name": "Financial Enforcer",
+  "short_name": "Financial Enforcer",
   "description": "AI-powered daily budget guard with Indic receipt OCR, voice logging, regret scoring, and spoken accountability.",
   "start_url": "/",
   "display": "standalone",

@@ -56,7 +56,7 @@ export function JudgeModeBanner({
             type="button"
             onClick={onDemoReceipt}
             disabled={isBusy}
-            className="indic-text group flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-lg border border-[var(--green-border)] bg-[var(--green-wash)] px-3.5 py-2.5 text-left text-xs font-semibold leading-snug text-[var(--green-ink)] transition-colors duration-150 hover:border-[var(--green)] hover:bg-[var(--green)] hover:text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
+            className="indic-text group flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-lg border border-[var(--green-border)] bg-[var(--green-wash)] px-3.5 py-2.5 text-left text-xs font-semibold leading-snug text-[var(--green-ink)] transition-colors duration-150 hover:border-[var(--green)] hover:bg-[var(--green)] hover:text-[var(--green-fg)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
           >
             {activeAction === "receipt" ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin" />

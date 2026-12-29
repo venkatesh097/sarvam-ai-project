@@ -21,7 +21,9 @@
 [data-theme="light"] {
   color-scheme: light;
   --paper: #f6f3ec;
+  --bg: #f6f3ec;
   --card: #ffffff;
+  --card-alt: #f0ece3;
   --card-caution: #fffdf7;
   --card-danger: #fffaf9;
   --well: #f0ece3;
@@ -39,6 +41,7 @@
   /* Semantic accents */
   --green: #0f5132;
   --green-hover: #0a3d25;
+  --green-fg: #ffffff;
   --green-ink: #0f5132;
   --green-wash: #e8f3ed;
   --green-border: rgba(15, 81, 50, 0.32);
@@ -89,32 +92,39 @@
   --bar-track-muted: rgba(20, 20, 19, 0.16);
   --drawer-shadow: 0 12px 32px rgba(20, 20, 19, 0.16);
   --fab-shadow: 0 6px 18px rgba(20, 20, 19, 0.22);
+  --scroll-progress-bg: var(--green-ink);
+  --gold: #b45309;
+  --danger: #b91c1c;
+  --info: #0e7490;
 }
 
 /* =====================================================================
-   Theme 2: Matte Obsidian Ledger (Dark — zero neon glows, zero blur)
+   Theme 2: Midnight Ledger (Vivid, crisp high-contrast dark mode)
    ===================================================================== */
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0d1117;
-  --card: #161b22;
-  --card-caution: #1a1812;
-  --card-danger: #1d1416;
-  --well: #0f141b;
-  --well-hover: #1c222b;
-  --ink: #f0f6fc;
-  --ink-secondary: #c9d1d9;
-  --ink-muted: #9ba8b4;
-  --border: rgba(255, 255, 255, 0.12);
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.2);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
-  --grid-h: rgba(255, 255, 255, 0.024);
-  --grid-v: rgba(255, 255, 255, 0.016);
+  --paper: #070b12;
+  --bg: #070b12;
+  --card: #101827;
+  --card-alt: #172235;
+  --card-caution: #1a1811;
+  --card-danger: #1f131b;
+  --well: #172235;
+  --well-hover: #1e2c44;
+  --ink: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.22);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(63, 185, 80, 0.4);
+  --card-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(248, 250, 252, 0.05);
+  --grid-h: rgba(148, 163, 184, 0.045);
+  --grid-v: rgba(148, 163, 184, 0.028);
 
-  /* Semantic accents (WCAG 2.1 AA+ on #161B22 and white text on solid fills) */
+  /* Semantic accents (previous Matte Obsidian Ledger accents) */
   --green: #238636;
   --green-hover: #2ea043;
+  --green-fg: #ffffff;
   --green-ink: #3fb950;
   --green-wash: rgba(46, 160, 67, 0.14);
   --green-border: rgba(63, 185, 80, 0.38);
@@ -143,28 +153,33 @@
   --indigo-wash: rgba(129, 140, 248, 0.15);
   --indigo-border: rgba(165, 180, 252, 0.35);
 
-  /* GitHub Dark Green Contribution Heatmap ramp */
-  --heat-0: #161b22;
-  --heat-0-border: rgba(255, 255, 255, 0.08);
-  --heat-1: #0e4429;
-  --heat-1-border: rgba(57, 211, 83, 0.14);
-  --heat-2: #006d32;
-  --heat-2-border: rgba(57, 211, 83, 0.22);
-  --heat-3: #26a641;
-  --heat-3-border: rgba(57, 211, 83, 0.32);
-  --heat-4: #39d353;
-  --heat-4-border: rgba(57, 211, 83, 0.5);
+  --gold: #e3b341;
+  --danger: #f85149;
+  --info: #56d4dd;
 
-  --watermark-ink: rgba(240, 246, 252, 0.032);
-  --watermark-accent: rgba(57, 211, 83, 0.05);
-  --scrollbar-track: #0d1117;
-  --scrollbar-thumb: rgba(240, 246, 252, 0.2);
+  /* 365-Day Heatmap dark ramp: 0=empty, 1=over-cap red, 2..4=previous GitHub green */
+  --heat-0: #1b273b;
+  --heat-0-border: rgba(148, 163, 184, 0.18);
+  --heat-1: #da3633;
+  --heat-1-border: rgba(248, 81, 73, 0.55);
+  --heat-2: #006d32;
+  --heat-2-border: rgba(57, 211, 83, 0.26);
+  --heat-3: #26a641;
+  --heat-3-border: rgba(57, 211, 83, 0.4);
+  --heat-4: #39d353;
+  --heat-4-border: rgba(57, 211, 83, 0.6);
+
+  --watermark-ink: rgba(248, 250, 252, 0.06);
+  --watermark-accent: rgba(57, 211, 83, 0.08);
+  --scrollbar-track: #070b12;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.28);
   --scrollbar-thumb-hover: rgba(240, 246, 252, 0.36);
   --selection-bg: rgba(46, 160, 67, 0.28);
-  --selection-fg: #f0f6fc;
-  --bar-track-muted: rgba(240, 246, 252, 0.16);
-  --drawer-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
-  --fab-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --selection-fg: #f8fafc;
+  --bar-track-muted: rgba(148, 163, 184, 0.22);
+  --drawer-shadow: 0 18px 42px rgba(0, 0, 0, 0.7);
+  --fab-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  --scroll-progress-bg: var(--green-ink);
 }
 
 @layer base {
@@ -208,6 +223,14 @@
   body {
     position: relative;
   }
+}
+
+/* Subtle top radial editorial ambient wash in Midnight Ledger dark mode */
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 85% 45% at 12% -5%, rgba(46, 160, 67, 0.07), transparent 62%),
+    radial-gradient(ellipse 75% 40% at 92% 0%, rgba(210, 153, 34, 0.05), transparent 60%);
+  background-attachment: fixed;
 }
 
 /* Archival ruled ledger paper ground */
@@ -349,9 +372,9 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 2.5px;
   z-index: 60;
-  background-color: var(--green-ink);
+  background: var(--scroll-progress-bg);
   transform-origin: 0% 50%;
   transform: scaleX(0);
   pointer-events: none;
@@ -547,6 +570,62 @@
   animation: pipeline-sweep 1.5s linear infinite;
 }
 
+/* =====================================================================
+   Smooth Language Script Crossfade (View Transitions + CSS Fallback)
+   ===================================================================== */
+@keyframes lang-crossfade-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes lang-crossfade-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html[data-lang-transition="active"]::view-transition-old(root) {
+  animation: lang-crossfade-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-lang-transition="active"]::view-transition-new(root) {
+  animation: lang-crossfade-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-lang-phase] .indic-text,
+html[data-lang-phase] h1,
+html[data-lang-phase] h2,
+html[data-lang-phase] h3 {
+  transition: opacity 160ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-lang-phase="out"] .indic-text,
+html[data-lang-phase="out"] h1,
+html[data-lang-phase="out"] h2,
+html[data-lang-phase="out"] h3 {
+  opacity: 0;
+  transform: translate3d(0, -3px, 0);
+}
+
+html[data-lang-phase="in"] .indic-text,
+html[data-lang-phase="in"] h1,
+html[data-lang-phase="in"] h2,
+html[data-lang-phase="in"] h3 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   body,
@@ -571,6 +650,16 @@
   }
   .scroll-progress-bar {
     display: none;
+  }
+  .indic-text,
+  h1,
+  h2,
+  h3 {
+    transition: none !important;
+  }
+  html[data-lang-transition="active"]::view-transition-old(root),
+  html[data-lang-transition="active"]::view-transition-new(root) {
+    animation: none !important;
   }
   .court-stamp {
     transform: none !important;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 import {
   ApiError,
@@ -25,16 +26,22 @@ import {
   uploadReceipt,
   uploadVoice,
 } from "./api/client";
+import { AuthPage } from "./components/AuthPage";
 import { CapturePanel } from "./components/CapturePanel";
 import { CommandBar } from "./components/CommandBar";
 import { DisciplineHeatmap } from "./components/DisciplineHeatmap";
 import { DuplicateGuardCard } from "./components/DuplicateGuardCard";
 import { EnforcementCard } from "./components/EnforcementCard";
 import { ExpenseFeed } from "./components/ExpenseFeed";
+import { FaqPage } from "./components/FaqPage";
 import { HeroKpiStrip } from "./components/HeroKpiStrip";
 import { JudgeModeBanner, type DemoAction } from "./components/JudgeModeBanner";
 import { LiveCallWidget } from "./components/LiveCallWidget";
+import { NotFoundPage } from "./components/NotFoundPage";
+import { PrivacyPage } from "./components/PrivacyPage";
+import { SiteFooter } from "./components/SiteFooter";
 import { StarterScreen } from "./components/StarterScreen";
+import { SubPageShell } from "./components/SubPageShell";
 import {
   VoiceAssistantPanel,
   type AssistantDemoAction,
@@ -63,6 +70,7 @@ import type {
   VoiceUploadResponse,
 } from "./types/api";
 import { formatInr } from "./utils/audio";
+import { useRoute } from "./utils/router";
 
 const FALLBACK_LANGUAGES: LanguageOption[] = [
   { code: "en-IN", name: "English", nativeName: "English" },
@@ -79,7 +87,6 @@ const FALLBACK_LANGUAGES: LanguageOption[] = [
 ];
 
 const PERSONA_STORAGE_KEY = "sarvam-enforcer-persona";
-const ENTERED_WORKSPACE_KEY = "sarvam_entered_workspace";
 const THEME_STORAGE_KEY = "sarvam_theme";
 
 function loadInitialTheme(): "light" | "dark" {
@@ -95,14 +102,6 @@ function loadInitialTheme(): "light" | "dark" {
     // Ignore storage / matchMedia errors.
   }
   return "light";
-}
-
-function loadInitialEnteredWorkspace(): boolean {
-  try {
-    return window.sessionStorage.getItem(ENTERED_WORKSPACE_KEY) === "1";
-  } catch {
-    return false;
-  }
 }
 
 function loadInitialPersona(): PersonaId {
@@ -147,11 +146,11 @@ function localizedError(err: unknown, t: TranslationKeys): string {
 }
 
 export default function App() {
+  const { pathname, route, navigate } = useRoute();
   const [languages, setLanguages] = useState<LanguageOption[]>(FALLBACK_LANGUAGES);
   const [selectedLanguage, setSelectedLanguage] = useState<string>(loadInitialLanguage);
   const [selectedPersona, setSelectedPersona] = useState<PersonaId>(loadInitialPersona);
   const [autoDetectLanguage, setAutoDetectLanguage] = useState<boolean>(false);
-  const [showStarter, setShowStarter] = useState<boolean>(() => !loadInitialEnteredWorkspace());
   const [theme, setTheme] = useState<"light" | "dark">(loadInitialTheme);
   const [authStatus, setAuthStatus] = useState<AuthStatusResponse | null>(null);
   const [authBusy, setAuthBusy] = useState<boolean>(false);
@@ -188,8 +187,73 @@ export default function App() {
   const [statusToast, setStatusToast] = useState<string | null>(null);
 
   const slowTimerRef = useRef<number | null>(null);
+  const langSwapTimersRef = useRef<number[]>([]);
   const languageRef = useRef<string>(selectedLanguage);
   languageRef.current = selectedLanguage;
+
+  const handleLanguageChange = useCallback((nextCode: string) => {
+    if (nextCode === languageRef.current) return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      setSelectedLanguage(nextCode);
+      return;
+    }
+
+    // Clear any in-flight fallback timers if the user switches rapidly.
+    for (const id of langSwapTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    langSwapTimersRef.current = [];
+
+    const doc = document as Document & {
+      startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+    };
+
+    if (typeof doc.startViewTransition === "function") {
+      document.documentElement.dataset.langTransition = "active";
+      try {
+        const vt = doc.startViewTransition(() => {
+          flushSync(() => {
+            setSelectedLanguage(nextCode);
+          });
+        });
+        void vt.finished.finally(() => {
+          delete document.documentElement.dataset.langTransition;
+        });
+      } catch {
+        delete document.documentElement.dataset.langTransition;
+        setSelectedLanguage(nextCode);
+      }
+      return;
+    }
+
+    // Smooth CSS fallback for browsers without the View Transitions API.
+    const root = document.documentElement;
+    root.dataset.langPhase = "out";
+    const t1 = window.setTimeout(() => {
+      setSelectedLanguage(nextCode);
+      root.dataset.langPhase = "in";
+      const t2 = window.setTimeout(() => {
+        delete root.dataset.langPhase;
+      }, 260);
+      langSwapTimersRef.current.push(t2);
+    }, 100);
+    langSwapTimersRef.current.push(t1);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      for (const id of langSwapTimersRef.current) {
+        window.clearTimeout(id);
+      }
+      delete document.documentElement.dataset.langTransition;
+      delete document.documentElement.dataset.langPhase;
+    };
+  }, []);
 
   // Persist language choice and update <html lang="..."> for proper Indic script shaping.
   useEffect(() => {
@@ -213,7 +277,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", theme === "dark" ? "#0D1117" : "#F6F3EC");
+      meta.setAttribute("content", theme === "dark" ? "#070B12" : "#F6F3EC");
     }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -322,12 +386,7 @@ export default function App() {
       setDuplicateAlert(null);
       const uid = status.authenticated && status.user ? status.user.userId : DEFAULT_USER_ID;
       if (enterOnSuccess) {
-        try {
-          window.sessionStorage.setItem(ENTERED_WORKSPACE_KEY, "1");
-        } catch {
-          // Ignore storage access issues.
-        }
-        setShowStarter(false);
+        navigate("/app");
       }
       await refreshExpenses(true, uid);
       showToast(
@@ -706,12 +765,7 @@ export default function App() {
       : "safe";
 
   const enterWorkspace = (jumpToJudgeMode = false) => {
-    try {
-      window.sessionStorage.setItem(ENTERED_WORKSPACE_KEY, "1");
-    } catch {
-      // Ignore storage access issues (private browsing / sandboxed iframes).
-    }
-    setShowStarter(false);
+    navigate("/app");
     if (jumpToJudgeMode) {
       window.setTimeout(() => {
         const el = document.getElementById("judge-mode-section");
@@ -719,17 +773,17 @@ export default function App() {
           el.scrollIntoView({ behavior: "smooth", block: "start" });
           el.focus({ preventScroll: true });
         }
-      }, 60);
+      }, 90);
     }
   };
 
-  if (showStarter) {
+  if (route === "home") {
     return (
       <StarterScreen
         t={t}
         languages={languages}
         selectedLanguage={selectedLanguage}
-        onLanguageChange={setSelectedLanguage}
+        onLanguageChange={handleLanguageChange}
         theme={theme}
         onToggleTheme={toggleTheme}
         authStatus={authStatus}
@@ -739,6 +793,80 @@ export default function App() {
         onEnterWorkspace={() => enterWorkspace(false)}
         onJumpToJudgeMode={() => enterWorkspace(true)}
       />
+    );
+  }
+
+  if (route === "create-account" || route === "signin") {
+    return (
+      <SubPageShell
+        t={t}
+        currentRoute={route}
+        languages={languages}
+        selectedLanguage={selectedLanguage}
+        onLanguageChange={handleLanguageChange}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      >
+        <AuthPage
+          mode={route}
+          t={t}
+          theme={theme}
+          authStatus={authStatus}
+          authBusy={authBusy}
+          errorMessage={errorBanner}
+          onGoogleCredential={(cred) => void handleGoogleCredential(cred, true)}
+          onLogout={() => void handleLogout()}
+          onContinueToApp={() => enterWorkspace(false)}
+        />
+      </SubPageShell>
+    );
+  }
+
+  if (route === "faq") {
+    return (
+      <SubPageShell
+        t={t}
+        currentRoute="faq"
+        languages={languages}
+        selectedLanguage={selectedLanguage}
+        onLanguageChange={handleLanguageChange}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      >
+        <FaqPage t={t} selectedLanguage={selectedLanguage} />
+      </SubPageShell>
+    );
+  }
+
+  if (route === "privacy") {
+    return (
+      <SubPageShell
+        t={t}
+        currentRoute="privacy"
+        languages={languages}
+        selectedLanguage={selectedLanguage}
+        onLanguageChange={handleLanguageChange}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      >
+        <PrivacyPage t={t} selectedLanguage={selectedLanguage} />
+      </SubPageShell>
+    );
+  }
+
+  if (route === "not-found") {
+    return (
+      <SubPageShell
+        t={t}
+        currentRoute="not-found"
+        languages={languages}
+        selectedLanguage={selectedLanguage}
+        onLanguageChange={handleLanguageChange}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      >
+        <NotFoundPage t={t} pathname={pathname} />
+      </SubPageShell>
     );
   }
 
@@ -772,13 +900,13 @@ export default function App() {
           t={t}
           languages={languages}
           selectedLanguage={selectedLanguage}
-          onLanguageChange={setSelectedLanguage}
+          onLanguageChange={handleLanguageChange}
           selectedPersona={selectedPersona}
           onPersonaChange={setSelectedPersona}
           budget={budget}
           onUpdateBudget={handleUpdateBudget}
           budgetSaving={budgetSaving}
-          onOpenOverview={() => setShowStarter(true)}
+          onOpenOverview={() => navigate("/")}
           theme={theme}
           onToggleTheme={toggleTheme}
           authStatus={authStatus}
@@ -916,9 +1044,7 @@ export default function App() {
           />
         </div>
 
-        <footer className="passbook-double-rule indic-text pb-24 pt-4 text-center text-[11px] font-medium tracking-wide text-[var(--ink-muted)] sm:pb-20">
-          {t.footerText}
-        </footer>
+        <SiteFooter t={t} currentRoute="app" extraBottomPadding />
       </div>
     </div>
     <LiveCallWidget

@@ -109,7 +109,7 @@ function PipelineStepper({
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                     isDone
-                      ? "bg-[var(--green)] text-white"
+                      ? "bg-[var(--green)] text-[var(--green-fg)]"
                       : isRunning
                       ? "text-[var(--teal-ink)]"
                       : "text-[var(--ink-muted)]"
@@ -172,28 +172,28 @@ export function EnforcementCard({
     const idleStages: PipelineStage[] = [
       {
         id: "extract",
-        label: displaySource === "VOICE" ? "Saaras v4" : "Document AI",
+        label: displaySource === "VOICE" ? "Voice STT" : "Receipt OCR",
         ms: null,
         state: isRunning ? "running" : "idle",
         icon: displaySource === "VOICE" ? Mic : ScanText,
       },
       {
         id: "prism",
-        label: "Prism",
+        label: "Classifier",
         ms: null,
         state: isRunning ? "running" : "idle",
         icon: ShieldCheck,
       },
       {
         id: "chat",
-        label: "105B",
+        label: "AI Coach",
         ms: null,
         state: isRunning ? "running" : "idle",
         icon: Brain,
       },
       {
         id: "tts",
-        label: "Bulbul v4",
+        label: "Voice Reply",
         ms: null,
         state: isRunning ? "running" : "idle",
         icon: Volume2,
@@ -289,7 +289,7 @@ export function EnforcementCard({
   const pipelineStages: PipelineStage[] = [
     {
       id: "extract",
-      label: sourceType === "VOICE" ? "Saaras v4" : "Document AI",
+      label: sourceType === "VOICE" ? "Voice STT" : "Receipt OCR",
       ms: extractionLatencyMs ?? null,
       state: "done",
       icon: sourceType === "VOICE" ? Mic : ScanText,
@@ -300,21 +300,21 @@ export function EnforcementCard({
     },
     {
       id: "prism",
-      label: "Prism",
+      label: "Classifier",
       ms: typeof latencyMap.prism_ms === "number" ? latencyMap.prism_ms : null,
       state: typeof latencyMap.prism_ms === "number" ? "done" : "idle",
       icon: ShieldCheck,
     },
     {
       id: "chat",
-      label: "105B",
+      label: "AI Coach",
       ms: typeof latencyMap.chat_ms === "number" ? latencyMap.chat_ms : null,
       state: typeof latencyMap.chat_ms === "number" ? "done" : "idle",
       icon: Brain,
     },
     {
       id: "tts",
-      label: "Bulbul v4",
+      label: "Voice Reply",
       ms: typeof latencyMap.tts_ms === "number" ? latencyMap.tts_ms : null,
       state: typeof latencyMap.tts_ms === "number" ? "done" : "idle",
       icon: Volume2,
@@ -376,7 +376,7 @@ export function EnforcementCard({
         <div className="flex flex-wrap items-center gap-2">
           {transcript && (
             <div className="indic-text inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-[var(--teal-border)] bg-[var(--teal-wash)] px-3 py-1.5 text-xs text-[var(--ink)]">
-              <span className="shrink-0 font-semibold text-[var(--teal-ink)]">Saaras v4:</span>
+              <span className="shrink-0 font-semibold text-[var(--teal-ink)]">{t.transcriptLabel}:</span>
               <span>&ldquo;{transcript}&rdquo;</span>
             </div>
           )}
