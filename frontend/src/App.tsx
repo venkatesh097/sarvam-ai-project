@@ -955,7 +955,7 @@ export default function App() {
           />
         </svg>
       </div>
-      <div className="relative z-10 mx-auto max-w-7xl space-y-5 sm:space-y-6">
+      <div className="route-enter relative z-10 mx-auto max-w-7xl space-y-5 sm:space-y-6">
         <CommandBar
           t={t}
           languages={languages}

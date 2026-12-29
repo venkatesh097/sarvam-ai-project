@@ -382,12 +382,12 @@ export function VoiceAssistantPanel({
             <Globe2 className="h-3.5 w-3.5 shrink-0" />
             <span className="min-w-0 flex-1">{t.autoDetectLabel}</span>
             <span
-              className={`inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+              className={`inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 autoDetectLanguage ? "bg-[var(--green)]" : "bg-[var(--bar-track-muted)]"
               }`}
             >
               <span
-                className={`h-3 w-3 rounded-full bg-white transition-transform ${
+                className={`h-3 w-3 rounded-full bg-white shadow-sm transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   autoDetectLanguage ? "translate-x-3" : "translate-x-0"
                 }`}
               />

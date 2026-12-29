@@ -406,96 +406,112 @@ export function ExpenseFeed({
                   )}
                 </div>
 
-                {isSplitting && expense.amountInr !== null && (
-                  <div className="ledger-well animate-enter mt-3 rounded-lg p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="indic-text font-semibold text-[var(--ink)]">
-                        {t.splitQuestion}
-                      </span>
-                      <span className="indic-text font-tabular-mono rounded-full border border-[var(--green-border)] bg-[var(--green-wash)] px-2.5 py-0.5 font-bold text-[var(--green-ink)]">
-                        {tFormat(t.yourShare, {
-                          amount: formatInr(expense.amountInr / selectedCount),
-                        })}
-                      </span>
-                    </div>
+                {expense.amountInr !== null && (
+                  <div
+                    data-open={isSplitting ? "true" : "false"}
+                    aria-hidden={!isSplitting}
+                    className="smooth-collapse"
+                  >
+                    <div className="smooth-collapse-inner">
+                      <div className="ledger-well mt-3 rounded-lg p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="indic-text font-semibold text-[var(--ink)]">
+                            {t.splitQuestion}
+                          </span>
+                          <span className="indic-text font-tabular-mono rounded-full border border-[var(--green-border)] bg-[var(--green-wash)] px-2.5 py-0.5 font-bold text-[var(--green-ink)]">
+                            {tFormat(t.yourShare, {
+                              amount: formatInr(expense.amountInr / selectedCount),
+                            })}
+                          </span>
+                        </div>
 
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {SPLIT_COUNTS.map((count) => (
-                        <button
-                          key={count}
-                          type="button"
-                          onClick={() => setSelectedCount(count)}
-                          className={`font-tabular-mono h-9 min-w-[2.25rem] rounded-full border px-2.5 text-xs font-bold transition-colors active:scale-95 ${
-                            selectedCount === count
-                              ? "border-[var(--green)] bg-[var(--green)] text-[var(--green-fg)]"
-                              : "border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--green-border)] hover:bg-[var(--green-wash)]"
-                          }`}
-                        >
-                          {count}
-                        </button>
-                      ))}
-                    </div>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {SPLIT_COUNTS.map((count) => (
+                            <button
+                              key={count}
+                              type="button"
+                              onClick={() => setSelectedCount(count)}
+                              className={`font-tabular-mono h-9 min-w-[2.25rem] rounded-full border px-2.5 text-xs font-bold transition-colors active:scale-95 ${
+                                selectedCount === count
+                                  ? "border-[var(--green)] bg-[var(--green)] text-[var(--green-fg)]"
+                                  : "border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--green-border)] hover:bg-[var(--green-wash)]"
+                              }`}
+                            >
+                              {count}
+                            </button>
+                          ))}
+                        </div>
 
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleConfirmSplit(expense.id)}
-                        disabled={savingSplitId === expense.id}
-                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[var(--green)] px-3.5 py-1.5 text-xs font-semibold text-[var(--green-fg)] transition-colors hover:bg-[var(--green-hover)] disabled:opacity-50"
-                      >
-                        {savingSplitId === expense.id ? (
-                          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
-                        ) : (
-                          <Check className="h-3.5 w-3.5 shrink-0" />
-                        )}
-                        {tFormat(t.applySplit, { count: selectedCount })}
-                      </button>
+                        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleConfirmSplit(expense.id)}
+                            disabled={savingSplitId === expense.id}
+                            className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[var(--green)] px-3.5 py-1.5 text-xs font-semibold text-[var(--green-fg)] transition-colors hover:bg-[var(--green-hover)] disabled:opacity-50"
+                          >
+                            {savingSplitId === expense.id ? (
+                              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                            ) : (
+                              <Check className="h-3.5 w-3.5 shrink-0" />
+                            )}
+                            {tFormat(t.applySplit, { count: selectedCount })}
+                          </button>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleCopyWhatsApp(
-                            { ...expense, amountInr: expense.amountInr! / selectedCount },
-                            selectedCount,
-                            "drawer"
-                          )
-                        }
-                        className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--green-border)] hover:bg-[var(--green-wash)] hover:text-[var(--green-ink)]"
-                      >
-                        {copiedTarget === `${expense.id}:drawer` ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 shrink-0 text-[var(--green-ink)]" />
-                            {t.copiedReminder}
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5 shrink-0" />
-                            {t.copyWhatsAppReminder}
-                          </>
-                        )}
-                      </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopyWhatsApp(
+                                { ...expense, amountInr: expense.amountInr! / selectedCount },
+                                selectedCount,
+                                "drawer"
+                              )
+                            }
+                            className="indic-text inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--green-border)] hover:bg-[var(--green-wash)] hover:text-[var(--green-ink)]"
+                          >
+                            {copiedTarget === `${expense.id}:drawer` ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 shrink-0 text-[var(--green-ink)]" />
+                                {t.copiedReminder}
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5 shrink-0" />
+                                {t.copyWhatsAppReminder}
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
 
-                {isExpanded && hasDetails && (
-                  <div className="animate-enter mt-3 space-y-2 rounded-lg border border-[var(--border)] bg-[var(--paper)] p-3.5 text-xs">
-                    {expense.transcript && (
-                      <div className="indic-text">
-                        <span className="font-semibold text-[var(--teal-ink)]">
-                          {t.transcriptLabel}:{" "}
-                        </span>
-                        <span className="text-[var(--ink-secondary)]">{expense.transcript}</span>
+                {hasDetails && (
+                  <div
+                    data-open={isExpanded ? "true" : "false"}
+                    aria-hidden={!isExpanded}
+                    className="smooth-collapse"
+                  >
+                    <div className="smooth-collapse-inner">
+                      <div className="mt-3 space-y-2 rounded-lg border border-[var(--border)] bg-[var(--paper)] p-3.5 text-xs">
+                        {expense.transcript && (
+                          <div className="indic-text">
+                            <span className="font-semibold text-[var(--teal-ink)]">
+                              {t.transcriptLabel}:{" "}
+                            </span>
+                            <span className="text-[var(--ink-secondary)]">{expense.transcript}</span>
+                          </div>
+                        )}
+                        {expense.roastText && (
+                          <div className="indic-text border-t border-[var(--border-subtle)] pt-2 first:border-t-0 first:pt-0">
+                            <span className="font-semibold text-[var(--vermilion-ink)]">{t.roastLabel}: </span>
+                            <span className="text-[var(--ink)]">
+                              {sanitizeRoastText(expense.roastText)}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    )}
-                    {expense.roastText && (
-                      <div className="indic-text border-t border-[var(--border-subtle)] pt-2 first:border-t-0 first:pt-0">
-                        <span className="font-semibold text-[var(--vermilion-ink)]">{t.roastLabel}: </span>
-                        <span className="text-[var(--ink)]">
-                          {sanitizeRoastText(expense.roastText)}
-                        </span>
-                      </div>
-                    )}
+                    </div>
                   </div>
                 )}
               </li>

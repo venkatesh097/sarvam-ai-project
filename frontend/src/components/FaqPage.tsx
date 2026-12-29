@@ -160,23 +160,27 @@ export function FaqPage({ t, selectedLanguage }: FaqPageProps) {
                 >
                   <span>{item.question}</span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-[var(--green-ink)] transition-transform duration-150 ${
+                    className={`h-4 w-4 shrink-0 text-[var(--green-ink)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isOpen ? "rotate-180" : ""
                     }`}
                     aria-hidden="true"
                   />
                 </button>
               </h2>
-              {isOpen && (
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={headerId}
-                  className="border-t border-[var(--border-subtle)] bg-[var(--card)] px-4 py-4 text-sm leading-relaxed text-[var(--ink-secondary)] sm:px-5"
-                >
-                  {item.answer}
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={headerId}
+                aria-hidden={!isOpen}
+                data-open={isOpen ? "true" : "false"}
+                className="smooth-collapse"
+              >
+                <div className="smooth-collapse-inner">
+                  <div className="border-t border-[var(--border-subtle)] bg-[var(--card)] px-4 py-4 text-sm leading-relaxed text-[var(--ink-secondary)] sm:px-5">
+                    {item.answer}
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           );
         })}

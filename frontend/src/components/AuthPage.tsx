@@ -41,21 +41,29 @@ export function AuthPage({
   return (
     <div className="mx-auto max-w-xl">
       <article className="ledger-card rounded-xl border-t-[4px] border-t-[var(--green-ink)] p-6 sm:p-9">
-        {/* Switching tab strip */}
+        {/* Switching tab strip with sliding pill */}
         <div
           role="tablist"
           aria-label={t.authModeTabsAria}
-          className="ledger-well grid grid-cols-2 gap-1 rounded-lg p-1"
+          className="ledger-well relative grid grid-cols-2 rounded-lg p-1"
         >
+          <span
+            aria-hidden="true"
+            style={{
+              width: "calc(50% - 4px)",
+              transform: isCreate ? "translate3d(4px, 0, 0)" : "translate3d(calc(100% + 4px), 0, 0)",
+            }}
+            className="pointer-events-none absolute inset-y-1 left-0 rounded-md bg-[var(--green)] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          />
           <AppLink
             to="/create-account"
             role="tab"
             aria-selected={isCreate}
             onClick={onClearError}
-            className={`indic-text inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`indic-text relative z-10 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${
               isCreate
-                ? "bg-[var(--green)] text-[var(--green-fg)]"
-                : "text-[var(--ink-secondary)] hover:bg-[var(--card)] hover:text-[var(--ink)]"
+                ? "text-[var(--green-fg)]"
+                : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
             <UserPlus className="h-3.5 w-3.5 shrink-0" />
@@ -66,10 +74,10 @@ export function AuthPage({
             role="tab"
             aria-selected={!isCreate}
             onClick={onClearError}
-            className={`indic-text inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`indic-text relative z-10 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${
               !isCreate
-                ? "bg-[var(--green)] text-[var(--green-fg)]"
-                : "text-[var(--ink-secondary)] hover:bg-[var(--card)] hover:text-[var(--ink)]"
+                ? "text-[var(--green-fg)]"
+                : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
             <LogIn className="h-3.5 w-3.5 shrink-0" />
@@ -77,6 +85,10 @@ export function AuthPage({
           </AppLink>
         </div>
 
+        <div
+          key={mode}
+          className={isCreate ? "tab-slide-from-left" : "tab-slide-from-right"}
+        >
         {/* Heading */}
         <div className="mt-6">
           <h1 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
@@ -194,6 +206,7 @@ export function AuthPage({
           >
             {isCreate ? t.authSwitchToSignIn : t.authSwitchToCreate}
           </AppLink>
+        </div>
         </div>
       </article>
     </div>

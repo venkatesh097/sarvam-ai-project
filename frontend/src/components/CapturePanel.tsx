@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   FileText,
   Loader2,
@@ -29,6 +29,38 @@ export function CapturePanel({
   onError,
 }: CapturePanelProps) {
   const [tab, setTab] = useState<"receipt" | "voice">("receipt");
+  const tabGroupRef = useRef<HTMLDivElement | null>(null);
+  const tabBtnRefs = useRef<Partial<Record<"receipt" | "voice", HTMLButtonElement | null>>>({});
+  const [thumbStyle, setThumbStyle] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  const measureActiveTab = useCallback(() => {
+    const activeBtn = tabBtnRefs.current[tab];
+    if (!activeBtn) return;
+    setThumbStyle({
+      left: activeBtn.offsetLeft,
+      width: activeBtn.offsetWidth,
+      ready: true,
+    });
+  }, [tab]);
+
+  useLayoutEffect(() => {
+    measureActiveTab();
+  }, [measureActiveTab, t.receiptTab, t.voiceTab]);
+
+  useEffect(() => {
+    const group = tabGroupRef.current;
+    if (!group || typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measureActiveTab);
+      return () => window.removeEventListener("resize", measureActiveTab);
+    }
+    const ro = new ResizeObserver(measureActiveTab);
+    ro.observe(group);
+    return () => ro.disconnect();
+  }, [measureActiveTab]);
 
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [receiptPreviewUrl, setReceiptPreviewUrl] = useState<string | null>(null);
@@ -192,18 +224,35 @@ export function CapturePanel({
         </h2>
 
         <div
+          ref={tabGroupRef}
           role="tablist"
           aria-label={t.liveCapture}
-          className="ledger-well inline-flex rounded-lg p-0.5"
+          className="ledger-well relative inline-flex items-center gap-0.5 rounded-lg p-0.5"
         >
+          <span
+            aria-hidden="true"
+            style={{
+              width: `${thumbStyle.width}px`,
+              transform: `translate3d(${thumbStyle.left}px, 0, 0)`,
+              backgroundColor: tab === "receipt" ? "var(--green)" : "var(--teal)",
+            }}
+            className={`pointer-events-none absolute inset-y-0.5 left-0 rounded-md shadow-sm motion-reduce:transition-none ${
+              thumbStyle.ready
+                ? "opacity-100 transition-[transform,width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                : "opacity-0"
+            }`}
+          />
           <button
+            ref={(el) => {
+              tabBtnRefs.current.receipt = el;
+            }}
             type="button"
             role="tab"
             aria-selected={tab === "receipt"}
             onClick={() => setTab("receipt")}
-            className={`indic-text inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
+            className={`indic-text relative z-10 inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-200 ${
               tab === "receipt"
-                ? "bg-[var(--green)] text-[var(--green-fg)]"
+                ? `${thumbStyle.ready ? "bg-transparent" : "bg-[var(--green)]"} text-[var(--green-fg)]`
                 : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
@@ -211,13 +260,16 @@ export function CapturePanel({
             {t.receiptTab}
           </button>
           <button
+            ref={(el) => {
+              tabBtnRefs.current.voice = el;
+            }}
             type="button"
             role="tab"
             aria-selected={tab === "voice"}
             onClick={() => setTab("voice")}
-            className={`indic-text inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
+            className={`indic-text relative z-10 inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-200 ${
               tab === "voice"
-                ? "bg-[var(--teal)] text-white"
+                ? `${thumbStyle.ready ? "bg-transparent" : "bg-[var(--teal)]"} text-white`
                 : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
@@ -228,7 +280,11 @@ export function CapturePanel({
       </div>
 
       {tab === "receipt" ? (
-        <div className="mt-4 flex flex-1 flex-col justify-between gap-3.5">
+        <div
+          key="receipt"
+          role="tabpanel"
+          className="tab-slide-from-left mt-4 flex flex-1 flex-col justify-between gap-3.5"
+        >
           <div className="flex flex-1 flex-col gap-2.5">
             <div
               role="button"
@@ -334,7 +390,11 @@ export function CapturePanel({
           </button>
         </div>
       ) : (
-        <div className="mt-4 flex flex-1 flex-col justify-between gap-3.5">
+        <div
+          key="voice"
+          role="tabpanel"
+          className="tab-slide-from-right mt-4 flex flex-1 flex-col justify-between gap-3.5"
+        >
           <div className="flex flex-1 flex-col items-center justify-center gap-3.5 rounded-xl border border-[var(--border)] bg-[var(--paper)] px-4 py-6 text-center">
             <button
               type="button"

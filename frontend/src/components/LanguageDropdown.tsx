@@ -166,7 +166,7 @@ export function LanguageDropdown({
           aria-label={ariaLabel}
           tabIndex={-1}
           onKeyDown={handleListKeyDown}
-          className={`animate-enter absolute top-[calc(100%+6px)] z-50 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--card)] shadow-[var(--drawer-shadow)] ${
+          className={`animate-dropdown absolute top-[calc(100%+6px)] z-50 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--card)] shadow-[var(--drawer-shadow)] ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >

@@ -37,6 +37,11 @@ export function SubPageShell({
     { to: "/privacy", label: t.navPrivacy, route: "privacy" },
   ];
 
+  const contentKey =
+    currentRoute === "create-account" || currentRoute === "signin"
+      ? "auth"
+      : currentRoute;
+
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden px-3 py-5 sm:px-6 sm:py-8">
       <div className="ledger-grid" aria-hidden="true" />
@@ -114,7 +119,7 @@ export function SubPageShell({
           </div>
         </header>
 
-        <main className="animate-enter flex-1">{children}</main>
+        <main key={contentKey} className="route-enter flex-1">{children}</main>
 
         <SiteFooter t={t} currentRoute={currentRoute} />
       </div>

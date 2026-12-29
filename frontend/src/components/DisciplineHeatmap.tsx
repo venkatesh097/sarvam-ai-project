@@ -138,7 +138,7 @@ export function DisciplineHeatmap({
             <div
               role="region"
               aria-label={t.heatmapHowWeCountBtn}
-              className="indic-text animate-enter absolute right-0 z-20 mt-2 w-72 max-w-[calc(100vw-3rem)] rounded-lg border border-[var(--border-strong)] bg-[var(--card)] p-3 text-xs leading-relaxed text-[var(--ink-secondary)] shadow-[var(--drawer-shadow)]"
+              className="indic-text animate-dropdown absolute right-0 z-20 mt-2 w-72 max-w-[calc(100vw-3rem)] rounded-lg border border-[var(--border-strong)] bg-[var(--card)] p-3 text-xs leading-relaxed text-[var(--ink-secondary)] shadow-[var(--drawer-shadow)]"
             >
               {t.heatmapHowWeCountBody}
             </div>
