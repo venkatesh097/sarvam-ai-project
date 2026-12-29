@@ -146,15 +146,15 @@ export function DisciplineHeatmap({
         </div>
       </div>
 
-      {/* 53-week x 7-day horizontally scrollable grid (zero page overflow on 390px) */}
+      {/* Full-width responsive 53-week x 7-day grid (horizontal scroll only below 740px) */}
       <div className="mt-4 overflow-x-auto pb-2">
-        <div className="inline-flex min-w-max flex-col gap-1.5">
-          {/* Month headers */}
-          <div className="relative ml-9 h-4 text-[10px] font-medium text-[var(--ink-muted)]">
+        <div className="flex w-full min-w-[740px] flex-col gap-1.5">
+          {/* Month headers aligned proportionally to columns */}
+          <div className="relative ml-9 h-4 text-[11px] font-medium text-[var(--ink-muted)]">
             {monthLabels.map((m) => (
               <span
                 key={`${m.weekIdx}-${m.label}`}
-                style={{ left: `${m.weekIdx * 14}px` }}
+                style={{ left: `${(m.weekIdx / Math.max(1, weeks.length)) * 100}%` }}
                 className="absolute top-0 whitespace-nowrap"
               >
                 {m.label}
@@ -162,30 +162,39 @@ export function DisciplineHeatmap({
             ))}
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex items-stretch gap-2">
             {/* Left weekday labels */}
-            <div className="grid w-7 shrink-0 grid-rows-7 gap-[3px] text-[10px] font-medium text-[var(--ink-muted)]">
+            <div className="grid w-7 shrink-0 grid-rows-7 gap-[3px] text-[10px] font-medium text-[var(--ink-muted)] sm:gap-[4px]">
               {[0, 1, 2, 3, 4, 5, 6].map((rowIdx) => {
                 const match = WEEKDAY_LABELS.find((w) => w.row === rowIdx);
                 return (
-                  <span key={rowIdx} className="flex h-[11px] items-center justify-end pr-0.5 leading-none">
+                  <span key={rowIdx} className="flex items-center justify-end pr-0.5 leading-none">
                     {match ? match.label : ""}
                   </span>
                 );
               })}
             </div>
 
-            {/* Weeks grid */}
+            {/* Weeks grid stretched edge-to-edge */}
             <div
               role="grid"
               aria-label={t.heatmapTitle}
-              className="flex gap-[3px]"
+              style={{
+                gridTemplateColumns: `repeat(${Math.max(1, weeks.length)}, minmax(0, 1fr))`,
+              }}
+              className="grid flex-1 gap-[3px] sm:gap-[4px]"
             >
               {weeks.map((week, wIdx) => (
-                <div key={wIdx} role="row" className="grid grid-rows-7 gap-[3px]">
+                <div key={wIdx} role="row" className="grid grid-rows-7 gap-[3px] sm:gap-[4px]">
                   {week.map((cell) => {
                     if (!cell.day) {
-                      return <span key={cell.key} className="h-[11px] w-[11px]" aria-hidden="true" />;
+                      return (
+                        <span
+                          key={cell.key}
+                          className="aspect-square w-full"
+                          aria-hidden="true"
+                        />
+                      );
                     }
                     const day = cell.day;
                     const styleTokens = HEAT_STYLE_VARS[day.level] ?? HEAT_STYLE_VARS[0];
@@ -216,8 +225,8 @@ export function DisciplineHeatmap({
                           backgroundColor: styleTokens.bg,
                           borderColor: isSelected ? "var(--ink)" : styleTokens.border,
                         }}
-                        className={`h-[11px] w-[11px] rounded-[2px] border transition-transform duration-100 hover:scale-125 focus-visible:scale-125 ${
-                          isSelected ? "scale-125" : ""
+                        className={`aspect-square w-full rounded-[3px] border transition-transform duration-100 hover:z-10 hover:scale-125 focus-visible:z-10 focus-visible:scale-125 ${
+                          isSelected ? "z-10 scale-125" : ""
                         }`}
                       />
                     );
