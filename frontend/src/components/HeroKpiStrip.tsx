@@ -120,10 +120,14 @@ export function HeroKpiStrip({ t, budget, streak, loading }: HeroKpiStripProps) 
             />
           </div>
 
-          <div className="indic-text font-tabular-mono mt-2.5 flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--ink-muted)]">
-            <span className="text-[var(--green-ink)]">{t.safeLabel}</span>
-            <span className="text-[var(--brass-ink)]">{t.cautionLabel}</span>
-            <span className="text-[var(--ink-secondary)]">
+          <div className="indic-text font-tabular-mono relative mt-2.5 h-4 text-[10px] font-medium text-[var(--ink-muted)] sm:text-[11px]">
+            <span className="absolute left-0 top-0 whitespace-nowrap text-[var(--green-ink)]">
+              {t.safeLabel}
+            </span>
+            <span className="absolute left-[75%] top-0 -translate-x-1/2 whitespace-nowrap text-[var(--brass-ink)]">
+              {t.cautionLabel}
+            </span>
+            <span className="absolute right-0 top-0 whitespace-nowrap text-[var(--ink-secondary)]">
               {tFormat(t.capLabel, { amount: formatInr(dailyLimit) })}
             </span>
           </div>

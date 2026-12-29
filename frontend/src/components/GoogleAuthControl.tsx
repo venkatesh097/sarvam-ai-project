@@ -109,7 +109,7 @@ export function GoogleAuthControl({
         theme: theme === "dark" ? "filled_black" : "outline",
         size: variant === "starter" ? "large" : "medium",
         text: variant === "starter" ? "continue_with" : "signin_with",
-        shape: "pill",
+        shape: theme === "dark" ? "rectangular" : "pill",
         logo_alignment: "left",
       });
       return true;
@@ -245,14 +245,14 @@ export function GoogleAuthControl({
     <div
       style={{ colorScheme: "light", lineHeight: 0 }}
       className={`inline-flex max-w-full items-center justify-center ${
-        busy ? "pointer-events-none opacity-60" : ""
-      }`}
+        theme === "dark" ? "gsi-dark-frame" : ""
+      } ${busy ? "pointer-events-none opacity-60" : ""}`}
       aria-label={t.authSignInGoogle}
     >
       <div
         ref={btnContainerRef}
         style={{ colorScheme: "light", lineHeight: 0 }}
-        className="flex items-center"
+        className={theme === "dark" ? "gsi-dark-inner flex items-center" : "flex items-center"}
       />
     </div>
   );

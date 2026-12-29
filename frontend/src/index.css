@@ -233,6 +233,23 @@
   background-attachment: fixed;
 }
 
+/* Crisp dark-mode framing for Google GIS button (clips Google's white iframe border) */
+[data-theme="dark"] .gsi-dark-frame {
+  background-color: #202124;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+
+[data-theme="dark"] .gsi-dark-frame:hover {
+  border-color: var(--green-border);
+}
+
+[data-theme="dark"] .gsi-dark-inner {
+  margin: -2px;
+}
+
 /* Archival ruled ledger paper ground */
 .ledger-grid {
   pointer-events: none;
