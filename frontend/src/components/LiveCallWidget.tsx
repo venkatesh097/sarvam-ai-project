@@ -21,12 +21,13 @@ import {
   PhoneOff,
   X,
 } from "lucide-react";
-import type { TranslationKeys } from "../i18n/translations";
+import { tFormat, type TranslationKeys } from "../i18n/translations";
+import { extractFirstName } from "../utils/user";
 
 const AGENT_APP_ID = "Conversatio-1f12b9c3-a368";
 const AGENT_ORG_ID = "01a18d97-686f-7d22-b0fc-c946c0a12a77";
 const AGENT_WORKSPACE_ID = "01a18d97-6875-75a6-93e5-e470352ad0d2";
-const AGENT_USER_ID = "demo-user";
+const DEFAULT_AGENT_USER_ID = "demo-user";
 const PROXY_BASE_URL = "/api/sarvam/";
 
 const LANGUAGE_MAP: Record<string, NonNullable<InteractionConfig["initial_language_name"]>> = {
@@ -55,6 +56,8 @@ interface TranscriptEntry {
 interface LiveCallWidgetProps {
   t: TranslationKeys;
   selectedLanguage: string;
+  userId: string;
+  displayName?: string | null;
 }
 
 function mapFriendlyCallError(err: unknown, t: TranslationKeys): string {
@@ -78,7 +81,16 @@ function mapFriendlyCallError(err: unknown, t: TranslationKeys): string {
   return t.liveCallErrGeneric;
 }
 
-export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
+export function LiveCallWidget({
+  t,
+  selectedLanguage,
+  userId,
+  displayName = null,
+}: LiveCallWidgetProps) {
+  const firstName = extractFirstName(displayName);
+  const greetingMessage = firstName
+    ? tFormat(t.liveCallGreetingSignedIn, { name: firstName })
+    : t.liveCallGreetingGuest;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
   const [muted, setMuted] = useState(false);
@@ -218,6 +230,9 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
         },
       });
 
+      const resolvedUserId = userId.trim() || DEFAULT_AGENT_USER_ID;
+      const cleanDisplayName = displayName?.trim() || "";
+
       const agent = new ConversationAgent({
         apiKey: "",
         baseUrl: PROXY_BASE_URL,
@@ -225,7 +240,13 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
         audioInterface,
         config: {
           user_identifier_type: "custom",
-          user_identifier: AGENT_USER_ID,
+          user_identifier: resolvedUserId,
+          agent_variables: {
+            user_id: resolvedUserId,
+            user_name: firstName ?? "",
+            display_name: cleanDisplayName,
+          },
+          initial_bot_message: greetingMessage,
           org_id: AGENT_ORG_ID,
           workspace_id: AGENT_WORKSPACE_ID,
           app_id: AGENT_APP_ID,
@@ -466,7 +487,11 @@ export function LiveCallWidget({ t, selectedLanguage }: LiveCallWidgetProps) {
 
             {transcript.length === 0 && !errorMessage ? (
               <p className="indic-text py-6 text-center text-xs text-[var(--ink-muted)]">
-                {callStatus === "connecting" ? t.liveCallConnecting : t.liveCallEmptyHint}
+                {callStatus === "connecting"
+                  ? t.liveCallConnecting
+                  : firstName
+                  ? greetingMessage
+                  : t.liveCallEmptyHint}
               </p>
             ) : (
               transcript.map((item) => (

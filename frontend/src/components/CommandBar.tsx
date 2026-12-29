@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Check, Edit3, Globe2, Loader2, Moon, Sun, X } from "lucide-react";
-import type { TranslationKeys } from "../i18n/translations";
+import { tFormat, type TranslationKeys } from "../i18n/translations";
 import type {
   AuthStatusResponse,
   BudgetSummaryResponse,
@@ -8,6 +8,7 @@ import type {
   PersonaId,
 } from "../types/api";
 import { formatInr } from "../utils/audio";
+import { extractFirstName } from "../utils/user";
 import { GoogleAuthControl } from "./GoogleAuthControl";
 
 interface CommandBarProps {
@@ -71,6 +72,11 @@ export function CommandBar({
     }
   };
 
+  const signedInFirstName =
+    authStatus?.authenticated && authStatus.user
+      ? extractFirstName(authStatus.user.displayName)
+      : null;
+
   return (
     <header className="ledger-bar rounded-xl px-3.5 py-3 sm:px-5">
       <div className="flex flex-col gap-3">
@@ -78,15 +84,21 @@ export function CommandBar({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <img
-              src="/icon.svg"
-              alt=""
-              aria-hidden="true"
-              className="h-10 w-10 shrink-0"
+              src="/icon-192.png?v=2"
+              alt="Sarvam AI Financial Enforcer"
+              className="h-10 w-10 shrink-0 object-contain"
             />
             <div className="min-w-0">
-              <h1 className="font-display text-base font-semibold leading-tight tracking-tight text-[var(--ink)] sm:text-lg">
-                {t.appTitle}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-base font-semibold leading-tight tracking-tight text-[var(--ink)] sm:text-lg">
+                  {t.appTitle}
+                </h1>
+                {signedInFirstName && (
+                  <span className="indic-text rounded-full border border-[var(--green-border)] bg-[var(--green-wash)] px-2 py-0.5 text-[10px] font-semibold text-[var(--green-ink)]">
+                    {tFormat(t.welcomeUser, { name: signedInFirstName })}
+                  </span>
+                )}
+              </div>
               <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] font-medium tracking-wide text-[var(--ink-muted)] sm:text-[11px]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--green-ink)]" aria-hidden="true" />
                 <span>Document AI</span>

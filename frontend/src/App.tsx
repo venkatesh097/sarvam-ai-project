@@ -158,8 +158,9 @@ export default function App() {
   const [heatmap, setHeatmap] = useState<HeatmapResponse | null>(null);
   const [loadingHeatmap, setLoadingHeatmap] = useState<boolean>(false);
 
-  const effectiveUserId =
-    authStatus?.authenticated && authStatus.user ? authStatus.user.userId : DEFAULT_USER_ID;
+  const signedInUser =
+    authStatus?.authenticated && authStatus.user ? authStatus.user : null;
+  const effectiveUserId = signedInUser ? signedInUser.userId : DEFAULT_USER_ID;
 
   const t = useMemo(() => getTranslations(selectedLanguage), [selectedLanguage]);
 
@@ -212,7 +213,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", theme === "dark" ? "#0D1117" : "#0F5132");
+      meta.setAttribute("content", theme === "dark" ? "#0D1117" : "#F6F3EC");
     }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -307,7 +308,10 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleGoogleCredential = async (credential: string) => {
+  const handleGoogleCredential = async (
+    credential: string,
+    enterOnSuccess = false
+  ) => {
     setAuthBusy(true);
     setErrorBanner(null);
     try {
@@ -317,10 +321,18 @@ export default function App() {
       setAssistantResult(null);
       setDuplicateAlert(null);
       const uid = status.authenticated && status.user ? status.user.userId : DEFAULT_USER_ID;
+      if (enterOnSuccess) {
+        try {
+          window.sessionStorage.setItem(ENTERED_WORKSPACE_KEY, "1");
+        } catch {
+          // Ignore storage access issues.
+        }
+        setShowStarter(false);
+      }
       await refreshExpenses(true, uid);
       showToast(
         tFormat(t.authSignedInToast, {
-          name: status.user?.displayName || status.user?.email || "Google",
+          name: status.user?.displayName || status.user?.email || t.authSignedInFallback,
         })
       );
     } catch {
@@ -402,7 +414,7 @@ export default function App() {
     setErrorBanner(null);
     try {
       const updated = await updateBudget({
-        userId: DEFAULT_USER_ID,
+        userId: effectiveUserId,
         dailyLimitInr: newLimitInr,
       });
       setBudget(updated);
@@ -438,7 +450,7 @@ export default function App() {
         languageCode: selectedLanguage,
         persona: selectedPersona,
         autoDetectLanguage,
-        userId: DEFAULT_USER_ID,
+        userId: effectiveUserId,
       });
       await applyAssistantResult(res);
     } catch (err) {
@@ -455,7 +467,7 @@ export default function App() {
     setErrorBanner(null);
     startSlowTimer();
     try {
-      const res = await runDemoCourt(selectedLanguage, selectedPersona, DEFAULT_USER_ID);
+      const res = await runDemoCourt(selectedLanguage, selectedPersona, effectiveUserId);
       await applyAssistantResult(res);
     } catch (err) {
       setErrorBanner(localizedError(err, t));
@@ -472,7 +484,7 @@ export default function App() {
     setErrorBanner(null);
     startSlowTimer();
     try {
-      const res = await runDemoAskLedger(selectedLanguage, selectedPersona, DEFAULT_USER_ID);
+      const res = await runDemoAskLedger(selectedLanguage, selectedPersona, effectiveUserId);
       await applyAssistantResult(res);
     } catch (err) {
       setErrorBanner(localizedError(err, t));
@@ -489,7 +501,7 @@ export default function App() {
     setErrorBanner(null);
     startSlowTimer();
     try {
-      const res = await runNightlyAudit(selectedLanguage, selectedPersona, DEFAULT_USER_ID);
+      const res = await runNightlyAudit(selectedLanguage, selectedPersona, effectiveUserId);
       await applyAssistantResult(res);
     } catch (err) {
       setErrorBanner(localizedError(err, t));
@@ -506,7 +518,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await runDemoReceipt(selectedLanguage, DEFAULT_USER_ID, selectedPersona);
+      const res = await runDemoReceipt(selectedLanguage, effectiveUserId, selectedPersona);
       applyReceiptResult(res, true);
       await refreshExpenses(false);
     } catch (err) {
@@ -523,7 +535,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await runDemoVoice(selectedLanguage, DEFAULT_USER_ID, selectedPersona);
+      const res = await runDemoVoice(selectedLanguage, effectiveUserId, selectedPersona);
       applyVoiceResult(res, true);
       await refreshExpenses(false);
     } catch (err) {
@@ -540,7 +552,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await runDemoDuplicate(DEFAULT_USER_ID, selectedPersona);
+      const res = await runDemoDuplicate(effectiveUserId, selectedPersona);
       // Fallback in case the seed row was absent and upload succeeded instead of returning 409.
       applyReceiptResult(res, true);
       await refreshExpenses(false);
@@ -558,7 +570,7 @@ export default function App() {
     setErrorBanner(null);
     setDuplicateAlert(null);
     try {
-      const res = await runDemoReset(DEFAULT_USER_ID);
+      const res = await runDemoReset(effectiveUserId);
       setBudget(res.budget);
       setStreak(res.streak);
       setExpenses([]);
@@ -580,7 +592,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await uploadReceipt(file, selectedLanguage, DEFAULT_USER_ID, "en-IN", selectedPersona);
+      const res = await uploadReceipt(file, selectedLanguage, effectiveUserId, "en-IN", selectedPersona);
       applyReceiptResult(res, false);
       await refreshExpenses(false);
     } catch (err) {
@@ -599,7 +611,7 @@ export default function App() {
     setDuplicateAlert(null);
     startSlowTimer();
     try {
-      const res = await uploadVoice(file, selectedLanguage, DEFAULT_USER_ID, selectedPersona);
+      const res = await uploadVoice(file, selectedLanguage, effectiveUserId, selectedPersona);
       applyVoiceResult(res, false);
       await refreshExpenses(false);
     } catch (err) {
@@ -657,7 +669,7 @@ export default function App() {
     setTestingLowConfidence(true);
     setErrorBanner(null);
     try {
-      const res = await runDemoLowConfidence(DEFAULT_USER_ID);
+      const res = await runDemoLowConfidence(effectiveUserId);
       setBudget(res.budget);
       setStreak(res.streak);
       await refreshExpenses(false);
@@ -720,6 +732,10 @@ export default function App() {
         onLanguageChange={setSelectedLanguage}
         theme={theme}
         onToggleTheme={toggleTheme}
+        authStatus={authStatus}
+        authBusy={authBusy}
+        onGoogleCredential={(cred) => void handleGoogleCredential(cred, true)}
+        onLogout={() => void handleLogout()}
         onEnterWorkspace={() => enterWorkspace(false)}
         onJumpToJudgeMode={() => enterWorkspace(true)}
       />
@@ -905,7 +921,12 @@ export default function App() {
         </footer>
       </div>
     </div>
-    <LiveCallWidget t={t} selectedLanguage={selectedLanguage} />
+    <LiveCallWidget
+      t={t}
+      selectedLanguage={selectedLanguage}
+      userId={effectiveUserId}
+      displayName={signedInUser?.displayName ?? null}
+    />
     </>
   );
 }

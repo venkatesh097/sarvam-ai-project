@@ -10,8 +10,9 @@ import {
   Sun,
   Volume2,
 } from "lucide-react";
-import type { TranslationKeys } from "../i18n/translations";
-import type { LanguageOption } from "../types/api";
+import { type TranslationKeys } from "../i18n/translations";
+import type { AuthStatusResponse, LanguageOption } from "../types/api";
+import { GoogleAuthControl } from "./GoogleAuthControl";
 
 interface StarterScreenProps {
   t: TranslationKeys;
@@ -20,6 +21,10 @@ interface StarterScreenProps {
   onLanguageChange: (code: string) => void;
   theme: "light" | "dark";
   onToggleTheme: () => void;
+  authStatus: AuthStatusResponse | null;
+  authBusy: boolean;
+  onGoogleCredential: (credential: string) => void;
+  onLogout: () => void;
   onEnterWorkspace: () => void;
   onJumpToJudgeMode: () => void;
 }
@@ -31,9 +36,15 @@ export function StarterScreen({
   onLanguageChange,
   theme,
   onToggleTheme,
+  authStatus,
+  authBusy,
+  onGoogleCredential,
+  onLogout,
   onEnterWorkspace,
   onJumpToJudgeMode,
 }: StarterScreenProps) {
+  const isSignedIn = Boolean(authStatus?.authEnabled && authStatus.authenticated && authStatus.user);
+
   const capabilities = [
     { name: "Document AI", desc: t.starterCapDocAi, icon: ScanText, color: "text-[var(--green-ink)]" },
     { name: "Saaras v4", desc: t.starterCapSaaras, icon: Mic, color: "text-[var(--teal-ink)]" },
@@ -44,7 +55,7 @@ export function StarterScreen({
   ];
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center px-3 py-8 sm:px-6 sm:py-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden px-3 py-8 sm:px-6 sm:py-12">
       <div className="ledger-grid" aria-hidden="true" />
       <div className="parallax-layer" aria-hidden="true">
         <span className="parallax-rupee">₹</span>
@@ -69,10 +80,9 @@ export function StarterScreen({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-5">
             <div className="flex items-center gap-3">
               <img
-                src="/icon.svg"
-                alt=""
-                aria-hidden="true"
-                className="h-10 w-10 shrink-0"
+                src="/icon-192.png?v=2"
+                alt="Sarvam AI Financial Enforcer"
+                className="h-10 w-10 shrink-0 object-contain"
               />
               <span className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 IST · INR
@@ -110,29 +120,74 @@ export function StarterScreen({
             </p>
           </div>
 
-          {/* Primary Action Row */}
-          <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
-            <button
-              type="button"
-              onClick={onEnterWorkspace}
-              className="indic-text inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-[var(--green)] px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[var(--green-hover)] active:scale-[0.99] sm:text-[15px]"
-            >
-              <span>{t.starterPrimaryCta}</span>
-              <ArrowRight className="h-4 w-4 shrink-0" />
-            </button>
+          {/* Signed-In Profile Card OR Guest + Real Google Sign-In Actions */}
+          {isSignedIn ? (
+            <div className="mt-7 space-y-3 sm:mt-8">
+              <GoogleAuthControl
+                t={t}
+                authStatus={authStatus}
+                theme={theme}
+                busy={authBusy}
+                onCredential={onGoogleCredential}
+                onLogout={onLogout}
+                variant="starter"
+                onContinue={onEnterWorkspace}
+              />
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={onJumpToJudgeMode}
+                  className="indic-text group inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-1 py-1.5 text-sm font-semibold text-[var(--green-ink)] underline decoration-[var(--green-border)] decoration-1 transition-colors hover:opacity-85"
+                >
+                  <Sparkles className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105" />
+                  <span>{t.starterSecondaryCta}</span>
+                </button>
+                {authStatus?.user?.email &&
+                  authStatus.user.email !== authStatus.user.displayName && (
+                    <span className="indic-text text-xs text-[var(--ink-muted)]">
+                      {authStatus.user.email}
+                    </span>
+                  )}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-7 space-y-3 sm:mt-8">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                <button
+                  type="button"
+                  onClick={onEnterWorkspace}
+                  className="indic-text inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-[var(--green)] px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[var(--green-hover)] active:scale-[0.99] sm:text-[15px]"
+                >
+                  <span>{t.starterPrimaryCta}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" />
+                </button>
 
-            <button
-              type="button"
-              onClick={onJumpToJudgeMode}
-              className="indic-text group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--green-ink)] underline decoration-[var(--green-border)] decoration-1 transition-colors hover:opacity-85 sm:justify-start"
-            >
-              <Sparkles className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105" />
-              <span>{t.starterSecondaryCta}</span>
-            </button>
-          </div>
+                {authStatus?.authEnabled && (
+                  <GoogleAuthControl
+                    t={t}
+                    authStatus={authStatus}
+                    theme={theme}
+                    busy={authBusy}
+                    onCredential={onGoogleCredential}
+                    onLogout={onLogout}
+                    variant="starter"
+                  />
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={onJumpToJudgeMode}
+                className="indic-text group inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-1 py-1.5 text-sm font-semibold text-[var(--green-ink)] underline decoration-[var(--green-border)] decoration-1 transition-colors hover:opacity-85 sm:justify-start"
+              >
+                <Sparkles className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105" />
+                <span>{t.starterSecondaryCta}</span>
+              </button>
+            </div>
+          )}
 
           {/* Subtle Guest + Optional Google Sign-In note */}
-          <p className="indic-text mt-4 text-xs text-[var(--ink-muted)]">
+          <p className="indic-text mt-3 text-xs text-[var(--ink-muted)]">
             {t.authGuestHint}
           </p>
 

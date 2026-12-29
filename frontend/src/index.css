@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   --font-display: "Fraunces", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil",
@@ -103,8 +104,8 @@
   --well-hover: #1c222b;
   --ink: #f0f6fc;
   --ink-secondary: #c9d1d9;
-  --ink-muted: #8b949e;
-  --border: rgba(255, 255, 255, 0.1);
+  --ink-muted: #9ba8b4;
+  --border: rgba(255, 255, 255, 0.12);
   --border-subtle: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.2);
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
@@ -188,6 +189,11 @@
   select,
   input {
     line-height: 1.4;
+  }
+
+  option {
+    background-color: var(--card);
+    color: var(--ink);
   }
 
   a {

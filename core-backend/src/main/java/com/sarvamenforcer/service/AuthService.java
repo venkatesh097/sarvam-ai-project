@@ -148,7 +148,7 @@ public class AuthService {
         String uid = uidOpt.get();
         AuthUserResponse user = appUserRepository.findById(uid)
                 .map(u -> new AuthUserResponse(u.getUserId(), u.getEmail(), u.getDisplayName(), u.getPictureUrl()))
-                .orElse(new AuthUserResponse(uid, null, "Google User", null));
+                .orElse(new AuthUserResponse(uid, null, null, null));
         return new AuthStatusResponse(true, true, googleClientId, user);
     }
 
@@ -184,8 +184,7 @@ public class AuthService {
 
         String userId = GOOGLE_USER_PREFIX + subject;
         String email = sanitizeClaim(payload.getEmail(), 255);
-        Object rawName = payload.get("name");
-        String displayName = rawName instanceof String s ? sanitizeClaim(s, 255) : email;
+        String displayName = resolveDisplayName(payload, email);
         Object rawPicture = payload.get("picture");
         String pictureUrl = (rawPicture instanceof String p && p.startsWith("https://"))
                 ? sanitizeClaim(p, 512)
@@ -312,6 +311,28 @@ public class AuthService {
                 .maxAge(maxAge)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+    private String resolveDisplayName(GoogleIdToken.Payload payload, String fallbackEmail) {
+        Object rawName = payload.get("name");
+        String fullName = rawName instanceof String s ? sanitizeClaim(s, 255) : null;
+        if (fullName != null) {
+            return fullName;
+        }
+        Object rawGiven = payload.get("given_name");
+        Object rawFamily = payload.get("family_name");
+        String given = rawGiven instanceof String g ? sanitizeClaim(g, 120) : null;
+        String family = rawFamily instanceof String f ? sanitizeClaim(f, 120) : null;
+        if (given != null && family != null) {
+            return sanitizeClaim(given + " " + family, 255);
+        }
+        if (given != null) {
+            return given;
+        }
+        if (family != null) {
+            return family;
+        }
+        return fallbackEmail;
     }
 
     private String sanitizeClaim(String raw, int maxLen) {

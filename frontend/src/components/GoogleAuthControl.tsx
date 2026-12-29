@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
-import type { TranslationKeys } from "../i18n/translations";
+import { tFormat, type TranslationKeys } from "../i18n/translations";
 import type { AuthStatusResponse } from "../types/api";
+import { extractFirstName } from "../utils/user";
 
 interface GoogleCredentialResponse {
   credential?: string;
@@ -37,6 +38,11 @@ declare global {
   }
 }
 
+// Module-level GIS singleton guards so multiple mounts (StarterScreen + CommandBar)
+// never duplicate google.accounts.id.initialize() or attach stale callbacks.
+let initializedClientId: string | null = null;
+let latestCredentialHandler: ((credential: string) => void) | null = null;
+
 interface GoogleAuthControlProps {
   t: TranslationKeys;
   authStatus: AuthStatusResponse | null;
@@ -44,6 +50,8 @@ interface GoogleAuthControlProps {
   busy: boolean;
   onCredential: (credential: string) => void;
   onLogout: () => void;
+  variant?: "compact" | "starter";
+  onContinue?: () => void;
 }
 
 export function GoogleAuthControl({
@@ -53,12 +61,13 @@ export function GoogleAuthControl({
   busy,
   onCredential,
   onLogout,
+  variant = "compact",
+  onContinue,
 }: GoogleAuthControlProps) {
   const btnContainerRef = useRef<HTMLDivElement | null>(null);
-  const onCredentialRef = useRef(onCredential);
   const [avatarBroken, setAvatarBroken] = useState(false);
 
-  onCredentialRef.current = onCredential;
+  latestCredentialHandler = onCredential;
 
   useEffect(() => {
     setAvatarBroken(false);
@@ -78,22 +87,26 @@ export function GoogleAuthControl({
       const gsi = window.google?.accounts?.id;
       if (!gsi) return false;
 
+      if (initializedClientId !== clientId) {
+        gsi.initialize({
+          client_id: clientId,
+          callback: (res) => {
+            if (res.credential && latestCredentialHandler) {
+              latestCredentialHandler(res.credential);
+            }
+          },
+          auto_select: false,
+          cancel_on_tap_outside: true,
+        });
+        initializedClientId = clientId;
+      }
+
       btnContainerRef.current.innerHTML = "";
-      gsi.initialize({
-        client_id: clientId,
-        callback: (res) => {
-          if (res.credential) {
-            onCredentialRef.current(res.credential);
-          }
-        },
-        auto_select: false,
-        cancel_on_tap_outside: true,
-      });
       gsi.renderButton(btnContainerRef.current, {
         type: "standard",
         theme: theme === "dark" ? "filled_black" : "outline",
-        size: "medium",
-        text: "signin_with",
+        size: variant === "starter" ? "large" : "medium",
+        text: variant === "starter" ? "continue_with" : "signin_with",
         shape: "pill",
         logo_alignment: "left",
       });
@@ -119,22 +132,79 @@ export function GoogleAuthControl({
         window.clearInterval(pollTimer);
       }
     };
-  }, [authStatus?.authEnabled, authStatus?.authenticated, authStatus?.clientId, theme]);
+  }, [authStatus?.authEnabled, authStatus?.authenticated, authStatus?.clientId, theme, variant]);
 
   if (!authStatus?.authEnabled) {
     return null;
   }
 
   if (authStatus.authenticated && authStatus.user) {
-    const label = authStatus.user.displayName || authStatus.user.email || "Google";
-    const initial = label.trim().charAt(0).toUpperCase() || "G";
+    const label = authStatus.user.displayName || authStatus.user.email || "";
+    const firstName = extractFirstName(authStatus.user.displayName);
+    const displayLabel = label || t.authSignedInFallback;
+    const initial = displayLabel.trim().charAt(0).toUpperCase() || "G";
+
+    if (variant === "starter") {
+      return (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--well)] px-3.5 py-2.5">
+          {authStatus.user.pictureUrl && !avatarBroken ? (
+            <img
+              src={authStatus.user.pictureUrl}
+              alt={displayLabel}
+              referrerPolicy="no-referrer"
+              onError={() => setAvatarBroken(true)}
+              className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-[var(--border)]"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--green)] text-sm font-bold text-white"
+            >
+              {initial}
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="indic-text truncate text-xs text-[var(--ink-muted)]">
+              {tFormat(t.authSignedInAs, { name: displayLabel })}
+            </p>
+            <p className="truncate text-sm font-semibold text-[var(--ink)]">
+              {firstName ? tFormat(t.welcomeUser, { name: firstName }) : displayLabel}
+            </p>
+          </div>
+          {onContinue && (
+            <button
+              type="button"
+              onClick={onContinue}
+              className="indic-text inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[var(--green)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--green-hover)] active:scale-[0.99] sm:text-sm"
+            >
+              {firstName
+                ? tFormat(t.authContinueAs, { name: firstName })
+                : t.starterPrimaryCta}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onLogout}
+            disabled={busy}
+            className="indic-text inline-flex min-h-[34px] items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--ink-muted)] underline decoration-[var(--border-strong)] transition-colors hover:text-[var(--vermilion-ink)] disabled:opacity-50"
+          >
+            {busy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <LogOut className="h-3.5 w-3.5" />
+            )}
+            <span>{t.authSignOut}</span>
+          </button>
+        </div>
+      );
+    }
 
     return (
       <div className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] py-0.5 pl-1 pr-1.5">
         {authStatus.user.pictureUrl && !avatarBroken ? (
           <img
             src={authStatus.user.pictureUrl}
-            alt={label}
+            alt={displayLabel}
             referrerPolicy="no-referrer"
             onError={() => setAvatarBroken(true)}
             className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-[var(--border)]"
@@ -148,7 +218,7 @@ export function GoogleAuthControl({
           </span>
         )}
         <span className="max-w-[110px] truncate text-xs font-semibold text-[var(--ink)] sm:max-w-[130px]">
-          {label}
+          {firstName || displayLabel}
         </span>
         <button
           type="button"
@@ -171,10 +241,17 @@ export function GoogleAuthControl({
 
   return (
     <div
-      className="inline-flex min-h-[36px] items-center"
+      style={{ colorScheme: theme }}
+      className={`inline-flex max-w-full items-center overflow-hidden rounded-full ${
+        variant === "starter" ? "min-h-[44px]" : "min-h-[36px]"
+      } ${busy ? "pointer-events-none opacity-60" : ""}`}
       aria-label={t.authSignInGoogle}
     >
-      <div ref={btnContainerRef} className="min-h-[32px]" />
+      <div
+        ref={btnContainerRef}
+        style={{ colorScheme: theme }}
+        className={variant === "starter" ? "min-h-[40px]" : "min-h-[32px]"}
+      />
     </div>
   );
 }
