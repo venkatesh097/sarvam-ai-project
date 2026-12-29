@@ -35,6 +35,12 @@ public class AppUser {
     @Column(name = "picture_url", length = 512)
     private String pictureUrl;
 
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
+    @Column(name = "auth_provider", length = 16)
+    private String authProvider;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -44,6 +50,9 @@ public class AppUser {
     @PrePersist
     void initTimestamps() {
         Instant now = Instant.now();
+        if (this.authProvider == null || this.authProvider.isBlank()) {
+            this.authProvider = "google";
+        }
         if (this.createdAt == null) {
             this.createdAt = now;
         }

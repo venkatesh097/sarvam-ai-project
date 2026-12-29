@@ -23,7 +23,7 @@ export function FaqPage({ t, selectedLanguage }: FaqPageProps) {
       question: "What is the difference between Guest Mode and a Google Account?",
       answer: (
         <p>
-          Guest Mode lets you use every feature immediately with zero sign-up—including 1-click quick actions, receipt scanning, voice logging, and Impulse Court. Signing in with Google automatically creates a dedicated personal ledger scoped strictly to your Google ID (<code>google:&lt;sub&gt;</code>) via a signed <code>HttpOnly</code> session cookie, so your expenses, daily cap, and 365-day streak persist privately across visits.
+          Guest Mode lets you use every feature immediately with zero sign-up—including 1-click quick actions, receipt scanning, voice logging, and Impulse Court. You can also create a personal ledger using <strong>Email + Password</strong> (we store only a salted <code>PBKDF2-SHA256</code> hash, never plaintext) or <strong>Google Sign-In</strong>, keeping your expenses, daily cap, and 365-day streak private via a signed <code>HttpOnly</code> session cookie. Note: automated password-reset emails are not available yet.
         </p>
       ),
     },

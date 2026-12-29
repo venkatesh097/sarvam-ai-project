@@ -8,8 +8,10 @@ import type {
   ExpenseListResponse,
   HeatmapResponse,
   LanguagesResponse,
+  LoginRequest,
   PersonaId,
   ReceiptUploadResponse,
+  RegisterRequest,
   SplitExpenseRequest,
   SplitExpenseResponse,
   UpdateBudgetRequest,
@@ -63,7 +65,7 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
     typeof body?.existingExpenseId === "number" ? body.existingExpenseId : undefined;
 
   if (response.status === 429) {
-    return new ApiError(429, "", { code: rawCode ?? "rate_limit_exceeded", retryAfter });
+    return new ApiError(429, rawMessage ?? "", { code: rawCode ?? "rate_limit_exceeded", retryAfter });
   }
 
   return new ApiError(response.status, rawMessage ?? "", {
@@ -112,6 +114,22 @@ export function signInWithGoogleCredential(credential: string): Promise<AuthStat
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ credential }),
+  });
+}
+
+export function registerWithEmail(payload: RegisterRequest): Promise<AuthStatusResponse> {
+  return requestJson<AuthStatusResponse>("/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function loginWithEmail(payload: LoginRequest): Promise<AuthStatusResponse> {
+  return requestJson<AuthStatusResponse>("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
 }
 

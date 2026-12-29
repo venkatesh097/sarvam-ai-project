@@ -2,6 +2,8 @@ package com.sarvamenforcer.controller;
 
 import com.sarvamenforcer.dto.AuthStatusResponse;
 import com.sarvamenforcer.dto.GoogleAuthRequest;
+import com.sarvamenforcer.dto.LoginRequest;
+import com.sarvamenforcer.dto.RegisterRequest;
 import com.sarvamenforcer.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,13 +32,45 @@ public class AuthController {
         return authService.getStatus(request);
     }
 
+    @PostMapping("/register")
+    public ResponseEntity<?> register(
+            @RequestBody RegisterRequest body,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        AuthService.AuthResult result = authService.registerLocal(body, request, response);
+        if (!result.isSuccess()) {
+            return ResponseEntity.status(result.status()).body(Map.of(
+                    "error", result.errorCode(),
+                    "message", result.errorMessage()
+            ));
+        }
+        return ResponseEntity.status(result.status()).body(result.authStatus());
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(
+            @RequestBody LoginRequest body,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        AuthService.AuthResult result = authService.loginLocal(body, request, response);
+        if (!result.isSuccess()) {
+            return ResponseEntity.status(result.status()).body(Map.of(
+                    "error", result.errorCode(),
+                    "message", result.errorMessage()
+            ));
+        }
+        return ResponseEntity.ok(result.authStatus());
+    }
+
     @PostMapping("/google")
     public ResponseEntity<?> signInWithGoogle(
             @Valid @RequestBody GoogleAuthRequest body,
             HttpServletRequest request,
             HttpServletResponse response
     ) {
-        if (!authService.isAuthEnabled()) {
+        if (!authService.isGoogleAuthEnabled()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
                     "error", "auth_disabled",
                     "message", "Google Sign-In is not configured on this server."

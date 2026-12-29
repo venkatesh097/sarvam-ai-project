@@ -45,7 +45,8 @@ export function StarterScreen({
   onEnterWorkspace,
   onJumpToJudgeMode,
 }: StarterScreenProps) {
-  const isSignedIn = Boolean(authStatus?.authEnabled && authStatus.authenticated && authStatus.user);
+  const isSignedIn = Boolean(authStatus?.authenticated && authStatus.user);
+  const googleEnabled = Boolean(authStatus?.googleAuthEnabled ?? authStatus?.authEnabled);
 
   const capabilities = [
     { name: "Receipt OCR", desc: t.starterCapDocAi, icon: ScanText, color: "text-[var(--green-ink)]" },
@@ -177,7 +178,7 @@ export function StarterScreen({
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </AppLink>
 
-                {authStatus?.authEnabled && (
+                {googleEnabled && (
                   <GoogleAuthControl
                     t={t}
                     authStatus={authStatus}

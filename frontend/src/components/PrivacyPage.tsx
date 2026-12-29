@@ -43,14 +43,15 @@ export function PrivacyPage({ t, selectedLanguage }: PrivacyPageProps) {
             <strong>Guest Mode:</strong> You can use the entire workspace without signing in. Entries created in Guest Mode live inside a shared sandbox and can be cleared at any time using the <em>Clear Entries</em> button. Do not upload sensitive personal documents in Guest Mode.
           </p>
           <p>
-            <strong>Google Sign-In Account:</strong> When you choose to create an account or sign in with Google, we verify your Google ID token on the server and store only the following profile fields in PostgreSQL:
+            <strong>Signed-In Accounts (Email + Password or Google Sign-In):</strong> When you create an account or sign in, we store only the following profile fields in PostgreSQL:
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li><code>user_id</code> — prefixed Google subject identifier (<code>google:&lt;sub&gt;</code>)</li>
-            <li><code>email</code> — verified Google email address</li>
-            <li><code>display_name</code> — from your Google token (<code>name</code> / <code>given_name</code>)</li>
-            <li><code>picture_url</code> — optional HTTPS avatar URL</li>
-            <li><code>created_at</code> and <code>last_login_at</code> timestamps</li>
+            <li><code>user_id</code> — immutable account identifier (<code>local:&lt;uuid&gt;</code> or <code>google:&lt;sub&gt;</code>)</li>
+            <li><code>email</code> — normalized lowercase email address (unique across accounts)</li>
+            <li><code>display_name</code> — your chosen name or verified Google profile name</li>
+            <li><code>password_hash</code> — for email/password accounts only: salted <code>PBKDF2-SHA256</code> hash (210,000 iterations). Plaintext passwords are <strong>never</strong> stored or logged. (Note: automated password-reset email is not available yet.)</li>
+            <li><code>picture_url</code> — optional HTTPS avatar URL (Google accounts)</li>
+            <li><code>auth_provider</code>, <code>created_at</code>, and <code>last_login_at</code> timestamps</li>
           </ul>
           <p>
             Your logged expenses, daily budget cap, and 365-day discipline streak are scoped strictly to your authenticated <code>user_id</code>.
@@ -63,7 +64,7 @@ export function PrivacyPage({ t, selectedLanguage }: PrivacyPageProps) {
           </h2>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
-              <strong>Session cookie:</strong> A signed, <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie (<code>Secure</code> over HTTPS), valid for up to 7 days. It is used solely to keep your Google session signed in.
+              <strong>Session cookie:</strong> A signed, <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie (<code>Secure</code> over HTTPS), valid for up to 7 days. It is used solely to keep your signed-in session active.
             </li>
             <li>
               <strong>Local storage preferences:</strong> Your browser stores your light/dark theme, selected UI language, and enforcer persona locally on your device.

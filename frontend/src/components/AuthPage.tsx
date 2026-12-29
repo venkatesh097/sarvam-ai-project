@@ -1,7 +1,8 @@
-import { ArrowRight, ChevronDown, Info, Lock, ShieldCheck, UserPlus, LogIn } from "lucide-react";
+import { ArrowRight, ChevronDown, LogIn, ShieldCheck, UserPlus } from "lucide-react";
 import type { TranslationKeys } from "../i18n/translations";
-import type { AuthStatusResponse } from "../types/api";
+import type { AuthStatusResponse, LoginRequest, RegisterRequest } from "../types/api";
 import { AppLink } from "./AppLink";
+import { EmailAuthForm } from "./EmailAuthForm";
 import { GoogleAuthControl } from "./GoogleAuthControl";
 
 interface AuthPageProps {
@@ -11,6 +12,9 @@ interface AuthPageProps {
   authStatus: AuthStatusResponse | null;
   authBusy: boolean;
   errorMessage: string | null;
+  onClearError: () => void;
+  onRegister: (payload: RegisterRequest) => Promise<void>;
+  onLogin: (payload: LoginRequest) => Promise<void>;
   onGoogleCredential: (credential: string) => void;
   onLogout: () => void;
   onContinueToApp: () => void;
@@ -23,12 +27,16 @@ export function AuthPage({
   authStatus,
   authBusy,
   errorMessage,
+  onClearError,
+  onRegister,
+  onLogin,
   onGoogleCredential,
   onLogout,
   onContinueToApp,
 }: AuthPageProps) {
   const isCreate = mode === "create-account";
-  const isSignedIn = Boolean(authStatus?.authEnabled && authStatus.authenticated && authStatus.user);
+  const isSignedIn = Boolean(authStatus?.authenticated && authStatus.user);
+  const googleEnabled = Boolean(authStatus?.googleAuthEnabled ?? authStatus?.authEnabled);
 
   return (
     <div className="mx-auto max-w-xl">
@@ -43,6 +51,7 @@ export function AuthPage({
             to="/create-account"
             role="tab"
             aria-selected={isCreate}
+            onClick={onClearError}
             className={`indic-text inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
               isCreate
                 ? "bg-[var(--green)] text-[var(--green-fg)]"
@@ -56,6 +65,7 @@ export function AuthPage({
             to="/signin"
             role="tab"
             aria-selected={!isCreate}
+            onClick={onClearError}
             className={`indic-text inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
               !isCreate
                 ? "bg-[var(--green)] text-[var(--green-fg)]"
@@ -77,55 +87,56 @@ export function AuthPage({
           </p>
         </div>
 
-        {/* Error alert */}
-        {errorMessage && (
-          <div
-            role="alert"
-            className="indic-text mt-5 rounded-lg border border-[var(--vermilion-border)] bg-[var(--vermilion-wash)] px-3.5 py-2.5 text-xs font-medium text-[var(--vermilion-ink)]"
-          >
-            {errorMessage}
-          </div>
-        )}
-
-        {/* Interactive Google Auth Area */}
-        <div className="mt-6 space-y-4">
-          {authStatus?.authEnabled ? (
-            isSignedIn ? (
-              <GoogleAuthControl
-                t={t}
-                authStatus={authStatus}
-                theme={theme}
-                busy={authBusy}
-                onCredential={onGoogleCredential}
-                onLogout={onLogout}
-                variant="starter"
-                onContinue={onContinueToApp}
-              />
-            ) : (
-              <div className="ledger-well flex flex-col items-center justify-center gap-3 rounded-xl px-4 py-6 text-center">
-                <p className="indic-text inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-                  <Lock className="h-3.5 w-3.5 shrink-0 text-[var(--green-ink)]" />
-                  <span>Zero passwords — verified Google ID token only</span>
-                </p>
-                <GoogleAuthControl
+        {/* Auth content */}
+        <div className="mt-6 space-y-5">
+          {isSignedIn ? (
+            <GoogleAuthControl
+              t={t}
+              authStatus={authStatus}
+              theme={theme}
+              busy={authBusy}
+              onCredential={onGoogleCredential}
+              onLogout={onLogout}
+              variant="starter"
+              onContinue={onContinueToApp}
+            />
+          ) : (
+            <>
+              <div className="ledger-well rounded-xl p-4 sm:p-5">
+                <EmailAuthForm
+                  mode={mode}
                   t={t}
-                  authStatus={authStatus}
-                  theme={theme}
                   busy={authBusy}
-                  onCredential={onGoogleCredential}
-                  onLogout={onLogout}
-                  variant="starter"
+                  serverError={errorMessage}
+                  onClearError={onClearError}
+                  onRegister={onRegister}
+                  onLogin={onLogin}
                 />
               </div>
-            )
-          ) : (
-            <div className="indic-text flex items-start gap-2.5 rounded-xl border border-[var(--brass-border)] bg-[var(--brass-wash)] px-4 py-3.5 text-xs leading-relaxed text-[var(--brass-ink)]">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                Google Sign-In is currently disabled on this deployment (<code>GOOGLE_CLIENT_ID</code>{" "}
-                is not configured). You can still explore the complete workspace immediately in Guest Mode.
-              </span>
-            </div>
+
+              {googleEnabled && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <span className="h-px flex-1 bg-[var(--border)]" aria-hidden="true" />
+                    <span className="indic-text text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+                      {t.authOrDivider}
+                    </span>
+                    <span className="h-px flex-1 bg-[var(--border)]" aria-hidden="true" />
+                  </div>
+                  <div className="flex justify-center">
+                    <GoogleAuthControl
+                      t={t}
+                      authStatus={authStatus}
+                      theme={theme}
+                      busy={authBusy}
+                      onCredential={onGoogleCredential}
+                      onLogout={onLogout}
+                      variant="starter"
+                    />
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {/* Mandatory visible Privacy Policy consent line */}
@@ -151,7 +162,10 @@ export function AuthPage({
             </summary>
             <ul className="mt-2.5 list-disc space-y-1 pl-4 leading-relaxed text-[var(--ink-secondary)]">
               <li>
-                Stores only your Google account identifier (<code>google:&lt;sub&gt;</code>), email, display name, profile avatar URL, and login timestamps in PostgreSQL.
+                Stores only your account identifier, email address, display name, optional avatar URL, and login timestamps in PostgreSQL.
+              </li>
+              <li>
+                Email/password accounts store only a salted <code>PBKDF2-SHA256</code> hash (210,000 iterations)—plaintext passwords are never saved or logged.
               </li>
               <li>
                 Uses a signed <code>HttpOnly; SameSite=Lax</code> session cookie (<code>Secure</code> over HTTPS, 7-day expiry).
@@ -175,6 +189,7 @@ export function AuthPage({
 
           <AppLink
             to={isCreate ? "/signin" : "/create-account"}
+            onClick={onClearError}
             className="indic-text text-xs font-medium text-[var(--ink-secondary)] underline decoration-[var(--border)] hover:text-[var(--green-ink)]"
           >
             {isCreate ? t.authSwitchToSignIn : t.authSwitchToCreate}

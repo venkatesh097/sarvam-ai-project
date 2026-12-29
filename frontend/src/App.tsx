@@ -10,7 +10,9 @@ import {
   fetchExpenses,
   fetchHeatmap,
   fetchLanguages,
+  loginWithEmail,
   logoutSession,
+  registerWithEmail,
   runDemoAskLedger,
   runDemoCourt,
   runDemoDuplicate,
@@ -64,8 +66,10 @@ import type {
   ExpenseResponse,
   HeatmapResponse,
   LanguageOption,
+  LoginRequest,
   PersonaId,
   ReceiptUploadResponse,
+  RegisterRequest,
   StreakSummaryResponse,
   VoiceUploadResponse,
 } from "./types/api";
@@ -351,7 +355,14 @@ export default function App() {
         void refreshExpenses(true, uid);
       })
       .catch(() => {
-        setAuthStatus({ authEnabled: false, authenticated: false, clientId: null, user: null });
+        setAuthStatus({
+          authEnabled: false,
+          googleAuthEnabled: false,
+          localAuthEnabled: true,
+          authenticated: false,
+          clientId: null,
+          user: null,
+        });
         void refreshExpenses(true, DEFAULT_USER_ID);
       });
 
@@ -372,6 +383,65 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const applyAuthSuccess = async (status: AuthStatusResponse, enterOnSuccess = false) => {
+    setAuthStatus(status);
+    setActiveEnforcement(null);
+    setAssistantResult(null);
+    setDuplicateAlert(null);
+    setErrorBanner(null);
+    const uid = status.authenticated && status.user ? status.user.userId : DEFAULT_USER_ID;
+    if (enterOnSuccess) {
+      navigate("/app");
+    }
+    await refreshExpenses(true, uid);
+    showToast(
+      tFormat(t.authSignedInToast, {
+        name: status.user?.displayName || status.user?.email || t.authSignedInFallback,
+      })
+    );
+  };
+
+  const mapAuthError = (err: unknown): string => {
+    if (err instanceof ApiError) {
+      if (err.status === 429) return err.message || t.authErrRateLimited;
+      if (err.status === 0) return t.networkError;
+      if (err.code === "email_exists" || err.status === 409) return t.authErrEmailExists;
+      if (err.code === "invalid_credentials" || err.status === 401) return t.authErrInvalidCredentials;
+      if (err.code === "password_mismatch") return t.authErrPasswordMismatch;
+      if (err.code === "invalid_password") return t.authErrPasswordLength;
+      if (err.code === "invalid_email") return t.authErrInvalidEmail;
+      if (err.code === "missing_credentials") return t.authErrMissingCredentials;
+      return err.message || t.authFailedError;
+    }
+    return t.authFailedError;
+  };
+
+  const handleEmailRegister = async (payload: RegisterRequest) => {
+    setAuthBusy(true);
+    setErrorBanner(null);
+    try {
+      const status = await registerWithEmail(payload);
+      await applyAuthSuccess(status, true);
+    } catch (err) {
+      setErrorBanner(mapAuthError(err));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleEmailLogin = async (payload: LoginRequest) => {
+    setAuthBusy(true);
+    setErrorBanner(null);
+    try {
+      const status = await loginWithEmail(payload);
+      await applyAuthSuccess(status, true);
+    } catch (err) {
+      setErrorBanner(mapAuthError(err));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
   const handleGoogleCredential = async (
     credential: string,
     enterOnSuccess = false
@@ -380,20 +450,7 @@ export default function App() {
     setErrorBanner(null);
     try {
       const status = await signInWithGoogleCredential(credential);
-      setAuthStatus(status);
-      setActiveEnforcement(null);
-      setAssistantResult(null);
-      setDuplicateAlert(null);
-      const uid = status.authenticated && status.user ? status.user.userId : DEFAULT_USER_ID;
-      if (enterOnSuccess) {
-        navigate("/app");
-      }
-      await refreshExpenses(true, uid);
-      showToast(
-        tFormat(t.authSignedInToast, {
-          name: status.user?.displayName || status.user?.email || t.authSignedInFallback,
-        })
-      );
+      await applyAuthSuccess(status, enterOnSuccess);
     } catch {
       setErrorBanner(t.authFailedError);
     } finally {
@@ -814,6 +871,9 @@ export default function App() {
           authStatus={authStatus}
           authBusy={authBusy}
           errorMessage={errorBanner}
+          onClearError={() => setErrorBanner(null)}
+          onRegister={handleEmailRegister}
+          onLogin={handleEmailLogin}
           onGoogleCredential={(cred) => void handleGoogleCredential(cred, true)}
           onLogout={() => void handleLogout()}
           onContinueToApp={() => enterWorkspace(false)}

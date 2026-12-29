@@ -73,8 +73,10 @@ export function GoogleAuthControl({
     setAvatarBroken(false);
   }, [authStatus?.user?.pictureUrl]);
 
+  const googleEnabled = Boolean(authStatus?.googleAuthEnabled ?? authStatus?.authEnabled);
+
   useEffect(() => {
-    if (!authStatus?.authEnabled || authStatus.authenticated || !authStatus.clientId) {
+    if (!googleEnabled || authStatus?.authenticated || !authStatus?.clientId) {
       return;
     }
 
@@ -132,13 +134,9 @@ export function GoogleAuthControl({
         window.clearInterval(pollTimer);
       }
     };
-  }, [authStatus?.authEnabled, authStatus?.authenticated, authStatus?.clientId, theme, variant]);
+  }, [googleEnabled, authStatus?.authenticated, authStatus?.clientId, theme, variant]);
 
-  if (!authStatus?.authEnabled) {
-    return null;
-  }
-
-  if (authStatus.authenticated && authStatus.user) {
+  if (authStatus?.authenticated && authStatus.user) {
     const label = authStatus.user.displayName || authStatus.user.email || "";
     const firstName = extractFirstName(authStatus.user.displayName);
     const displayLabel = label || t.authSignedInFallback;
@@ -237,6 +235,10 @@ export function GoogleAuthControl({
         </button>
       </div>
     );
+  }
+
+  if (!googleEnabled) {
+    return null;
   }
 
   return (

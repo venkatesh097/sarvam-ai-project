@@ -65,7 +65,7 @@ public class ExpenseService {
 
     private static final HexFormat HEX_FORMAT = HexFormat.of();
     private static final String UNKNOWN_MERCHANT = "Unknown Merchant";
-    private static final Pattern USER_ID_PATTERN = Pattern.compile("^(?:google:)?[a-zA-Z0-9_-]{1,80}$");
+    private static final Pattern USER_ID_PATTERN = Pattern.compile("^(?:(?:google|local):)?[a-zA-Z0-9_-]{1,80}$");
     private static final BigDecimal HEATMAP_LEVEL_3_RATIO = new BigDecimal("0.25");
     private static final BigDecimal HEATMAP_LEVEL_4_RATIO = new BigDecimal("0.60");
     private static final Pattern CONTROL_CHARS_PATTERN = Pattern.compile("[\\x00-\\x1f\\x7f]");
@@ -661,7 +661,7 @@ public class ExpenseService {
         String trimmed = userId.trim();
         if (!USER_ID_PATTERN.matcher(trimmed).matches()) {
             throw new IllegalArgumentException(
-                    "Invalid userId. Allowed: optional 'google:' prefix followed by 1-80 alphanumeric, underscore, or hyphen characters."
+                    "Invalid userId. Allowed: optional 'google:' or 'local:' prefix followed by 1-80 alphanumeric, underscore, or hyphen characters."
             );
         }
         return trimmed;

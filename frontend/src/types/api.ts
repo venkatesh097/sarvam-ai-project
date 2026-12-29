@@ -166,18 +166,35 @@ export interface AssistantResponse {
   latencyMs: Record<string, number> | null;
 }
 
+export type AuthProvider = "local" | "google";
+
 export interface AuthUser {
   userId: string;
   email: string | null;
   displayName: string | null;
   pictureUrl: string | null;
+  provider?: AuthProvider | null;
 }
 
 export interface AuthStatusResponse {
   authEnabled: boolean;
+  googleAuthEnabled?: boolean;
+  localAuthEnabled?: boolean;
   authenticated: boolean;
   clientId: string | null;
   user: AuthUser | null;
+}
+
+export interface RegisterRequest {
+  displayName?: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
 }
 
 export interface HeatmapDay {
