@@ -243,18 +243,16 @@ export function GoogleAuthControl({
 
   return (
     <div
-      style={{ colorScheme: theme }}
-      className={`inline-flex max-w-full items-center overflow-hidden rounded-full ${
-        theme === "dark" ? "bg-[#131314]" : "bg-transparent"
-      } ${
-        variant === "starter" ? "min-h-[44px]" : "min-h-[36px]"
-      } ${busy ? "pointer-events-none opacity-60" : ""}`}
+      style={{ colorScheme: "light", lineHeight: 0 }}
+      className={`inline-flex max-w-full items-center justify-center ${
+        busy ? "pointer-events-none opacity-60" : ""
+      }`}
       aria-label={t.authSignInGoogle}
     >
       <div
         ref={btnContainerRef}
-        style={{ colorScheme: theme }}
-        className={variant === "starter" ? "min-h-[40px]" : "min-h-[32px]"}
+        style={{ colorScheme: "light", lineHeight: 0 }}
+        className="flex items-center"
       />
     </div>
   );
