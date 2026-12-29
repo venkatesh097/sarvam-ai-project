@@ -38,7 +38,8 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
             "media-src 'self' data: blob: https://*.sarvam.ai",
             "connect-src 'self' https://apps.sarvam.ai https://*.sarvam.ai wss://*.sarvam.ai https://*.livekit.cloud wss://*.livekit.cloud https://accounts.google.com/gsi/",
             "frame-src 'self' https://apps.sarvam.ai https://*.sarvam.ai https://accounts.google.com/gsi/",
-            "worker-src 'self' blob: data:"
+            "worker-src 'self' blob: data:",
+            "manifest-src 'self'"
     );
 
     private final ConcurrentHashMap<String, Deque<Long>> requestWindows = new ConcurrentHashMap<>();
@@ -64,6 +65,8 @@ public class RateLimitAndSecurityHeadersFilter extends OncePerRequestFilter {
         String path = request.getRequestURI().substring(contextPath.length());
         if (path.equals("/api") || path.startsWith("/api/")) {
             response.setHeader("Cache-Control", "no-store");
+        } else if (path.equals("/sw.js")) {
+            response.setHeader("Cache-Control", "no-cache");
         }
 
         String method = request.getMethod();

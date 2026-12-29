@@ -1,11 +1,15 @@
 {
+  "id": "/",
   "name": "Financial Enforcer",
-  "short_name": "Financial Enforcer",
-  "description": "AI-powered daily budget guard with Indic receipt OCR, voice logging, regret scoring, and spoken accountability.",
-  "start_url": "/",
+  "short_name": "FinEnforcer",
+  "description": "AI-powered daily rupee budget guard with receipt OCR, voice logging, regret scoring, and spoken accountability.",
+  "start_url": "/app",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F6F3EC",
-  "theme_color": "#0F5132",
+  "orientation": "any",
+  "background_color": "#070B12",
+  "theme_color": "#070B12",
+  "categories": ["finance", "productivity"],
   "icons": [
     {
       "src": "/icon-192.png?v=2",

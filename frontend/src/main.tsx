@@ -26,3 +26,19 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>
 );
+
+// Register minimal offline/PWA service worker on HTTPS or localhost only (CSP-safe).
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    const isSecureContext =
+      window.location.protocol === "https:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    if (!isSecureContext) {
+      return;
+    }
+    void navigator.serviceWorker.register("/sw.js").catch(() => {
+      // Ignore registration failures in restricted/private browser contexts.
+    });
+  });
+}

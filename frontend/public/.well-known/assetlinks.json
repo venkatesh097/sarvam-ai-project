@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.sarvamenforcer.app",
+        "sha256_cert_fingerprints": ["BF:E5:E0:C8:60:49:57:1E:7B:13:17:BA:5A:47:29:9B:B8:81:E8:5C:19:31:8A:1C:DE:62:55:33:F5:D3:A8:C7"]
+      }
+    }]

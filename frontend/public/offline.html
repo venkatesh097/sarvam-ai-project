@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070B12" />
+    <title>Offline — Financial Enforcer</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        min-height: 100%;
+        background-color: #070B12;
+        color: #F8FAFC;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background-image:
+          radial-gradient(ellipse 80% 45% at 15% 0%, rgba(46, 160, 67, 0.08), transparent 60%),
+          radial-gradient(ellipse 70% 40% at 90% 5%, rgba(210, 153, 34, 0.06), transparent 60%);
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background-color: #101827;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-top: 4px solid #3FB950;
+        border-radius: 14px;
+        padding: 32px 26px;
+        text-align: center;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      }
+      .mark {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 18px;
+        display: block;
+      }
+      .eyebrow {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #E3B341;
+        margin-bottom: 10px;
+      }
+      h1 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #F8FAFC;
+        margin-bottom: 12px;
+      }
+      p {
+        font-size: 14px;
+        color: #CBD5E1;
+        margin-bottom: 24px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 24px;
+        border-radius: 10px;
+        background-color: #10B981;
+        color: #031B11;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background-color 150ms ease;
+      }
+      .btn:hover, .btn:focus-visible {
+        background-color: #34D399;
+        outline: 2px solid #34D399;
+        outline-offset: 2px;
+      }
+      .hint {
+        margin-top: 18px;
+        margin-bottom: 0;
+        font-size: 12px;
+        color: #94A3B8;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main">
+      <svg class="mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <polygon points="36,6 84,6 114,36 114,84 84,114 36,114 6,84 6,36" fill="#0F5132" stroke="#F6F3EC" stroke-width="4" />
+        <polygon points="40,16 80,16 104,40 104,80 80,104 40,104 16,80 16,40" stroke="rgba(246,243,236,0.38)" stroke-width="1.5" />
+        <path d="M44 40H76M44 52H76M50 40C62 40 68 45 68 54C68 63 61 68 49 68L70 86" stroke="#F6F3EC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <p class="eyebrow">No Internet Connection</p>
+      <h1>You are currently offline</h1>
+      <p>
+        AI receipt scanning, voice logging, and live calls require an active internet connection.
+        Reconnect to Wi-Fi or mobile data and try again.
+      </p>
+      <a class="btn" href="">Try Again</a>
+      <p class="hint">Your saved ledger data remains safe on the server.</p>
+    </main>
+  </body>
+</html>

@@ -18,3 +18,12 @@ api_key.txt
 frontend/node_modules/
 frontend/dist/
 frontend/tsconfig.tsbuildinfo
+
+# Android TWA / PWABuilder signing secrets & build outputs
+/___REDACTED___ - Google Play package/
+*.keystore
+*.jks
+signing-key-info.txt
+android-twa/
+*.apk
+*.aab
