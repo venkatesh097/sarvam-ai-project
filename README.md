@@ -32,42 +32,23 @@ A proactive multilingual financial accountability **PWA & Android app (TWA)** th
 
 ## Visual Demo Preview
 
-| Voice Assistant, Personas & Call Enforcer (`en-IN`) | Hindi Impulse Court & Copium Score (`hi-IN`) |
+| Welcome Screen — Midnight Dark Ledger (`/`) | Main Workspace — Warm Light Ledger (`/app`) |
 | :---: | :---: |
-| ![Day 4 dashboard with 1-Click Judge Mode, Daily Budget Meter, Savings Streak, Voice Assistant, and floating Call Enforcer button](docs/screenshots/day4-voice-assistant.png) | ![Hindi Impulse Court ruling DENIED with Copium Score 4.0/5 and Bulbul v4 waveform player in Indian Parent persona](docs/screenshots/day4-impulse-court-hi.png) |
-| **Main workspace** with quick-action bar, daily budget meter, streak, Voice Assistant, and floating **Call Enforcer** hotline pill. | **Impulse Court (`hi-IN`, Indian Parent):** verdict `नामंज़ूर` (DENIED), **Copium Score 4.0/5**, and playable native-script Bulbul v4 audio. |
+| ![Editorial Welcome Screen in Midnight Dark Ledger mode with octagonal Rupee seal, Open Workspace guest button, and auth links](docs/screenshots/welcome-dark.png) | ![Main workspace in Warm Light Ledger mode with Command Bar, 4-button Quick Actions bar, Daily Budget Meter, Savings Streak, and Call Enforcer pill](docs/screenshots/dashboard-light.png) |
+| **Welcome screen (`/`):** octagonal `₹` seal, zero-login **Open Workspace (No Account)** CTA, and Guest / Email / Google entry options. | **Main dashboard (`/app`):** clean Warm Light Ledger with Command Bar, single-row Quick Actions, Daily Budget Meter, and floating **Call Enforcer** pill. |
 
-| Tamil Live Ledger Q&A (`ta-IN`, Strict CA) | Auto-Detect Spoken Language & Budget Update |
+| Hindi Impulse Court & Copium Score (`hi-IN`, Indian Parent) | SHA-256 Duplicate Shield (`HTTP 409 Conflict`) |
 | :---: | :---: |
-| ![Tamil Ask My Ledger response displaying IST spend, remaining cap, impulse spend, and streak with waveform audio](docs/screenshots/day4-tamil-ledger.png) | ![Voice Assistant with Auto-Detect Spoken Language toggled on updating daily cap to ₹800 at 97% Prism confidence](docs/screenshots/day4-budget-autodetect.png) |
-| **Ask My Ledger (`ta-IN`, Strict CA):** queries live PostgreSQL IST totals and speaks back in native Tamil script. | **Auto-Detect ON:** parses *"Set my daily budget to 800 rupees"* (`97%` confidence), updates PostgreSQL cap, and confirms aloud. |
+| ![Hindi Impulse Court ruling नामंजूर DENIED with Copium Score 4.0/5, pipeline latencies, and 32-bar Bulbul v4 waveform player in Midnight Dark Ledger mode](docs/screenshots/impulse-court-hi.png) | ![Amber SHA-256 Duplicate Shield HTTP 409 card showing truncated hash and existing entry #38](docs/screenshots/duplicate-shield.png) |
+| **Impulse Court (`hi-IN`, Indian Parent):** verdict `नामंजूर` (DENIED), **Copium Score 4.0/5**, pipeline latencies, and playable 32-bar Bulbul v4 audio. | **SHA-256 Duplicate Shield (`HTTP 409`):** blocks re-uploaded receipts *before* Document AI runs — zero OCR quota wasted (`Existing Entry: #38`). |
 
-| Mobile Tamil HITL Low-Confidence Review (`390px`) | Localized SHA-256 Duplicate Shield (`HTTP 409`, `hi-IN`) |
+| 365-Day Savings Discipline Heatmap (Dark Mode) | Mobile Tamil Localization (`390×844`, `ta-IN`) |
 | :---: | :---: |
-| ![Mobile Tamil viewport showing PENDING_CONFIRMATION receipt at 48% OCR confidence with inline edit and Confirm & Save button](docs/screenshots/day4-mobile-tamil-hitl.png) | ![Amber SHA-256 Duplicate Shield HTTP 409 card localized in Hindi with truncated hash and existing entry ID](docs/screenshots/duplicate-shield.png) |
-| **Human-in-the-loop review (`ta-IN`, mobile):** flags blurry bills (`48%` OCR) with inline Merchant / ₹ Amount edit & **Confirm & Save**. | **SHA-256 Duplicate Shield (`HTTP 409`):** catches re-uploaded receipts *before* Document AI runs — zero quota wasted. |
-
-<details>
-<summary><b>More screenshots (Day 3: dashboard, voice waveform, live timings, bill split, recorder, mobile Tamil)</b></summary>
-
-<br>
-
-| Clean 11-Language Dashboard (`en-IN`) | Hinglish Voice Roast & 32-Bar Player (`hi-IN`) |
-| :---: | :---: |
-| ![Idle dashboard showing the 11-language selector, Judge Mode toolbar, and daily budget KPI strip](docs/screenshots/dashboard.png) | ![Hindi voice roast with Saaras v4 transcript, pipeline latencies, and 32-bar Bulbul v4 waveform player](docs/screenshots/voice-waveform.png) |
-
-| Over-Budget Meter & Pipeline Timings | Inline Group-Split & WhatsApp Reminder |
-| :---: | :---: |
-| ![Daily budget meter over cap alongside pipeline stepper timings](docs/screenshots/pipeline-streak.png) | ![Expense feed showing an active 1/2 bill split and Copy WhatsApp Split Reminder button](docs/screenshots/pipeline-split.png) |
-
-| Mobile Tamil UI (`390×844`, `ta-IN`) | In-Browser 16 kHz WAV Voice Recorder |
-| :---: | :---: |
-| ![Mobile 390px viewport showing Tamil localization with zero horizontal overflow](docs/screenshots/mobile-tamil.png) | ![Live Capture Voice tab with pulsing microphone button and audio upload fallback](docs/screenshots/voice-recorder.png) |
-
-</details>
+| ![365-Day Savings Discipline heatmap in Midnight Dark Ledger mode showing month grid, streak legend, and Live Capture / Expense Feed context](docs/screenshots/heatmap-dark.png) | <img src="docs/screenshots/mobile-indic.png" width="280" alt="Mobile 390px viewport showing Tamil UI localization, ₹199 daily budget meter, and streak card" /> |
+| **365-day heatmap (`/app`, Dark Mode):** full 52-week `Asia/Kolkata` savings discipline grid with legend and Live Capture / Expense Feed context. | **Mobile Tamil (`ta-IN`, `390×844`):** crisp Tamil script rendering across the daily budget meter, streak card, and floating hotline button. |
 
 > **90-second walkthrough video:** *(coming soon — link to be added here once uploaded)*  
-> *Note on screenshot freshness: The captures above show the verified Day 3 & Day 4 flows (the Day 4 shots use the earlier dark theme). Fresh Day 5 shots for the editorial welcome screen (`/`), 365-day discipline heatmap, Warm Light / Midnight Dark Ledger toggle, `/create-account` & `/signin` pages, custom brand seal icon, and updated consumer-friendly button labels can be dropped in next.*
+> *All screenshots above are fresh captures from the live Render deployment (`sarvam-financial-enforcer.onrender.com`) in zero-login Guest Mode (`demo-user`).*
 
 ---
 
