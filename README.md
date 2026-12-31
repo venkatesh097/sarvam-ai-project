@@ -17,10 +17,10 @@ A proactive multilingual financial accountability **PWA & Android app (TWA)** th
 ![Android TWA](https://img.shields.io/badge/Android-TWA_APK_v1.0.0-3DDC84?logo=android&logoColor=white)
 ![Sarvam AI](https://img.shields.io/badge/Sarvam_AI-6_Products-10B981)
 
-> **[Live Demo → sarvam-financial-enforcer.onrender.com](https://sarvam-financial-enforcer.onrender.com/)** &nbsp;•&nbsp; **[Android APK (`v1.0.0`) → GitHub Release](https://github.com/venkatesh097/sarvam-ai-project/releases/tag/v1.0.0)** &nbsp;•&nbsp; **[GitHub Repo → venkatesh097/sarvam-ai-project](https://github.com/venkatesh097/sarvam-ai-project)**
+> **[Live Demo → sarvam-financial-enforcer.onrender.com](https://sarvam-financial-enforcer.onrender.com/)** &nbsp;•&nbsp; **[AI Service Health → /health](https://sarvam-ai-project.onrender.com/health)** &nbsp;•&nbsp; **[Android APK (`v1.0.0`) → GitHub Release](https://github.com/venkatesh097/sarvam-ai-project/releases/tag/v1.0.0)** &nbsp;•&nbsp; **[GitHub Repo → venkatesh097/sarvam-ai-project](https://github.com/venkatesh097/sarvam-ai-project)**
 >
 > **90-Second Demo Video:** *(coming soon — paste YouTube URL here once uploaded)*  
-> *Note: Render's free tier sleeps when idle — the first request may take ~45–60 seconds to wake up.*
+> **Wake-Up Note:** Both services run on Render's free tier and sleep independently after ~15 minutes idle. Open **[AI Service Health (`sarvam-ai-project.onrender.com/health`)](https://sarvam-ai-project.onrender.com/health)** first until it shows `{"status":"ok"}` (~45–60s), then open the main app so AI features respond immediately without a `502`.
 
 ### How It Works in 3 Steps
 
@@ -77,6 +77,15 @@ Open **[https://sarvam-financial-enforcer.onrender.com/](https://sarvam-financia
 
 *(In the live UI, consumer-friendly labels like **Quick Actions**, **Try Sample Receipt**, **Try Hinglish Voice**, and **Clear Entries** power the underlying Judge Mode / `demo-user` endpoints below.)*
 
+### Before You Click — 2-Step Cloud Wake-Up
+
+| Step | Action | What to Expect |
+| :---: | :--- | :--- |
+| **1** | **Wake AI Service:** Open **[https://sarvam-ai-project.onrender.com/health](https://sarvam-ai-project.onrender.com/health)** | Wait up to ~45–60s until it returns `{"status":"ok"}`. *(Opening the bare root URL `/` returns `{"detail":"Not Found"}` by design because FastAPI serves API routes only — always use `/health`. All `/ai/*` routes remain protected by `X-Internal-API-Key`.)* |
+| **2** | **Open Main App:** Open **[https://sarvam-financial-enforcer.onrender.com/](https://sarvam-financial-enforcer.onrender.com/)** *(or `/app` directly for zero-login Guest Mode)* | Wait for the page and the 11-language dropdown to load, then click the demo buttons below. |
+
+> **If you see a hiccup:** If the language dropdown fails to populate or an AI button shows a temporary `HTTP 502` banner, wait ~30–60 seconds for the Python AI service to finish waking and click the button once more.
+
 ### A. Top 1-Click Judge Mode Bar *(labeled **Quick Actions** in the UI)*
 
 | Step | Button (UI Label) | What It Triggers | What to Look For |
@@ -111,7 +120,7 @@ Open **[https://sarvam-financial-enforcer.onrender.com/](https://sarvam-financia
 - **Installable PWA & Android APK (`v1.0.0`):** Download `Financial Enforcer.apk` from the **[`v1.0.0` GitHub Release](https://github.com/venkatesh097/sarvam-ai-project/releases/tag/v1.0.0)** (Trusted Web Activity wrapping the live web app with `manifest.json`, `sw.js`, `offline.html`, custom `?v=2` PNG icons, and live `/.well-known/assetlinks.json` for `com.sarvamenforcer.app`), or use **"Add to Home Screen"** in mobile browsers. Self-signed APKs trigger Android's unknown-apps / Play Protect prompt; signing keys stay private and are never committed to Git.
 
 > **Good to Know**
-> - **Cold start:** Render's free tier may take **~45–60s** to wake up on the first request.
+> - **Cold start (two separate services):** `core-backend` (Spring Boot + React UI) and `ai-service` (Python FastAPI) are **two separate Render Free web services** that spin down independently after ~15 minutes of inactivity. Waking only the main website can still trigger a brief `502 Bad Gateway` on the first AI call until **[`ai-service/health`](https://sarvam-ai-project.onrender.com/health)** finishes booting (~45–60s).
 > - **Rate limits:** Intentional per-IP sliding-window limits protect cloud API quota (`10 req/min` on `POST /api/auth/register` and `/api/auth/login`, `15 req/min` on mutating AI and `POST`/`PUT /api/sarvam/*` routes, `30 req/min` on `GET /api/sarvam/*`).
 > - **Browser mic & autoplay:** If autoplay is blocked, tap **Play** on the 32-bar waveform player. Live calls and browser mic recording require microphone permission (`Permissions-Policy: microphone=(self)`).
 > - **Voice Agent key:** Live **Call Enforcer** sessions require `SARVAM_VOICE_AGENT_API_KEY` on the backend; without it, `/api/sarvam/**` safely returns `HTTP 503` while every other feature continues working.
@@ -468,7 +477,7 @@ sarvam-ai-project/
 
 ## Known Limitations & Honest Engineering Notes
 
-- **Render free-tier cold start & rate limits:** First request after idle sleep can take ~45–60s; per-IP limits cap local auth mutations at `10 req/min`, other mutating AI/session routes at `15 req/min`, and `GET /api/sarvam/*` at `30 req/min`.
+- **Render free-tier cold start & rate limits:** `core-backend` (Spring Boot + React UI) and `ai-service` (Python FastAPI) run as **two separate Render Free web services** that spin down independently after ~15 minutes of inactivity, so waking only the main website can still trigger a brief `502 Bad Gateway` on the first AI call until [`ai-service/health`](https://sarvam-ai-project.onrender.com/health) finishes booting (~45–60s). Per-IP limits cap local auth mutations at `10 req/min`, other mutating AI/session routes at `15 req/min`, and `GET /api/sarvam/*` at `30 req/min`.
 - **Prism confidence on legal GST billing entity names:** Formal invoice entity names (e.g., `SCOOTSY LOGISTICS PRIVATE LIMITED` rather than `Swiggy`) can produce lower `sarvam-prism` category confidence (~54%).
 - **Document AI latency variance:** Dense B2B/GST invoices take ~10–20s end-to-end versus faster mobile screenshots/receipts.
 - **No automated password-reset email yet:** Local Email + Password accounts store salted `PBKDF2WithHmacSHA256` hashes only, with no email delivery service wired for self-service password reset — save your password or use Google Sign-In.
